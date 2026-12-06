@@ -53,7 +53,7 @@ export const ArchitecturalHeader: React.FC<ArchitecturalHeaderProps> = ({
 
           <nav
             aria-label="Primary Navigation"
-            className="hidden md:flex items-center gap-gutter-lg border-l-2 border-ink-charcoal pl-gutter-xl"
+            className="hidden lg:flex items-center gap-gutter-lg border-l-2 border-ink-charcoal pl-gutter-xl"
           >
             {navItems.map((item) => {
               const isActive = item.activeFor.includes(currentScreen);

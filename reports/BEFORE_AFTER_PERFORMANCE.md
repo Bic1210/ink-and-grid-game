@@ -11,6 +11,8 @@ Measured in Chromium via Playwright MCP on `http://127.0.0.1:4173/` (`studio-exp
 | **Console Warnings** | `22` (`PCFSoftShadowMap` removed in `three@0.187.0`) | **`0`** | Upgraded to `THREE.PCFShadowMap` |
 | **Frame Time (`rAF`)** | `8.05 ms` avg (`124.2 FPS`) | `8.20 ms` lastFrameMs (~`122 FPS`) | Consistent sub-16.7ms desktop frame time |
 | **Navigation Switch Overhead** | `150–235 ms` (incl. 150ms settle) | **`32.05 ms` avg** (incl. 30ms settle -> ~`2 ms` switch overhead) across 100 transitions | Well below `< 300 ms` target |
-| **Mobile Responsive Overflow (`390×844`)** | Not tested across all routes | **`0 px` overflow** across all 8 tested hash routes (`#/world-hub`..`#/studio`) | Verified via `scrollWidth <= innerWidth` |
-| **Desktop Overflow (`1440×900`)** | Not tested | **`0 px` overflow** | Verified via `scrollWidth <= innerWidth` |
+| **JS Bundle Split & Build** | `947.14 kB` single JS (`245.82 kB` gzip) + `> 500 kB` chunk warning | **`155.81 kB` app JS (`34.67 kB` gzip)** + `three-vendor` (`146.15 kB` gzip) + `react-vendor` (`68.15 kB` gzip), `0` warnings | Vite 8 Rolldown vendor chunking + `emptyOutDir: true` |
+| **Responsive Overflow (All 6 Viewports × 8 Routes)** | `768×1024` overflowed `254–304 px`; `1280×720` Lobby overflowed `364 px` | **`0 px` overflow** on `360×800`, `390×844`, `768×1024`, `1280×720`, `1440×900`, `1920×1080` | Fixed `ArchitecturalHeader` (`hidden lg:flex`) & Lobby (`minmax(0,1fr)`) |
+| **3D Scene Framing (Solo Toy Town)** | Front corner of stone plinth clipped at bottom | **100% unclipped** (`bounds.expandByObject(root)`, `baseFrustum: 345`) | Verified via `final_step_70.png` |
+| **Adaptive Quality Live Toggle** | N/A | **Verified** (`fallback` shows static view; `balanced` restores `<canvas>`) | Verified live on World Hub |
 | **GPU VRAM Direct Metric** | N/A | N/A | Browser `performance.memory` does not expose GPU VRAM directly |

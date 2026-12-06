@@ -119,7 +119,7 @@ export const Ssem3DStage: React.FC<Ssem3DStageProps> = ({
   const cfg = SCENE_CONFIGS[sceneId];
 
   return (
-    <div className={`relative w-full h-full min-h-[200px] overflow-visible ${className}`}>
+    <div className={`relative w-full h-full min-w-0 min-h-[200px] overflow-visible ${className}`}>
       <div
         ref={containerRef}
         className={`w-full h-full overflow-visible transition-opacity duration-200 ${

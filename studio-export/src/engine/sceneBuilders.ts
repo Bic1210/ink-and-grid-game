@@ -439,7 +439,7 @@ export function buildSsemScene(sceneId: SsemSceneId): BuiltSceneRecord {
   }
 
   const bounds = new THREE.Box3();
-  (interactives.length ? interactives : [root]).forEach((obj) => bounds.expandByObject(obj));
+  bounds.expandByObject(root);
   const size = new THREE.Vector3();
   const center = new THREE.Vector3();
   bounds.getSize(size);

@@ -49,9 +49,9 @@ export const MultiplayerLobbyScreen: React.FC<MultiplayerLobbyScreenProps> = ({
       />
 
       <main className="flex-1 w-full max-w-[1440px] mx-auto px-gutter-md sm:px-gutter-lg py-gutter-md flex items-stretch justify-center">
-        <div className="w-full border-2 border-ink-charcoal bg-light-surface-container-lowest shadow-[6px_6px_0px_0px_#1E1B15] grid grid-cols-1 lg:grid-cols-[1fr_320px]">
+        <div className="w-full border-2 border-ink-charcoal bg-light-surface-container-lowest shadow-[6px_6px_0px_0px_#1E1B15] grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px]">
           {/* Left Main Column: Room Header + Dominant 3D Character Table */}
-          <section className="bg-light-surface-container-low border-b-2 lg:border-b-0 lg:border-r-2 border-ink-charcoal p-gutter-md md:p-gutter-lg flex flex-col justify-between gap-gutter-sm">
+          <section className="min-w-0 bg-light-surface-container-low border-b-2 lg:border-b-0 lg:border-r-2 border-ink-charcoal p-gutter-md md:p-gutter-lg flex flex-col justify-between gap-gutter-sm">
             <div className="flex flex-wrap items-center justify-between gap-gutter-md">
               <div>
                 <span className="font-mono text-mono-sm uppercase text-light-primary block mb-1">
