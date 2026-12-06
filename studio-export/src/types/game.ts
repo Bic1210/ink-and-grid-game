@@ -122,9 +122,12 @@ export interface FolioResult {
   exhibitNumber: string;
 }
 
+export type QualityTier = 'high' | 'balanced' | 'performance' | 'fallback';
+
 export interface UserSettings {
   soundEnabled: boolean;
   autoCrossLines: boolean;
   highlightActiveLine: boolean;
   showTimer: boolean;
+  qualityTier?: QualityTier;
 }

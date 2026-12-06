@@ -1,5 +1,5 @@
 import React from 'react';
-import { UserSettings } from '../types/game';
+import { QualityTier, UserSettings } from '../types/game';
 
 interface SettingsModalProps {
   open: boolean;
@@ -119,6 +119,34 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               className="w-5 h-5 rounded-sm border-2 border-ink-charcoal text-light-primary focus:ring-cobalt-blue"
             />
           </label>
+
+          <div className="p-gutter-sm rounded-lg bg-light-surface-container-low border border-ink-charcoal/20 flex flex-col gap-1.5">
+            <div className="flex items-center justify-between">
+              <span className="font-body text-title-md">3D Scene Quality</span>
+              <span className="font-mono text-[10px] uppercase text-light-on-surface-variant">
+                ADAPTIVE ENGINE
+              </span>
+            </div>
+            <div className="grid grid-cols-4 gap-1.5">
+              {(['high', 'balanced', 'performance', 'fallback'] as QualityTier[]).map((tier) => {
+                const active = (settings.qualityTier || 'balanced') === tier;
+                return (
+                  <button
+                    key={tier}
+                    type="button"
+                    onClick={() => onUpdateSettings({ ...settings, qualityTier: tier })}
+                    className={`py-1.5 px-1 rounded border border-ink-charcoal font-mono text-[10px] uppercase cursor-pointer transition-colors ${
+                      active
+                        ? 'bg-cobalt-blue text-light-on-primary shadow-[1px_1px_0px_0px_#1E1B15]'
+                        : 'bg-light-surface-container-lowest text-ink-charcoal hover:bg-light-mustard-container'
+                    }`}
+                  >
+                    {tier === 'performance' ? 'PERF' : tier}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
 
         <div className="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t-2 border-ink-charcoal/20">

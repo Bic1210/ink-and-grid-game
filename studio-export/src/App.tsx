@@ -36,6 +36,8 @@ import {
   WorldModeId,
 } from './types/game';
 import { soundFX } from './utils/audio';
+import { buildHashForScreen, parseRouteFromHash } from './utils/navigation';
+import { sceneManager } from './engine/SceneManager';
 
 const STORAGE_KEY = 'ink_grid_state_v1';
 
@@ -49,6 +51,8 @@ interface PersistedState {
   studioGrid: number[][];
   settings: UserSettings;
   streakDays: number;
+  selectedChapterId?: SoloChapter['id'];
+  activePuzzle?: PuzzleDefinition | null;
 }
 
 function getDefaultPersistedState(): PersistedState {
@@ -65,8 +69,11 @@ function getDefaultPersistedState(): PersistedState {
       autoCrossLines: true,
       highlightActiveLine: true,
       showTimer: true,
+      qualityTier: 'balanced',
     },
     streakDays: 7,
+    selectedChapterId: 'ch3',
+    activePuzzle: null,
   };
 }
 
@@ -87,6 +94,8 @@ function loadInitialState(): PersistedState {
       studioGrid: parsed.studioGrid || fallback.studioGrid,
       settings: { ...fallback.settings, ...(parsed.settings || {}) },
       streakDays: parsed.streakDays ?? fallback.streakDays,
+      selectedChapterId: parsed.selectedChapterId || fallback.selectedChapterId,
+      activePuzzle: parsed.activePuzzle ?? null,
     };
   } catch {
     return fallback;
@@ -95,9 +104,17 @@ function loadInitialState(): PersistedState {
 
 export default function App() {
   const [persisted, setPersisted] = useState<PersistedState>(loadInitialState);
-  const [screen, setScreen] = useState<ScreenId>('world-hub');
+  const initialRoute =
+    typeof window !== 'undefined' ? parseRouteFromHash(window.location.hash) : { screen: 'world-hub' as ScreenId };
+  const [screen, setScreenState] = useState<ScreenId>(() => {
+    if (initialRoute.screen === 'gameplay' && !persisted.activePuzzle) return 'world-hub';
+    if (initialRoute.screen === 'exhibition-folio') return 'world-hub';
+    return initialRoute.screen;
+  });
   const [selectedWorldMode, setSelectedWorldMode] = useState<WorldModeId>('daily');
-  const [selectedChapterId, setSelectedChapterId] = useState<SoloChapter['id']>('ch3');
+  const [selectedChapterId, setSelectedChapterId] = useState<SoloChapter['id']>(
+    initialRoute.chapterId || persisted.selectedChapterId || 'ch3'
+  );
   const [selectedLevelNum, setSelectedLevelNum] = useState<number>(6);
   const [lobbyExhibitId, setLobbyExhibitId] = useState<LobbyExhibit['id']>('archway');
   const [lobbyRuleset, setLobbyRuleset] = useState<LobbyRuleset>({
@@ -105,19 +122,63 @@ export default function App() {
     liveCursors: true,
     autoCross: true,
   });
-  const [activePuzzle, setActivePuzzle] = useState<PuzzleDefinition | null>(null);
+  const [activePuzzle, setActivePuzzle] = useState<PuzzleDefinition | null>(
+    persisted.activePuzzle ?? null
+  );
   const [lastFolio, setLastFolio] = useState<FolioResult | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
 
-  // Sync audio engine & persist state
+  const setScreen = useCallback(
+    (nextScreen: ScreenId) => {
+      setScreenState(nextScreen);
+      if (typeof window !== 'undefined') {
+        const nextHash = buildHashForScreen(nextScreen, {
+          chapterId: nextScreen === 'solo-toytown' ? selectedChapterId : undefined,
+        });
+        if (window.location.hash !== nextHash) {
+          window.history.pushState({ screen: nextScreen }, '', nextHash);
+        }
+      }
+    },
+    [selectedChapterId]
+  );
+
+  // Sync browser Back / Forward & deep-link hash changes
+  useEffect(() => {
+    const onHashChange = () => {
+      const parsed = parseRouteFromHash(window.location.hash);
+      if (parsed.chapterId) setSelectedChapterId(parsed.chapterId);
+      if (parsed.screen === 'gameplay' && !activePuzzle) {
+        setScreenState('world-hub');
+        return;
+      }
+      if (parsed.screen === 'exhibition-folio' && !lastFolio) {
+        setScreenState('world-hub');
+        return;
+      }
+      setScreenState(parsed.screen);
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, [activePuzzle, lastFolio]);
+
+  // Sync audio engine, 3D quality tier & persist state
   useEffect(() => {
     soundFX.enabled = persisted.settings.soundEnabled;
+    sceneManager.setQualityTier(persisted.settings.qualityTier || 'balanced');
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(persisted));
+      window.localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          ...persisted,
+          selectedChapterId,
+          activePuzzle,
+        })
+      );
     } catch {
       // Ignore storage quota errors
     }
-  }, [persisted]);
+  }, [persisted, selectedChapterId, activePuzzle]);
 
   const handleEnterWorldMode = (mode: WorldModeId) => {
     const routeMap: Record<WorldModeId, ScreenId> = {
@@ -320,6 +381,7 @@ export default function App() {
 
   return (
     <>
+      <div key={screen} className="ig-screen-enter">
       {screen === 'world-hub' && (
         <WorldHubScreen
           selectedMode={selectedWorldMode}
@@ -479,6 +541,7 @@ export default function App() {
           onTestPlayDraft={handleTestPlayStudio}
         />
       )}
+      </div>
 
       <SettingsModal
         open={settingsOpen}
