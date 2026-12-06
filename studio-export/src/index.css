@@ -1,0 +1,222 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cobalt-blue: #0B57C2;
+  --color-terracotta-orange: #D95932;
+  --color-sage-green: #4E8C6F;
+  --color-mustard-yellow: #F0B429;
+  --color-warm-ivory: #F6F1E7;
+  --color-ink-charcoal: #1E1B15;
+
+  --color-player-1: #0B57C2;
+  --color-player-2: #D95932;
+  --color-player-3: #2A694F;
+  --color-player-4: #BA8800;
+
+  --color-light-primary: #004096;
+  --color-light-on-primary: #FFFFFF;
+  --color-light-primary-container: #0B57C2;
+  --color-light-on-primary-container: #FFFFFF;
+  --color-light-secondary: #A93712;
+  --color-light-on-secondary: #FFFFFF;
+  --color-light-secondary-container: #FFDBD1;
+  --color-light-on-secondary-container: #671800;
+  --color-light-tertiary: #064F36;
+  --color-light-on-tertiary: #FFFFFF;
+  --color-light-tertiary-container: #BEFFDC;
+  --color-light-on-tertiary-container: #003825;
+  --color-light-mustard: #7B5900;
+  --color-light-on-mustard: #FFFFFF;
+  --color-light-mustard-container: #FFDEA4;
+  --color-light-on-mustard-container: #261900;
+  --color-light-error: #BA1A1A;
+  --color-light-on-error: #FFFFFF;
+  --color-light-error-container: #FFDAD6;
+  --color-light-on-error-container: #93000A;
+  --color-light-background: #FFF9EE;
+  --color-light-on-background: #1E1B15;
+  --color-light-surface: #FFF9EE;
+  --color-light-surface-dim: #DFD9CE;
+  --color-light-surface-bright: #FFF9EE;
+  --color-light-surface-container-lowest: #FFFFFF;
+  --color-light-surface-container-low: #F9F3E8;
+  --color-light-surface-container: #F3EDE2;
+  --color-light-surface-container-high: #EEE7DC;
+  --color-light-surface-container-highest: #E8E2D7;
+  --color-light-on-surface: #1E1B15;
+  --color-light-surface-variant: #DFE2F2;
+  --color-light-on-surface-variant: #424653;
+  --color-light-outline: #737784;
+  --color-light-outline-variant: #C2C6D5;
+  --color-light-inverse-surface: #333029;
+  --color-light-inverse-on-surface: #F6F0E5;
+  --color-light-inverse-primary: #AFC6FF;
+
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 16px;
+  --spacing-gutter-lg: 24px;
+  --spacing-gutter-xl: 32px;
+  --spacing-section: 48px;
+  --spacing-page-margin: 24px;
+
+  --font-display: "Playfair Display", Georgia, serif;
+  --font-headline: "Playfair Display", Georgia, serif;
+  --font-title: "Raleway", system-ui, sans-serif;
+  --font-body: "Raleway", system-ui, sans-serif;
+  --font-label: "Raleway", system-ui, sans-serif;
+  --font-clue: "Red Hat Mono", monospace;
+  --font-mono: "Red Hat Mono", monospace;
+
+  --text-display-lg: 56px;
+  --text-display-lg--line-height: 60px;
+  --text-display-lg--letter-spacing: -1.0px;
+  --text-display-lg--font-weight: 700;
+
+  --text-display-lg-mobile: 32px;
+  --text-display-lg-mobile--line-height: 36px;
+  --text-display-lg-mobile--letter-spacing: -0.5px;
+  --text-display-lg-mobile--font-weight: 700;
+
+  --text-headline-lg: 36px;
+  --text-headline-lg--line-height: 42px;
+  --text-headline-lg--letter-spacing: -0.5px;
+  --text-headline-lg--font-weight: 700;
+
+  --text-headline-md: 22px;
+  --text-headline-md--line-height: 28px;
+  --text-headline-md--letter-spacing: 0px;
+  --text-headline-md--font-weight: 700;
+
+  --text-title-md: 16px;
+  --text-title-md--line-height: 22px;
+  --text-title-md--letter-spacing: 0.1px;
+  --text-title-md--font-weight: 700;
+
+  --text-body-md: 14px;
+  --text-body-md--line-height: 20px;
+  --text-body-md--letter-spacing: 0.1px;
+  --text-body-md--font-weight: 500;
+
+  --text-label-lg: 14px;
+  --text-label-lg--line-height: 18px;
+  --text-label-lg--letter-spacing: 0.4px;
+  --text-label-lg--font-weight: 700;
+
+  --text-label-sm: 11px;
+  --text-label-sm--line-height: 14px;
+  --text-label-sm--letter-spacing: 0.6px;
+  --text-label-sm--font-weight: 700;
+
+  --text-clue-num: 13px;
+  --text-clue-num--line-height: 16px;
+  --text-clue-num--font-weight: 700;
+
+  --text-mono-sm: 12px;
+  --text-mono-sm--line-height: 16px;
+  --text-mono-sm--letter-spacing: 0.2px;
+  --text-mono-sm--font-weight: 600;
+
+  --transition-duration-state-change: 100ms;
+  --transition-duration-surface-enter: 220ms;
+  --transition-timing-function-state-change: ease-out;
+  --transition-timing-function-surface-enter: cubic-bezier(0.2, 0, 0, 1);
+}
+
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+  font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+}
+
+.material-symbols-filled {
+  font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+}
+
+/* World Hub Pavilions */
+.pavilion-node {
+  cursor: pointer;
+  transition: transform 160ms cubic-bezier(0.2, 0, 0, 1);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.pavilion-node:hover {
+  transform: translateY(-6px);
+}
+.pavilion-node.is-active .pavilion-ring {
+  stroke: #F0B429;
+  stroke-width: 4;
+}
+
+/* Solo Courtyard Houses */
+.house-node {
+  cursor: pointer;
+  transition: transform 180ms cubic-bezier(0.2, 0, 0, 1);
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+.house-node:hover {
+  transform: translateY(-6px) scale(1.02);
+}
+.house-halo {
+  opacity: 0;
+  transition: opacity 180ms ease-out;
+}
+.house-node.is-active .house-halo {
+  opacity: 1;
+}
+
+/* Solo Toy Town Pads & Pawn */
+.level-pad {
+  cursor: pointer;
+  transition: transform 150ms cubic-bezier(0.2, 0, 0, 1);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.level-pad:hover {
+  transform: translateY(-4px) scale(1.06);
+}
+
+@keyframes pawnBob {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
+}
+.pawn-bob {
+  animation: pawnBob 1.8s ease-in-out infinite;
+}
+
+@keyframes gentleFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+.sculpture-float {
+  animation: gentleFloat 3.6s ease-in-out infinite;
+}
+
+@keyframes lensPulse {
+  0%, 100% { box-shadow: inset 0 0 0 2px #F0B429; }
+  50% { box-shadow: inset 0 0 0 4px #D95932; }
+}
+.lens-highlight {
+  animation: lensPulse 1.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pawn-bob,
+  .sculpture-float,
+  .lens-highlight {
+    animation: none;
+  }
+  .pavilion-node,
+  .house-node,
+  .level-pad {
+    transition: none;
+  }
+}

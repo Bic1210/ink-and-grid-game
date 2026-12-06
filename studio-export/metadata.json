@@ -1,0 +1,6 @@
+{
+  "name": "INK & GRID",
+  "description": "An architectural Nonogram puzzle exhibition featuring the Daily Atelier, Solo Journey Toy Town, 4-Player Co-op Pavilion, Community Gallery, and Architect's Studio.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

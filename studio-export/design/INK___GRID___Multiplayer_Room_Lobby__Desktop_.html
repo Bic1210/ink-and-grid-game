@@ -1,0 +1,374 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>INK &amp; GRID — Multiplayer Room Lobby</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="17882ec4fc72552a===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'cobalt-blue': '#0B57C2',
+        'terracotta-orange': '#D95932',
+        'sage-green': '#4E8C6F',
+        'mustard-yellow': '#F0B429',
+        'warm-ivory': '#F6F1E7',
+        'ink-charcoal': '#1E1B15',
+        'player-1': '#0B57C2',
+        'player-2': '#D95932',
+        'player-3': '#2A694F',
+        'player-4': '#BA8800',
+        'light-primary': '#004096',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0B57C2',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#A93712',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFDBD1',
+        'light-on-secondary-container': '#671800',
+        'light-tertiary': '#064F36',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#BEFFDC',
+        'light-on-tertiary-container': '#003825',
+        'light-mustard': '#7B5900',
+        'light-on-mustard': '#FFFFFF',
+        'light-mustard-container': '#FFDEA4',
+        'light-on-mustard-container': '#261900',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FFF9EE',
+        'light-on-background': '#1E1B15',
+        'light-surface': '#FFF9EE',
+        'light-surface-dim': '#DFD9CE',
+        'light-surface-bright': '#FFF9EE',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F9F3E8',
+        'light-surface-container': '#F3EDE2',
+        'light-surface-container-high': '#EEE7DC',
+        'light-surface-container-highest': '#E8E2D7',
+        'light-on-surface': '#1E1B15',
+        'light-surface-variant': '#DFE2F2',
+        'light-on-surface-variant': '#424653',
+        'light-outline': '#737784',
+        'light-outline-variant': '#C2C6D5',
+        'light-inverse-surface': '#333029',
+        'light-inverse-on-surface': '#F6F0E5',
+        'light-inverse-primary': '#AFC6FF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Playfair Display"', 'sans-serif'],
+        'headline': ['"Playfair Display"', 'sans-serif'],
+        'title': ['"Raleway"', 'sans-serif'],
+        'body': ['"Raleway"', 'sans-serif'],
+        'label': ['"Raleway"', 'sans-serif'],
+        'clue': ['"Red Hat Mono"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '60px', letterSpacing: '-1.0px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.4px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.6px', fontWeight: '700' }],
+        'clue-num': ['13px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '700' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&amp;family=Raleway:wght@500;600;700&amp;family=Red+Hat+Mono:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-light-surface text-light-on-surface font-body antialiased selection:bg-mustard-yellow selection:text-ink-charcoal">
+
+  <!-- Architectural Header -->
+  <header class="w-full bg-light-surface border-b-2 border-ink-charcoal">
+    <div class="flex justify-between items-stretch w-full px-gutter-lg max-w-[1440px] mx-auto">
+      <div class="flex items-center gap-gutter-xl py-gutter-md">
+        <a href="../world-hub/WorldHubDesktop.html" class="flex items-center gap-gutter-sm font-headline text-headline-md text-ink-charcoal tracking-tight">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="2" y="2" width="9" height="9" fill="#0B57C2" stroke="#1E1B15" stroke-width="2"></rect>
+            <rect x="13" y="2" width="9" height="9" fill="#F0B429" stroke="#1E1B15" stroke-width="2"></rect>
+            <rect x="2" y="13" width="9" height="9" fill="#D95932" stroke="#1E1B15" stroke-width="2"></rect>
+            <rect x="13" y="13" width="9" height="9" fill="#1E1B15" stroke="#1E1B15" stroke-width="2"></rect>
+          </svg>
+          <span data-design-text-token="headline-md">INK &amp; GRID</span>
+        </a>
+
+        <nav aria-label="Primary Navigation" class="hidden md:flex items-center gap-gutter-lg border-l-2 border-ink-charcoal pl-gutter-xl">
+          <a href="../world-hub/WorldHubDesktop.html" class="font-mono text-mono-sm uppercase text-light-on-surface-variant hover:text-ink-charcoal transition-colors duration-state-change">
+            <span data-design-text-token="mono-sm">EXHIBITION</span>
+          </a>
+          <a href="../multiplayer-lobby/MultiplayerLobbyDesktop.html" class="font-mono text-mono-sm uppercase text-light-primary border-b-2 border-light-primary pb-0.5">
+            <span data-design-text-token="mono-sm">CO-OP LIVE</span>
+          </a>
+          <a href="../daily-archive/DailyArchiveDesktop.html" class="font-mono text-mono-sm uppercase text-light-on-surface-variant hover:text-ink-charcoal transition-colors duration-state-change">
+            <span data-design-text-token="mono-sm">ARCHIVE</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="flex items-stretch border-l-2 border-ink-charcoal">
+        <span class="hidden sm:flex items-center px-gutter-md bg-light-mustard-container text-light-on-mustard-container font-mono text-mono-sm uppercase border-r-2 border-ink-charcoal tabular-nums">
+          <span data-design-text-token="mono-sm">ROOM #482</span>
+        </span>
+        <a href="../world-hub/WorldHubDesktop.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Return to World Courtyard" class="inline-flex items-center justify-center px-gutter-md bg-light-surface-container-lowest text-ink-charcoal hover:bg-light-surface-container border-r-2 border-ink-charcoal transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">grid_view</span>
+        </a>
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Open settings" class="inline-flex items-center justify-center px-gutter-md bg-light-surface-container-lowest text-ink-charcoal hover:bg-light-surface-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">tune</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Lobby Stage -->
+  <main class="flex-1 w-full max-w-[1440px] mx-auto px-gutter-lg py-gutter-lg flex items-stretch justify-center">
+    <div class="w-full border-2 border-ink-charcoal bg-light-surface-container-lowest shadow-[6px_6px_0px_0px_#1E1B15] grid grid-cols-1 lg:grid-cols-12">
+
+      <!-- Left 7 Columns: 4-Player Pavilion Roster & Invite -->
+      <section class="lg:col-span-7 bg-light-surface-container-low border-b-2 lg:border-b-0 lg:border-r-2 border-ink-charcoal p-gutter-lg md:p-gutter-xl flex flex-col justify-between gap-gutter-lg">
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md mb-gutter-lg">
+            <div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-primary block mb-1">MULTIPLAYER PAVILION · 4P CO-OP</span>
+              <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="headline-lg" class="font-display text-headline-lg text-ink-charcoal">
+                Room #482 — The Twin Portals
+              </h1>
+            </div>
+
+            <button id="copy-code-btn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-light-mustard-container text-light-on-mustard-container border-2 border-ink-charcoal shadow-[2px_2px_0px_0px_#1E1B15] hover:-translate-y-0.5 transition-transform duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">content_copy</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase">ARCH-482</span>
+            </button>
+          </div>
+
+          <!-- 4 Player Roster Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            <!-- Player 1: Aria (Host) -->
+            <article class="bg-light-surface-container-lowest border-2 border-ink-charcoal rounded-md p-gutter-md shadow-[3px_3px_0px_0px_#0B57C2] flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm">
+                <div class="w-11 h-11 rounded bg-player-1 text-light-on-primary border-2 border-ink-charcoal flex items-center justify-center font-mono text-title-md">
+                  P1
+                </div>
+                <div>
+                  <h2 data-design-text-token="title-md" class="font-body text-title-md text-ink-charcoal">Aria (You)</h2>
+                  <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">LV.14 · HOST</p>
+                </div>
+              </div>
+              <span class="px-gutter-sm py-0.5 rounded-full bg-light-tertiary-container text-light-on-tertiary-container border border-ink-charcoal font-mono text-label-sm uppercase">READY</span>
+            </article>
+
+            <!-- Player 2: Kai -->
+            <article class="bg-light-surface-container-lowest border-2 border-ink-charcoal rounded-md p-gutter-md shadow-[3px_3px_0px_0px_#D95932] flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm">
+                <div class="w-11 h-11 rounded bg-light-secondary text-light-on-secondary border-2 border-ink-charcoal flex items-center justify-center font-mono text-title-md">
+                  P2
+                </div>
+                <div>
+                  <h2 data-design-text-token="title-md" class="font-body text-title-md text-ink-charcoal">Kai</h2>
+                  <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">LV.11 · GUEST</p>
+                </div>
+              </div>
+              <span class="px-gutter-sm py-0.5 rounded-full bg-light-tertiary-container text-light-on-tertiary-container border border-ink-charcoal font-mono text-label-sm uppercase">READY</span>
+            </article>
+
+            <!-- Player 3: Mina -->
+            <article class="bg-light-surface-container-lowest border-2 border-ink-charcoal rounded-md p-gutter-md shadow-[3px_3px_0px_0px_#2A694F] flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm">
+                <div class="w-11 h-11 rounded bg-player-3 text-light-on-tertiary border-2 border-ink-charcoal flex items-center justify-center font-mono text-title-md">
+                  P3
+                </div>
+                <div>
+                  <h2 data-design-text-token="title-md" class="font-body text-title-md text-ink-charcoal">Mina</h2>
+                  <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">LV.19 · GUEST</p>
+                </div>
+              </div>
+              <span class="px-gutter-sm py-0.5 rounded-full bg-light-tertiary-container text-light-on-tertiary-container border border-ink-charcoal font-mono text-label-sm uppercase">READY</span>
+            </article>
+
+            <!-- Player 4: Leo -->
+            <article class="bg-light-surface-container-lowest border-2 border-ink-charcoal rounded-md p-gutter-md shadow-[3px_3px_0px_0px_#BA8800] flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm">
+                <div class="w-11 h-11 rounded bg-light-mustard-container text-light-on-mustard-container border-2 border-ink-charcoal flex items-center justify-center font-mono text-title-md">
+                  P4
+                </div>
+                <div>
+                  <h2 data-design-text-token="title-md" class="font-body text-title-md text-ink-charcoal">Leo</h2>
+                  <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">LV.08 · GUEST</p>
+                </div>
+              </div>
+              <span class="px-gutter-sm py-0.5 rounded-full bg-light-mustard-container text-light-on-mustard-container border border-ink-charcoal font-mono text-label-sm uppercase">JOINED</span>
+            </article>
+          </div>
+        </div>
+
+        <!-- Selected Exhibit Preview Strip -->
+        <div class="bg-light-surface-container-lowest border-2 border-ink-charcoal rounded-md p-gutter-md flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-md">
+            <div class="w-14 h-14 bg-sage-green border-2 border-ink-charcoal flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-headline-md text-light-on-tertiary" aria-hidden="true">architecture</span>
+            </div>
+            <div>
+              <span id="selected-exhibit-tag" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary uppercase block">SELECTED · 15 × 15</span>
+              <h3 id="selected-exhibit-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-ink-charcoal">Sunlit Archway</h3>
+            </div>
+          </div>
+          <div class="text-right">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant block">DIFFICULTY</span>
+            <span id="selected-exhibit-diff" data-design-text-token="label-lg" class="font-body text-label-lg text-ink-charcoal">Architect · 3/5</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right 5 Columns: Exhibit Selector & Room Rules -->
+      <section class="lg:col-span-5 bg-light-surface-container-lowest p-gutter-lg md:p-gutter-xl flex flex-col justify-between gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-lg">
+          <div>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-on-surface-variant block mb-gutter-sm">CHOOSE EXHIBIT</span>
+            <div class="flex flex-col gap-gutter-sm" role="radiogroup" aria-label="Select Exhibit">
+              <button type="button" data-exhibit="archway" class="exhibit-choice w-full text-left p-gutter-md rounded border-2 border-ink-charcoal bg-light-mustard-container text-light-on-mustard-container flex items-center justify-between">
+                <div>
+                  <span class="font-body text-title-md block">Sunlit Archway</span>
+                  <span class="font-mono text-mono-sm">15 × 15 · ARCHITECT · 3/5</span>
+                </div>
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">check_circle</span>
+              </button>
+
+              <button type="button" data-exhibit="gable" class="exhibit-choice w-full text-left p-gutter-md rounded border-2 border-light-outline-variant bg-light-surface-container-lowest text-ink-charcoal hover:border-ink-charcoal flex items-center justify-between">
+                <div>
+                  <span class="font-body text-title-md block">Twin Gable Pavilion</span>
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant">15 × 15 · MASTER · 4/5</span>
+                </div>
+                <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">radio_button_unchecked</span>
+              </button>
+
+              <button type="button" data-exhibit="ziggurat" class="exhibit-choice w-full text-left p-gutter-md rounded border-2 border-light-outline-variant bg-light-surface-container-lowest text-ink-charcoal hover:border-ink-charcoal flex items-center justify-between">
+                <div>
+                  <span class="font-body text-title-md block">Terraced Ziggurat</span>
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant">10 × 10 · WARM-UP · 2/5</span>
+                </div>
+                <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">radio_button_unchecked</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Room Ruleset -->
+          <div class="border-t-2 border-ink-charcoal pt-gutter-md flex flex-col gap-gutter-sm">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-on-surface-variant">CO-OP RULESET</span>
+            <label class="flex items-center justify-between py-1 cursor-pointer">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-ink-charcoal">Shared Logic Lens (3 charges)</span>
+              <input type="checkbox" checked class="w-5 h-5 rounded-sm border-2 border-ink-charcoal text-light-primary focus:ring-cobalt-blue">
+            </label>
+            <label class="flex items-center justify-between py-1 cursor-pointer">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-ink-charcoal">Live Teammate Cursors</span>
+              <input type="checkbox" checked class="w-5 h-5 rounded-sm border-2 border-ink-charcoal text-light-primary focus:ring-cobalt-blue">
+            </label>
+            <label class="flex items-center justify-between py-1 cursor-pointer">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-ink-charcoal">Auto-Cross Completed Lines</span>
+              <input type="checkbox" checked class="w-5 h-5 rounded-sm border-2 border-ink-charcoal text-light-primary focus:ring-cobalt-blue">
+            </label>
+          </div>
+        </div>
+
+        <!-- Launch & Leave Actions -->
+        <div class="flex flex-col gap-gutter-sm">
+          <a href="../nonogram-gameplay-pavilion/NonogramGameplayPavilionDesktop.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md rounded bg-light-primary text-light-on-primary border-2 border-ink-charcoal shadow-[4px_4px_0px_0px_#1E1B15] hover:-translate-y-0.5 transition-transform duration-state-change">
+            <span data-design-text-token="label-lg" class="font-mono text-label-lg uppercase">START CO-OP SESSION →</span>
+          </a>
+
+          <a href="../world-hub/WorldHubDesktop.html" class="w-full inline-flex items-center justify-center px-gutter-lg py-gutter-sm rounded bg-light-surface-container-lowest text-ink-charcoal border-2 border-ink-charcoal hover:bg-light-surface-container transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-mono text-label-lg uppercase">LEAVE ROOM</span>
+          </a>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const EXHIBITS = {
+        archway: { tag: 'SELECTED · 15 × 15', title: 'Sunlit Archway', diff: 'Architect · 3/5' },
+        gable: { tag: 'SELECTED · 15 × 15', title: 'Twin Gable Pavilion', diff: 'Master · 4/5' },
+        ziggurat: { tag: 'SELECTED · 10 × 10', title: 'Terraced Ziggurat', diff: 'Warm-Up · 2/5' }
+      };
+
+      const copyBtn = document.getElementById('copy-code-btn');
+      copyBtn.addEventListener('click', () => {
+        copyBtn.querySelector('span:last-child').textContent = 'COPIED!';
+        setTimeout(() => {
+          copyBtn.querySelector('span:last-child').textContent = 'ARCH-482';
+        }, 1200);
+      });
+
+      document.querySelectorAll('.exhibit-choice').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.exhibit;
+          const info = EXHIBITS[key];
+          document.getElementById('selected-exhibit-tag').textContent = info.tag;
+          document.getElementById('selected-exhibit-title').textContent = info.title;
+          document.getElementById('selected-exhibit-diff').textContent = info.diff;
+
+          document.querySelectorAll('.exhibit-choice').forEach((b) => {
+            const active = b.dataset.exhibit === key;
+            b.className = active
+              ? 'exhibit-choice w-full text-left p-gutter-md rounded border-2 border-ink-charcoal bg-light-mustard-container text-light-on-mustard-container flex items-center justify-between'
+              : 'exhibit-choice w-full text-left p-gutter-md rounded border-2 border-light-outline-variant bg-light-surface-container-lowest text-ink-charcoal hover:border-ink-charcoal flex items-center justify-between';
+            b.querySelector('.material-symbols-outlined').textContent = active ? 'check_circle' : 'radio_button_unchecked';
+          });
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

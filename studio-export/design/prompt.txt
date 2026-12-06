@@ -1,0 +1,88 @@
+一、主世界中枢
+
+
+@INK & GRID — World Hub (Desktop)
+
+
+建筑/模式切换：点击场景中的五座建筑雕塑，或点击底部模式胶囊（Daily、Multiplayer、Solo、Community、Studio），会同步高亮建筑描边并刷新右下角铭牌的编号、状态、标题与简介。
+
+进入对应玩法：点击铭牌上的 Enter 按钮，会根据当前选中的模式直接跳转至每日工坊、多人房间大厅、单人章节庭院、社区画廊或建筑师工坊。
+二、每日谜题系统（The Daily Atelier & Archive）
+
+
+@INK & GRID — The Daily Atelier (Desktop) 与 @INK & GRID — The Daily Atelier (Mobile)
+
+
+三态预览切换：点击顶部 Unopened / In Progress / Completed 胶囊，可切换展示三种仪式状态——未拆封的神秘玻璃罩胶囊、半启状态的蓝图进度、以及通关后揭晓的微缩建筑藏品与无剧透分享按钮。
+
+核心操作：点击主按钮（Play Today's Puzzle / Continue Puzzle / Share Discovery）进入解谜；点击 Play Together 进入多人房间大厅；点击 Daily Archive / View Archive 或日历图标跳转至每日藏品日历。
+
+@INK & GRID — Daily Puzzle Archive (Desktop) 与 @INK & GRID — Daily Puzzle Archive (Mobile)
+
+
+七列陈列柜日历：已完成日期显示微缩建筑模型；进行中日期高亮进度底色；历史未完成日期保留封存胶囊且可点击补玩；今日日期带圆点/高亮标识；未来日期锁定不可点击。
+
+日期选择与跳转：点击任意已解锁日期，右侧（或移动端底部）详情卡会实时更新当日建筑预览、尺寸难度与操作按钮（Play / Resume / Replay）；点击 Today 胶囊一键定位回今日；点击主按钮进入解谜页；点击 Daily Atelier 返回按钮回到每日工坊。
+三、单人章节旅程（Solo Journey）
+
+
+@INK & GRID — Solo Journey (Chapter Courtyard)
+
+
+章节建筑选择：点击庭院中的 5 座设计师玩具建筑或底部 CH.1–CH.5 胶囊，可切换选中章节（含已通关、进行中、未解锁状态），右下角章节卡片同步更新关卡进度与尺寸。
+
+进入关卡地图：点击 Continue 按钮进入微缩玩具小镇关卡地图。
+
+@INK & GRID — Solo Journey (Whimsical Toy Town) 与 @INK & GRID — Solo Journey Mobile (Whimsical Toy Town)
+
+
+棋子移动与选关：点击立体小镇路径上的 1–8 号关卡圆盘或底部数字胶囊，蓝色设计师玩具棋子会平滑移动至目标节点并弹跳，底部铭牌同步刷新关卡名称、尺寸与通关状态。
+
+开始解谜：点击 Play Level / Play 按钮直接进入解谜界面。
+四、多人合作大厅与解谜棋盘
+
+
+@INK & GRID — Multiplayer Room Lobby (Desktop)
+
+
+房间邀请与准备：点击房间码 ARCH-482 胶囊会即时复制并提示 COPIED!；左侧展示 4 位玩家的色彩身份与准备状态。
+
+题库与规则切换：右侧可点选不同谜题（10×10 / 15×15）并勾选合作规则（共享逻辑透镜、实时队友光标、自动标叉）。
+
+开局与离开：点击 START CO-OP SESSION → 进入合作解谜页；点击 LEAVE ROOM 返回主世界。
+
+@INK & GRID — Co-op Nonogram (Pavilion Edition) 与 @INK & GRID — Co-op Nonogram Mobile (Pavilion Edition)
+
+
+棋盘交互：支持 Fill（填充）、Cross（标叉）、Erase（擦除）、Suggest（建议标记） 四种工具切换，点击格子实时更新填色、线索删除线与顶部共享进度条。
+
+辅助工具：点击 Undo 可逐步撤回；点击 Logic Lens 会消耗次数并高亮提示当前可推理行。
+
+页面跳转：点击左上角暂停图标退回大厅（或移动端每日工坊）；当共享进度达到 100% 时自动跳转至通关展册。
+
+@INK & GRID — Co-op Nonogram (Portal Transition)
+
+
+门扇开启过渡态：展示解谜即将完成（96%）时左右陶土橙大门向内摆开、露出室外庭院景深与暖光的过渡瞬间，棋盘与所有解谜工具交互与常规版一致，填满 100% 同样跳转至通关展册。
+五、通关结算展册（Exhibition Folio）
+
+
+@INK & GRID — Exhibition Folio (Completed) 与 @INK & GRID — Exhibition Folio (Mobile)
+
+
+成品画作检视：左侧展示装裱后的 15×15 成品像素建筑画作，鼠标悬停/点选格子可查看坐标与对应玩家的色彩贡献归属。
+
+导航出口：顶部导航栏与网格图标支持一键返回主世界、前往多人大厅再开一局，或跳转至每日藏品日历。
+六、社区画廊与建筑师工坊
+
+
+@INK & GRID — Community World (Desktop) 与 @INK & GRID — Community World (Mobile)
+
+
+尺寸筛选与试玩：点击顶部 All / 10×10 / 15×15 / 20×20 筛选胶囊可实时过滤社区玩家作品；点击任意展品卡片上的 Play Exhibit / Play 进入解谜试玩；桌面端右上角 Create in Studio 可直达建筑师工坊。
+
+@INK & GRID — Architect's Studio (Desktop)
+
+
+实时画板与线索生成：左侧切换 Draw Ink / Erase 与 Mirror X 对称绘制开关；在中央 15×15 画布点击或清空时，行列数字线索会实时自动重新计算；顶部导航与网格图标可随时返回主世界或进入多人合作。
+如果需要我继续把 主世界、多人大厅或建筑师工坊 You can hotlink images from the html

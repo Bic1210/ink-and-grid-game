@@ -1,0 +1,391 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>INK &amp; GRID — Architect&#39;s Studio</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="17882ec4fc72552a===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'cobalt-blue': '#0B57C2',
+        'terracotta-orange': '#D95932',
+        'sage-green': '#4E8C6F',
+        'mustard-yellow': '#F0B429',
+        'warm-ivory': '#F6F1E7',
+        'ink-charcoal': '#1E1B15',
+        'player-1': '#0B57C2',
+        'player-2': '#D95932',
+        'player-3': '#2A694F',
+        'player-4': '#BA8800',
+        'light-primary': '#004096',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0B57C2',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#A93712',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFDBD1',
+        'light-on-secondary-container': '#671800',
+        'light-tertiary': '#064F36',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#BEFFDC',
+        'light-on-tertiary-container': '#003825',
+        'light-mustard': '#7B5900',
+        'light-on-mustard': '#FFFFFF',
+        'light-mustard-container': '#FFDEA4',
+        'light-on-mustard-container': '#261900',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FFF9EE',
+        'light-on-background': '#1E1B15',
+        'light-surface': '#FFF9EE',
+        'light-surface-dim': '#DFD9CE',
+        'light-surface-bright': '#FFF9EE',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F9F3E8',
+        'light-surface-container': '#F3EDE2',
+        'light-surface-container-high': '#EEE7DC',
+        'light-surface-container-highest': '#E8E2D7',
+        'light-on-surface': '#1E1B15',
+        'light-surface-variant': '#DFE2F2',
+        'light-on-surface-variant': '#424653',
+        'light-outline': '#737784',
+        'light-outline-variant': '#C2C6D5',
+        'light-inverse-surface': '#333029',
+        'light-inverse-on-surface': '#F6F0E5',
+        'light-inverse-primary': '#AFC6FF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Playfair Display"', 'sans-serif'],
+        'headline': ['"Playfair Display"', 'sans-serif'],
+        'title': ['"Raleway"', 'sans-serif'],
+        'body': ['"Raleway"', 'sans-serif'],
+        'label': ['"Raleway"', 'sans-serif'],
+        'clue': ['"Red Hat Mono"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '60px', letterSpacing: '-1.0px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.4px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.6px', fontWeight: '700' }],
+        'clue-num': ['13px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '700' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&amp;family=Raleway:wght@500;600;700&amp;family=Red+Hat+Mono:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    .draft-cell {
+      transition: background-color 80ms ease-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-light-surface text-light-on-surface font-body antialiased selection:bg-mustard-yellow selection:text-ink-charcoal">
+
+  <!-- Architectural Header -->
+  <header class="w-full bg-light-surface border-b-2 border-ink-charcoal">
+    <div class="flex justify-between items-stretch w-full px-gutter-lg max-w-[1440px] mx-auto">
+      <div class="flex items-center gap-gutter-xl py-gutter-md">
+        <a href="../world-hub/WorldHubDesktop.html" class="flex items-center gap-gutter-sm font-headline text-headline-md text-ink-charcoal tracking-tight">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="2" y="2" width="9" height="9" fill="#0B57C2" stroke="#1E1B15" stroke-width="2"></rect>
+            <rect x="13" y="2" width="9" height="9" fill="#F0B429" stroke="#1E1B15" stroke-width="2"></rect>
+            <rect x="2" y="13" width="9" height="9" fill="#D95932" stroke="#1E1B15" stroke-width="2"></rect>
+            <rect x="13" y="13" width="9" height="9" fill="#1E1B15" stroke="#1E1B15" stroke-width="2"></rect>
+          </svg>
+          <span data-design-text-token="headline-md">INK &amp; GRID</span>
+        </a>
+
+        <nav aria-label="Primary Navigation" class="hidden md:flex items-center gap-gutter-lg border-l-2 border-ink-charcoal pl-gutter-xl">
+          <a href="../world-hub/WorldHubDesktop.html" class="font-mono text-mono-sm uppercase text-light-on-surface-variant hover:text-ink-charcoal transition-colors duration-state-change">
+            <span data-design-text-token="mono-sm">EXHIBITION</span>
+          </a>
+          <a href="../multiplayer-lobby/MultiplayerLobbyDesktop.html" class="font-mono text-mono-sm uppercase text-light-on-surface-variant hover:text-ink-charcoal transition-colors duration-state-change">
+            <span data-design-text-token="mono-sm">CO-OP LIVE</span>
+          </a>
+          <a href="../architect-studio/ArchitectStudioDesktop.html" class="font-mono text-mono-sm uppercase text-light-primary border-b-2 border-light-primary pb-0.5">
+            <span data-design-text-token="mono-sm">STUDIO</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="flex items-stretch border-l-2 border-ink-charcoal">
+        <span class="hidden sm:flex items-center px-gutter-md bg-light-mustard-container text-light-on-mustard-container font-mono text-mono-sm uppercase border-r-2 border-ink-charcoal">
+          <span data-design-text-token="mono-sm">DRAFT #07</span>
+        </span>
+        <a href="../world-hub/WorldHubDesktop.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Return to World Courtyard" class="inline-flex items-center justify-center px-gutter-md bg-light-surface-container-lowest text-ink-charcoal hover:bg-light-surface-container border-r-2 border-ink-charcoal transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">grid_view</span>
+        </a>
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Open settings" class="inline-flex items-center justify-center px-gutter-md bg-light-surface-container-lowest text-ink-charcoal hover:bg-light-surface-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">tune</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 3-Zone Architect's Studio Workspace -->
+  <main class="flex-1 w-full max-w-[1440px] mx-auto px-gutter-lg py-gutter-md grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-center">
+
+    <!-- Left Rail (2 Cols): Drafting Tools & Symmetry -->
+    <aside class="lg:col-span-2 bg-light-surface-container-lowest border-2 border-ink-charcoal rounded-md p-gutter-md shadow-[4px_4px_0px_0px_#1E1B15] flex flex-col gap-gutter-md">
+      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-on-surface-variant">DRAFTING TOOLS</span>
+
+      <div class="flex flex-col gap-gutter-xs">
+        <button type="button" data-studio-tool="ink" class="studio-tool w-full flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary border-2 border-ink-charcoal font-body text-label-lg">
+          <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">brush</span>
+          <span>Draw Ink</span>
+        </button>
+        <button type="button" data-studio-tool="erase" class="studio-tool w-full flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-ink-charcoal border-2 border-light-outline-variant hover:border-ink-charcoal font-body text-label-lg">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">ink_eraser</span>
+          <span>Erase</span>
+        </button>
+      </div>
+
+      <div class="border-t-2 border-ink-charcoal pt-gutter-md flex flex-col gap-gutter-xs">
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-on-surface-variant">SYMMETRY</span>
+        <button id="mirror-x-btn" type="button" class="w-full flex items-center justify-between px-gutter-sm py-gutter-xs rounded border-2 border-ink-charcoal bg-light-mustard-container text-light-on-mustard-container font-body text-label-lg">
+          <span>Mirror X</span>
+          <span class="font-mono text-mono-sm">ON</span>
+        </button>
+        <button id="clear-grid-btn" type="button" class="w-full flex items-center justify-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border-2 border-ink-charcoal bg-light-surface-container-lowest text-light-secondary hover:bg-light-secondary-container font-body text-label-lg mt-gutter-xs">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">delete_sweep</span>
+          <span>Clear</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Center Stage (7 Cols): Live 15x15 Drafting Canvas + Auto-Computed Clues -->
+    <section class="lg:col-span-7 flex items-center justify-center">
+      <div class="bg-light-surface-container-lowest p-gutter-md rounded-lg border-2 border-ink-charcoal shadow-[6px_6px_0px_0px_#1E1B15]">
+        <div id="studio-board" class="grid" style="grid-template-columns: 96px repeat(15, 30px); grid-template-rows: 92px repeat(15, 30px);">
+          <div class="flex flex-col items-center justify-center border-r-2 border-b-2 border-ink-charcoal bg-light-surface-container-low p-gutter-xs">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-ink-charcoal">15 × 15</span>
+            <span data-design-text-token="label-sm" class="font-mono text-label-sm text-light-on-surface-variant">LIVE CLUES</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Panel (3 Cols): Metadata, Solvability Verifier & Publish -->
+    <aside class="lg:col-span-3 bg-light-surface-container-lowest border-2 border-ink-charcoal rounded-md p-gutter-md shadow-[4px_4px_0px_0px_#1E1B15] flex flex-col justify-between gap-gutter-md">
+      <div class="flex flex-col gap-gutter-md">
+        <div>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-primary block mb-1">EXHIBIT BLUEPRINT</span>
+          <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-ink-charcoal">Architect&#39;s Studio</h1>
+        </div>
+
+        <div>
+          <label for="puzzle-title" data-design-text-token="label-sm" class="font-mono text-label-sm uppercase text-light-on-surface-variant block mb-1">EXHIBIT TITLE</label>
+          <input id="puzzle-title" type="text" value="Stepped Monolith" class="w-full px-gutter-sm py-gutter-xs rounded border-2 border-ink-charcoal bg-light-surface text-ink-charcoal font-body text-body-md focus:border-cobalt-blue focus:ring-0">
+        </div>
+
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <div class="p-gutter-sm rounded border-2 border-ink-charcoal bg-light-surface-container-low">
+            <span class="font-mono text-label-sm text-light-on-surface-variant block">INK CELLS</span>
+            <span id="ink-count" class="font-mono text-headline-md text-ink-charcoal tabular-nums">94</span>
+          </div>
+          <div class="p-gutter-sm rounded border-2 border-ink-charcoal bg-light-surface-container-low">
+            <span class="font-mono text-label-sm text-light-on-surface-variant block">DENSITY</span>
+            <span id="ink-density" class="font-mono text-headline-md text-ink-charcoal tabular-nums">42%</span>
+          </div>
+        </div>
+
+        <!-- Logic Solvability Verifier -->
+        <div class="p-gutter-md rounded border-2 border-ink-charcoal bg-light-tertiary-container text-light-on-tertiary-container flex flex-col gap-gutter-xs">
+          <div class="flex items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">verified</span>
+            <span data-design-text-token="label-lg" class="font-mono text-label-lg uppercase">UNIQUE SOLUTION</span>
+          </div>
+          <p id="verify-status" data-design-text-token="body-md" class="font-body text-body-md">0 ambiguities detected by line-solver.</p>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-gutter-sm pt-gutter-sm border-t-2 border-ink-charcoal">
+        <button id="publish-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary border-2 border-ink-charcoal shadow-[3px_3px_0px_0px_#1E1B15] hover:-translate-y-0.5 transition-transform duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">publish</span>
+          <span data-design-text-token="label-lg" class="font-mono text-label-lg uppercase">PUBLISH EXHIBIT</span>
+        </button>
+        <button type="button" class="w-full inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-ink-charcoal border-2 border-ink-charcoal hover:bg-light-surface-container font-mono text-label-lg uppercase">
+          <span>SAVE DRAFT</span>
+        </button>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    (function () {
+      const grid = [
+        [0,0,0,0,0,0,1,1,1,0,0,0,0,0,0],
+        [0,0,0,0,0,1,1,1,1,1,0,0,0,0,0],
+        [0,0,0,0,1,1,0,1,0,1,1,0,0,0,0],
+        [0,0,0,1,1,1,0,1,0,1,1,1,0,0,0],
+        [0,0,1,1,1,1,1,1,1,1,1,1,1,0,0],
+        [0,0,1,1,0,0,1,1,1,0,0,1,1,0,0],
+        [0,1,1,1,0,0,1,0,1,0,0,1,1,1,0],
+        [0,1,1,1,1,1,1,0,1,1,1,1,1,1,0],
+        [1,1,1,0,0,1,1,0,1,1,0,0,1,1,1],
+        [1,1,1,0,0,1,1,1,1,1,0,0,1,1,1],
+        [1,1,1,1,1,1,0,0,0,1,1,1,1,1,1],
+        [1,1,0,0,1,1,0,0,0,1,1,0,0,1,1],
+        [1,1,0,0,1,1,0,0,0,1,1,0,0,1,1],
+        [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+        [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+      ];
+
+      function computeClues(line) {
+        const res = [];
+        let run = 0;
+        for (const v of line) {
+          if (v === 1) run++;
+          else if (run > 0) { res.push(run); run = 0; }
+        }
+        if (run > 0) res.push(run);
+        return res.length ? res : [0];
+      }
+
+      const boardEl = document.getElementById('studio-board');
+      let tool = 'ink';
+      let mirrorX = true;
+
+      function render() {
+        while (boardEl.children.length > 1) {
+          boardEl.removeChild(boardEl.lastChild);
+        }
+
+        for (let c = 0; c < 15; c++) {
+          const isMajor = (c + 1) % 5 === 0 && c < 14;
+          const div = document.createElement('div');
+          div.className = `flex flex-col items-center justify-end pb-1 gap-0.5 bg-light-surface-container-low border-b-2 border-ink-charcoal ${isMajor ? 'border-r-2 border-r-sage-green' : 'border-r border-r-light-outline-variant'}`;
+          computeClues(grid.map(r => r[c])).forEach((num) => {
+            const span = document.createElement('span');
+            span.className = 'font-clue text-mono-sm tabular-nums text-ink-charcoal leading-none';
+            span.textContent = num;
+            div.appendChild(span);
+          });
+          boardEl.appendChild(div);
+        }
+
+        let filled = 0;
+        for (let r = 0; r < 15; r++) {
+          const isMajorRow = (r + 1) % 5 === 0 && r < 14;
+          const clueDiv = document.createElement('div');
+          clueDiv.className = `flex items-center justify-end pr-2 gap-1 bg-light-surface-container-low border-r-2 border-ink-charcoal ${isMajorRow ? 'border-b-2 border-b-sage-green' : 'border-b border-b-light-outline-variant'}`;
+          computeClues(grid[r]).forEach((num) => {
+            const span = document.createElement('span');
+            span.className = 'font-clue text-mono-sm tabular-nums text-ink-charcoal leading-none';
+            span.textContent = num;
+            clueDiv.appendChild(span);
+          });
+          boardEl.appendChild(clueDiv);
+
+          for (let c = 0; c < 15; c++) {
+            const isMajorCol = (c + 1) % 5 === 0 && c < 14;
+            if (grid[r][c] === 1) filled++;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.ariaLabel = `Draft cell ${r + 1},${c + 1}`;
+            btn.className = `draft-cell w-[30px] h-[30px] ${isMajorCol ? 'border-r-2 border-r-sage-green' : 'border-r border-r-light-outline-variant'} ${isMajorRow ? 'border-b-2 border-b-sage-green' : 'border-b border-b-light-outline-variant'} ${grid[r][c] === 1 ? 'bg-ink-charcoal' : 'bg-warm-ivory hover:bg-light-surface-container'}`;
+            btn.addEventListener('click', () => {
+              const val = tool === 'ink' ? 1 : 0;
+              grid[r][c] = val;
+              if (mirrorX) grid[r][14 - c] = val;
+              render();
+            });
+            boardEl.appendChild(btn);
+          }
+        }
+
+        document.getElementById('ink-count').textContent = filled;
+        document.getElementById('ink-density').textContent = `${Math.round((filled / 225) * 100)}%`;
+      }
+
+      document.querySelectorAll('.studio-tool').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          tool = btn.dataset.studioTool;
+          document.querySelectorAll('.studio-tool').forEach((b) => {
+            const active = b.dataset.studioTool === tool;
+            b.className = active
+              ? 'studio-tool w-full flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary border-2 border-ink-charcoal font-body text-label-lg'
+              : 'studio-tool w-full flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-ink-charcoal border-2 border-light-outline-variant hover:border-ink-charcoal font-body text-label-lg';
+          });
+        });
+      });
+
+      const mirrorBtn = document.getElementById('mirror-x-btn');
+      mirrorBtn.addEventListener('click', () => {
+        mirrorX = !mirrorX;
+        mirrorBtn.querySelector('span:last-child').textContent = mirrorX ? 'ON' : 'OFF';
+        mirrorBtn.className = mirrorX
+          ? 'w-full flex items-center justify-between px-gutter-sm py-gutter-xs rounded border-2 border-ink-charcoal bg-light-mustard-container text-light-on-mustard-container font-body text-label-lg'
+          : 'w-full flex items-center justify-between px-gutter-sm py-gutter-xs rounded border-2 border-ink-charcoal bg-light-surface-container-lowest text-ink-charcoal font-body text-label-lg';
+      });
+
+      document.getElementById('clear-grid-btn').addEventListener('click', () => {
+        for (let r = 0; r < 15; r++) for (let c = 0; c < 15; c++) grid[r][c] = 0;
+        render();
+      });
+
+      const publishBtn = document.getElementById('publish-btn');
+      publishBtn.addEventListener('click', () => {
+        publishBtn.querySelector('span:last-child').textContent = 'PUBLISHED!';
+        setTimeout(() => {
+          publishBtn.querySelector('span:last-child').textContent = 'PUBLISH EXHIBIT';
+        }, 1400);
+      });
+
+      render();
+    })();
+  </script>
+
+
+</body></html>
