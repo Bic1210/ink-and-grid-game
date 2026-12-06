@@ -4,34 +4,34 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>INK &amp; GRID — Every Grid Hides a World</title>
-  <link rel="stylesheet" href="./style.css?v=6" />
+  <link rel="stylesheet" href="./style.css?v=7" />
 </head>
 <body data-theme="ch1" data-scene="menu">
-  <!-- SCENE 1: TITLE SANCTUARY -->
+  <!-- SCENE 1: SSEM FESTA-INSPIRED EXHIBITION POSTER LAUNCH SCREEN -->
   <section class="scene scene-menu" id="scene-menu" aria-label="Main Menu">
     <canvas id="menu-canvas" class="full-canvas" aria-hidden="true"></canvas>
     <div class="menu-overlay">
       <div class="menu-header">
-        <p class="menu-eyebrow">The City That Never Was</p>
+        <p class="menu-eyebrow" id="menu-edition-kicker">EDITION 04 · DAILY CO-OP NONOGRAM</p>
         <h1 class="menu-title">INK &amp; GRID</h1>
         <p class="menu-tagline">Every Grid Hides a World.</p>
-        <p class="menu-sub">Solve in 2D. Discover in 3D. Uncover the Truth.</p>
       </div>
 
       <nav class="menu-actions" aria-label="Primary navigation">
         <div class="menu-primary-row">
-          <button type="button" class="arch-btn arch-btn-primary" id="btn-begin-journey">Begin Journey</button>
-          <button type="button" class="arch-btn" id="btn-continue-journey" hidden>Continue</button>
-          <button type="button" class="arch-btn" id="btn-judge-journey">Experience in 60 Seconds</button>
+          <button type="button" class="arch-btn arch-btn-cobalt" id="btn-open-daily">Daily Challenge</button>
+          <button type="button" class="arch-btn arch-btn-primary" id="btn-open-lobby">Co-op Lobby (1–4P)</button>
+          <button type="button" class="arch-btn" id="btn-begin-journey">Mystery Room</button>
+          <button type="button" class="arch-btn" id="btn-judge-journey">60s Tour</button>
         </div>
         <div class="menu-secondary-row">
-          <button type="button" class="arch-link" id="btn-open-daily">Daily Challenge</button>
+          <button type="button" class="arch-link" id="btn-open-community">Community City</button>
           <span class="dot-sep" aria-hidden="true">·</span>
-          <button type="button" class="arch-link" id="btn-open-gallery">Architecture Gallery</button>
+          <button type="button" class="arch-link" id="btn-open-gallery">Gallery</button>
           <span class="dot-sep" aria-hidden="true">·</span>
-          <button type="button" class="arch-link" id="btn-open-studio">Architect’s Studio</button>
+          <button type="button" class="arch-link" id="btn-open-studio">Studio</button>
           <span class="dot-sep" aria-hidden="true">·</span>
-          <button type="button" class="arch-link" id="btn-open-freeplay">Free Play</button>
+          <button type="button" class="arch-link" id="btn-open-freeplay">Free Play (22)</button>
           <span class="dot-sep" aria-hidden="true">·</span>
           <button type="button" class="arch-link" id="btn-menu-sound">Sound: On</button>
         </div>
@@ -39,9 +39,93 @@
     </div>
   </section>
 
-  <!-- SCENE 2: PLAY WORLD (MYSTERY ROOM, DAILY, FREE PLAY, JUDGE JOURNEY) -->
-  <section class="scene scene-play" id="scene-play" aria-label="Puzzle World" hidden>
-    <!-- 60-Second Judge Journey Bar -->
+  <!-- SCENE 2: ARCHITECTURAL FOLIO MULTIPLAYER LOBBY -->
+  <section class="scene scene-lobby" id="scene-lobby" hidden aria-label="Multiplayer Lobby">
+    <header class="subscene-header">
+      <button type="button" class="arch-btn arch-btn-sm" id="btn-lobby-back">← Sanctuary</button>
+      <div>
+        <h2 class="subscene-title">Co-op Architectural Lobby</h2>
+        <p class="subscene-sub">Build together in real time, or launch solo whenever you prefer.</p>
+      </div>
+      <div class="subscene-actions">
+        <button type="button" class="arch-btn arch-btn-sm" id="btn-lobby-solo">Play Solo Instead</button>
+      </div>
+    </header>
+
+    <div class="folio-lobby">
+      <!-- Left: Concept 02 Colored Architectural Configuration Plates -->
+      <div class="lobby-plates">
+        <div class="lobby-plate plate-cobalt">
+          <span class="plate-num">01 · ARCHITECTS</span>
+          <div class="count-pills" id="lobby-count-pills" role="group" aria-label="Player count">
+            <button type="button" class="count-pill" data-count="1">1P Solo</button>
+            <button type="button" class="count-pill is-active" data-count="2">2P Co-op</button>
+            <button type="button" class="count-pill" data-count="3">3P Trio</button>
+            <button type="button" class="count-pill" data-count="4">4P Quartet</button>
+          </div>
+        </div>
+
+        <div class="lobby-plate plate-sage">
+          <span class="plate-num">02 · MECHANIC</span>
+          <div class="count-pills" id="lobby-mechanic-pills" role="group" aria-label="Co-op mechanic">
+            <button type="button" class="count-pill is-active" data-coop="shared">Shared Canvas</button>
+            <button type="button" class="count-pill" data-coop="hidden-clues">Hidden Clues</button>
+          </div>
+          <p class="plate-note" id="lobby-mechanic-note">All players see full clues and paint together with live cursors &amp; suggestion marks.</p>
+        </div>
+
+        <div class="lobby-plate plate-terracotta">
+          <span class="plate-num">03 · PUZZLE</span>
+          <div class="count-pills" id="lobby-puzzle-pills" role="group" aria-label="Lobby puzzle">
+            <button type="button" class="count-pill is-active" data-puz="daily">Today’s Daily (10×10)</button>
+            <button type="button" class="count-pill" data-puz="quick">Quick Sprint (5×5)</button>
+          </div>
+        </div>
+
+        <div class="lobby-plate plate-espresso">
+          <span class="plate-num">04 · JOIN BY CODE</span>
+          <div class="join-row">
+            <input type="text" id="lobby-join-code" maxlength="6" placeholder="IG4829" aria-label="Room code" />
+            <button type="button" class="arch-btn arch-btn-sm" id="btn-lobby-join">Join</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Concept 02 Crisp Editorial Room Sheet -->
+      <div class="lobby-sheet">
+        <div class="sheet-top">
+          <div>
+            <span class="sheet-eyebrow" id="lobby-room-status">CREATE OR JOIN A ROOM</span>
+            <h3 class="sheet-code" id="lobby-room-code">— — — —</h3>
+          </div>
+          <div class="sheet-top-actions">
+            <button type="button" class="arch-btn arch-btn-sm arch-btn-cobalt" id="btn-lobby-create">Create Room</button>
+            <button type="button" class="arch-btn arch-btn-sm" id="btn-lobby-invite" hidden>Copy Invite Link</button>
+          </div>
+        </div>
+
+        <label class="name-row">
+          <span>Your Handle</span>
+          <input type="text" id="lobby-player-name" maxlength="20" value="Architect" />
+        </label>
+
+        <div class="player-slots" id="lobby-player-slots">
+          <p class="lobby-empty-note">Click <strong>Create Room</strong> to generate an invite code, or enter a friend’s code on the left.</p>
+        </div>
+
+        <p class="lobby-feedback" id="lobby-feedback" aria-live="polite"></p>
+
+        <div class="sheet-bottom">
+          <button type="button" class="arch-btn" id="btn-lobby-ready" hidden>Ready</button>
+          <button type="button" class="arch-btn arch-btn-primary" id="btn-lobby-start" hidden>Start Shared Game →</button>
+          <button type="button" class="arch-btn arch-btn-sm" id="btn-lobby-leave" hidden>Leave Room</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 3: PLAY WORLD (SOLO, CO-OP SHARED CANVAS, DAILY, STORY, JUDGE) -->
+  <section class="scene scene-play" id="scene-play" hidden aria-label="Puzzle World">
     <div class="judge-bar" id="judge-bar" hidden>
       <div class="judge-bar-copy">
         <strong id="judge-step-tag">Judge Demo · 1/5</strong>
@@ -53,7 +137,7 @@
       </div>
     </div>
 
-    <!-- Dynamic Island-Inspired Morphing Architectural Capsule -->
+    <!-- Dynamic Island-Inspired Morphing Capsule -->
     <header class="capsule-dock">
       <div class="arch-capsule" id="arch-capsule" data-mode="idle">
         <div class="capsule-bar">
@@ -65,6 +149,7 @@
           </div>
 
           <div class="capsule-right">
+            <div class="presence-strip" id="presence-strip" hidden></div>
             <div class="island-nav" id="island-nav" aria-label="Story chapters">
               <button type="button" class="island-dot is-active" data-ch="1" title="Chapter I">I</button>
               <button type="button" class="island-dot" data-ch="2" title="Chapter II">II</button>
@@ -77,9 +162,8 @@
           </div>
         </div>
 
-        <!-- Expandable Morph Body: Eureka Light / Logic Lens (DFA + DP) -->
+        <!-- Expandable Morph Body: Eureka Light / Logic Lens -->
         <div class="capsule-expand" id="capsule-expand" hidden>
-          <!-- Eureka 3-Level Hint View -->
           <div class="expand-eureka" id="expand-eureka" hidden>
             <div class="expand-head">
               <span class="expand-label" id="eureka-stage-label">Eureka Light · Level 1</span>
@@ -92,7 +176,6 @@
             </div>
           </div>
 
-          <!-- Logic Lens (Interactive Possibility Explorer + Automata + Forward-Backward DP) -->
           <div class="expand-vision" id="expand-vision" hidden>
             <div class="expand-head">
               <span class="expand-label" id="vision-title">Logic Lens</span>
@@ -124,7 +207,6 @@
       </div>
     </header>
 
-    <!-- 2D ARCHITECTURAL BOARD STAGE -->
     <main class="world-stage" id="board-stage">
       <div class="stage-whisper" id="stage-whisper"></div>
 
@@ -139,14 +221,14 @@
         </div>
       </div>
 
-      <!-- Quiet Floating Edge Controls -->
       <div class="edge-controls" id="edge-controls">
         <div class="tool-pill" role="group" aria-label="Drawing mode">
           <button type="button" class="tool-seg is-active" id="tool-fill" data-tool="fill">Fill</button>
           <button type="button" class="tool-seg" id="tool-empty" data-tool="empty">Cross ×</button>
+          <button type="button" class="tool-seg" id="tool-suggest" data-tool="suggest" hidden>Suggest ?</button>
         </div>
 
-        <button type="button" class="eureka-beacon" id="btn-eureka" title="Eureka Light — 3-step logical guidance (H)">
+        <button type="button" class="eureka-beacon" id="btn-eureka" title="Eureka Light (H)">
           <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
             <polygon points="12,2 21,12 12,22 3,12" fill="currentColor" />
           </svg>
@@ -156,12 +238,11 @@
         <div class="utility-pill">
           <button type="button" class="util-btn" id="btn-undo" title="Undo (Z)">Undo</button>
           <button type="button" class="util-btn" id="btn-reset" title="Reset board">Reset</button>
-          <button type="button" class="util-btn" id="btn-check" title="Check for contradictions">Check</button>
-          <button type="button" class="util-btn" id="btn-solve" title="Solve with Phase-1 solver">Solve</button>
+          <button type="button" class="util-btn" id="btn-check" title="Check">Check</button>
+          <button type="button" class="util-btn" id="btn-solve" title="Solve">Solve</button>
         </div>
       </div>
 
-      <!-- Completion + Reasoning Replay + Share Postcard Bar -->
       <div class="awakening-bar" id="awakening-bar" hidden>
         <p class="awakening-quote" id="awakening-quote"></p>
         <div class="completion-stats-row" id="completion-stats-row"></div>
@@ -169,14 +250,13 @@
           <button type="button" class="arch-btn arch-btn-sm arch-btn-primary" id="btn-awakening-next">Continue</button>
           <button type="button" class="arch-btn arch-btn-sm" id="btn-open-replay">Anatomy of Solution</button>
           <button type="button" class="arch-btn arch-btn-sm" id="btn-open-postcard">Share Postcard</button>
-          <button type="button" class="arch-btn arch-btn-sm" id="btn-awakening-replay" hidden>Next Grid</button>
+          <button type="button" class="arch-btn arch-btn-sm" id="btn-awakening-replay" hidden>Play Again</button>
         </div>
       </div>
 
-      <!-- Reasoning Replay Controls -->
       <div class="replay-bar" id="replay-bar" hidden>
         <div class="replay-head">
-          <strong id="replay-title">The Anatomy of a Solution</strong>
+          <strong>The Anatomy of a Solution</strong>
           <button type="button" class="capsule-close" id="btn-close-replay" aria-label="Close replay">×</button>
         </div>
         <div class="replay-mode-tabs">
@@ -193,11 +273,11 @@
       </div>
     </main>
 
-    <!-- 3D ISOMETRIC CITY STAGE (CHAPTER II & JUDGE) -->
+    <!-- 3D ISOMETRIC CITY STAGE -->
     <section class="city-stage" id="city-stage" hidden aria-label="3D Architectural City">
       <canvas id="city-canvas" class="full-canvas"></canvas>
       <div class="city-hud-top">
-        <p class="city-instruction" id="city-instruction">Drag to rotate the city. Inspect the 3 glowing beacon towers to uncover the Skyline Cipher.</p>
+        <p class="city-instruction" id="city-instruction">Drag to rotate the city. Inspect the 3 glowing beacon towers.</p>
         <div class="cipher-slots" id="cipher-slots">
           <span class="cipher-slot" id="slot-1">·</span>
           <span class="cipher-slot" id="slot-2">·</span>
@@ -230,12 +310,12 @@
     </section>
   </section>
 
-  <!-- SCENE 3: THE ARCHITECTURE GALLERY -->
-  <section class="scene scene-gallery" id="scene-gallery" hidden aria-label="Architecture Gallery">
+  <!-- SCENE 4: ARCHITECTURE GALLERY & COMMUNITY CITY -->
+  <section class="scene scene-gallery" id="scene-gallery" hidden aria-label="Architecture Gallery & Community City">
     <header class="subscene-header">
       <button type="button" class="arch-btn arch-btn-sm" id="btn-gal-back">← Sanctuary</button>
       <div>
-        <h2 class="subscene-title">The Architecture Gallery</h2>
+        <h2 class="subscene-title" id="gal-heading">The Architecture Gallery</h2>
         <p class="subscene-sub" id="gal-summary">Every solved puzzle becomes a place you have discovered.</p>
       </div>
       <div class="subscene-actions">
@@ -257,7 +337,7 @@
     </div>
   </section>
 
-  <!-- SCENE 4: THE ARCHITECT'S STUDIO (CREATE YOUR OWN WORLD) -->
+  <!-- SCENE 5: THE ARCHITECT'S STUDIO -->
   <section class="scene scene-studio" id="scene-studio" hidden aria-label="Architect's Studio">
     <header class="subscene-header">
       <button type="button" class="arch-btn arch-btn-sm" id="btn-stu-back">← Sanctuary</button>
@@ -368,14 +448,14 @@
       <div class="help-body">
         <p>Numbers beside each row and column tell you the lengths of consecutive stone blocks in order, separated by at least one empty space.</p>
         <ul>
-          <li><strong>Click any row or column clue</strong> to open <em>Logic Lens</em> (Beginner overlap + Advanced Minimal DFA &amp; Forward-Backward DP).</li>
-          <li><strong>Drag</strong> to paint or erase; right-click always marks Cross (×).</li>
-          <li><strong>Eureka Light</strong> offers 3 levels of logical guidance without immediate spoilers.</li>
+          <li><strong>Click any row or column clue</strong> to open <em>Logic Lens</em> (Minimal DFA + Forward-Backward DP).</li>
+          <li><strong>Co-op Shared Canvas:</strong> See teammates’ cursors &amp; colored cell ticks, or use <strong>Suggest (?)</strong> to propose a move for teammates to confirm.</li>
+          <li><strong>Hidden Clues Co-op:</strong> Half the team sees row clues while the other half sees column clues—coordinate to solve together.</li>
         </ul>
       </div>
     </div>
   </div>
 
-  <script type="module" src="./app.js?v=6"></script>
+  <script type="module" src="./app.js?v=7"></script>
 </body>
 </html>
