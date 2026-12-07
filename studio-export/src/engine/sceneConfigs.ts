@@ -13,7 +13,8 @@ export type LightingPresetId =
   | 'soft-studio'
   | 'exhibition-gallery'
   | 'courtyard-daylight'
-  | 'mystery-reveal';
+  | 'mystery-reveal'
+  | 'warm-golden';
 
 export interface LightingPreset {
   id: LightingPresetId;
@@ -23,44 +24,77 @@ export interface LightingPreset {
   dirColor: string;
   dirIntensity: number;
   dirPosition: [number, number, number];
+  fillColor: string;
+  fillIntensity: number;
+  rimColor: string;
+  rimIntensity: number;
 }
 
 export const LIGHTING_PRESETS: Record<LightingPresetId, LightingPreset> = {
   'soft-studio': {
     id: 'soft-studio',
-    hemiSky: '#FFF8EE',
-    hemiGround: '#D8CFC0',
-    hemiIntensity: 1.25,
-    dirColor: '#FFF5E6',
-    dirIntensity: 1.35,
-    dirPosition: [420, 720, 520],
+    hemiSky: '#FFFBF2',
+    hemiGround: '#E2D8C8',
+    hemiIntensity: 1.55,
+    dirColor: '#FFF7EA',
+    dirIntensity: 1.25,
+    dirPosition: [360, 680, 480],
+    fillColor: '#EAF2FF',
+    fillIntensity: 0.55,
+    rimColor: '#FFF0D6',
+    rimIntensity: 0.45,
   },
   'exhibition-gallery': {
     id: 'exhibition-gallery',
-    hemiSky: '#FAF7F2',
-    hemiGround: '#DDD5C7',
-    hemiIntensity: 1.3,
-    dirColor: '#FFF8F0',
-    dirIntensity: 1.25,
-    dirPosition: [380, 760, 480],
+    hemiSky: '#FFFDF8',
+    hemiGround: '#E5DDD0',
+    hemiIntensity: 1.6,
+    dirColor: '#FFF9F0',
+    dirIntensity: 1.2,
+    dirPosition: [340, 720, 460],
+    fillColor: '#EBF4FF',
+    fillIntensity: 0.58,
+    rimColor: '#FFF3DC',
+    rimIntensity: 0.45,
   },
   'courtyard-daylight': {
     id: 'courtyard-daylight',
     hemiSky: '#FFFFFF',
-    hemiGround: '#D2CBB8',
-    hemiIntensity: 1.35,
-    dirColor: '#FFF3DA',
-    dirIntensity: 1.4,
-    dirPosition: [460, 740, 440],
+    hemiGround: '#DFD7C6',
+    hemiIntensity: 1.65,
+    dirColor: '#FFF5DF',
+    dirIntensity: 1.3,
+    dirPosition: [420, 700, 420],
+    fillColor: '#E8F4FA',
+    fillIntensity: 0.55,
+    rimColor: '#FFEFC8',
+    rimIntensity: 0.4,
   },
   'mystery-reveal': {
     id: 'mystery-reveal',
-    hemiSky: '#FFF6E8',
-    hemiGround: '#CFC6B8',
-    hemiIntensity: 1.2,
+    hemiSky: '#FFF9EE',
+    hemiGround: '#DDD4C5',
+    hemiIntensity: 1.5,
     dirColor: '#FFF7EC',
-    dirIntensity: 1.45,
-    dirPosition: [320, 680, 560],
+    dirIntensity: 1.35,
+    dirPosition: [300, 650, 520],
+    fillColor: '#E4EEFF',
+    fillIntensity: 0.5,
+    rimColor: '#FFE8C2',
+    rimIntensity: 0.5,
+  },
+  'warm-golden': {
+    id: 'warm-golden',
+    hemiSky: '#FFF6E5',
+    hemiGround: '#D9CBB6',
+    hemiIntensity: 1.5,
+    dirColor: '#FFE7C2',
+    dirIntensity: 1.35,
+    dirPosition: [480, 560, 400],
+    fillColor: '#DCEBFF',
+    fillIntensity: 0.52,
+    rimColor: '#FFD9A0',
+    rimIntensity: 0.55,
   },
 };
 
@@ -84,10 +118,10 @@ export const SCENE_CONFIGS: Record<SsemSceneId, SceneLayoutConfig> = {
     sceneId: 'assets',
     compositionMode: 'hero',
     lightingPreset: 'exhibition-gallery',
-    baseFrustum: 255,
-    camPos: [-240, 255, 620],
-    target: [0, 70, 0],
-    paddingRatio: 0.94,
+    baseFrustum: 235,
+    camPos: [-190, 235, 560],
+    target: [0, 78, 0],
+    paddingRatio: 0.96,
     minZoom: 0.75,
     maxZoom: 2.0,
     continuousAnimation: true,

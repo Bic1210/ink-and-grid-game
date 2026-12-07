@@ -33,6 +33,15 @@ export const WorldHubScreen: React.FC<WorldHubScreenProps> = ({
 }) => {
   const [hoveredMode, setHoveredMode] = useState<WorldModeId | null>(null);
   const enteringRef = useRef(false);
+  const touchStartXRef = useRef<number | null>(null);
+
+  const modeOrder: WorldModeId[] = ['daily', 'multiplayer', 'solo', 'community', 'studio'];
+  const stepMode = (delta: number) => {
+    const idx = modeOrder.indexOf(selectedMode);
+    const nextIdx = (idx + delta + modeOrder.length) % modeOrder.length;
+    soundFX.playSelect();
+    onSelectMode(modeOrder[nextIdx]);
+  };
 
   const MODES: Record<
     WorldModeId,
@@ -82,8 +91,6 @@ export const WorldHubScreen: React.FC<WorldHubScreenProps> = ({
       onEnterMode(mode);
     });
   };
-
-  const modeOrder: WorldModeId[] = ['daily', 'multiplayer', 'solo', 'community', 'studio'];
 
   return (
     <div className="relative h-screen min-h-[640px] w-full overflow-hidden flex flex-col justify-between bg-cobalt-blue text-light-on-primary">
@@ -156,21 +163,52 @@ export const WorldHubScreen: React.FC<WorldHubScreenProps> = ({
       {/* Quiet Title Lockup */}
       <div className="relative z-10 px-gutter-md sm:px-gutter-xl pt-gutter-xs pointer-events-none">
         <h1 className="font-display text-headline-md sm:text-headline-lg text-light-on-primary tracking-tight drop-shadow-[2px_2px_0px_#1E1B15]">
-          The Logic Courtyard
+          Ink &amp; Grid Town
         </h1>
         <p className="font-body text-body-md text-light-on-primary/90">
-          Match row &amp; column clues to reveal each monument. Click any building to enter.
+          Pick a pavilion to play, build, or explore together.
         </p>
       </div>
 
-      {/* Dominant Living Toy World Stage (65%–80% viewport height) */}
-      <main className="relative z-10 flex-1 w-full flex items-center justify-center px-gutter-sm sm:px-gutter-lg min-h-[380px]">
+      {/* Dominant Living Toy World Stage */}
+      <main
+        className="relative z-10 flex-1 w-full flex items-center justify-center px-0 sm:px-gutter-lg min-h-[380px]"
+        onTouchStart={(e) => {
+          touchStartXRef.current = e.touches[0]?.clientX ?? null;
+        }}
+        onTouchEnd={(e) => {
+          if (touchStartXRef.current === null) return;
+          const dx = (e.changedTouches[0]?.clientX ?? touchStartXRef.current) - touchStartXRef.current;
+          touchStartXRef.current = null;
+          if (Math.abs(dx) > 42) {
+            stepMode(dx < 0 ? 1 : -1);
+          }
+        }}
+      >
         <Ssem3DStage
           sceneId="assets"
           selectedName={hoveredMode || selectedMode}
           onSelect={(m) => handleEnterWithSpatialZoom(m as WorldModeId)}
           className="w-full h-full min-h-[380px]"
         />
+
+        {/* Mobile Snap-Camera Directional Controls */}
+        <button
+          type="button"
+          onClick={() => stepMode(-1)}
+          aria-label="Previous pavilion"
+          className="sm:hidden absolute left-2 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-warm-ivory/95 text-ink-charcoal border-2 border-ink-charcoal shadow-[2px_2px_0px_0px_#1E1B15] flex items-center justify-center font-headline text-lg active:scale-95 cursor-pointer"
+        >
+          ‹
+        </button>
+        <button
+          type="button"
+          onClick={() => stepMode(1)}
+          aria-label="Next pavilion"
+          className="sm:hidden absolute right-2 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-warm-ivory/95 text-ink-charcoal border-2 border-ink-charcoal shadow-[2px_2px_0px_0px_#1E1B15] flex items-center justify-center font-headline text-lg active:scale-95 cursor-pointer"
+        >
+          ›
+        </button>
       </main>
 
       {/* Compact Floating Town Dock */}

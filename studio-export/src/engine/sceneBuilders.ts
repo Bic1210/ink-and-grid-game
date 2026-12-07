@@ -42,17 +42,52 @@ function makeMat(hex: string, roughness = 0.84, opacity = 1) {
   });
 }
 
+function createContactShadowMaterial() {
+  if (typeof document === 'undefined') {
+    return new THREE.MeshBasicMaterial({ color: '#141414', transparent: true, opacity: 0.2, depthWrite: false });
+  }
+  const canvas = document.createElement('canvas');
+  canvas.width = 128;
+  canvas.height = 128;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    const grad = ctx.createRadialGradient(64, 64, 8, 64, 64, 62);
+    grad.addColorStop(0, 'rgba(34, 28, 22, 0.34)');
+    grad.addColorStop(0.55, 'rgba(34, 28, 22, 0.14)');
+    grad.addColorStop(1, 'rgba(34, 28, 22, 0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 128, 128);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  return new THREE.MeshBasicMaterial({
+    map: tex,
+    transparent: true,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -1,
+  });
+}
+
 function createMaterials() {
   return {
-    cobalt: makeMat(PALETTE.cobalt, 0.82),
-    terracotta: makeMat(PALETTE.terracotta, 0.82),
+    cobalt: makeMat(PALETTE.cobalt, 0.84),
+    terracotta: makeMat(PALETTE.terracotta, 0.84),
     ochre: makeMat(PALETTE.ochre, 0.82),
-    sage: makeMat(PALETTE.sage, 0.84),
-    cream: makeMat(PALETTE.cream, 0.86),
-    stone: makeMat(PALETTE.stone, 0.88),
+    sage: makeMat(PALETTE.sage, 0.86),
+    cream: makeMat(PALETTE.cream, 0.88),
+    stone: makeMat(PALETTE.stone, 0.9),
     ink: makeMat(PALETTE.ink, 0.78),
-    blush: makeMat(PALETTE.blush, 0.85),
-    wood: makeMat(PALETTE.wood, 0.84),
+    doorway: makeMat('#3B322C', 0.78),
+    blush: makeMat(PALETTE.blush, 0.86),
+    wood: makeMat(PALETTE.wood, 0.86),
+    windowGlow: new THREE.MeshStandardMaterial({
+      color: new THREE.Color('#FFF0C9'),
+      emissive: new THREE.Color('#FFD27D'),
+      emissiveIntensity: 0.42,
+      roughness: 0.36,
+      metalness: 0.02,
+    }),
+    contactShadow: createContactShadowMaterial(),
     glass: makeMat('#FFFFFF', 0.15, 0.32),
   };
 }
@@ -99,18 +134,19 @@ function makeRoundedBox(w: number, h: number, d: number, r: number, mat: THREE.M
 }
 
 function makeGablePrism(w: number, h: number, d: number, mat: THREE.Material) {
-  const geo = getCachedGeo(`gable:${w}:${h}:${d}`, () => {
+  const geo = getCachedGeo(`gable-soft:${w}:${h}:${d}`, () => {
     const shape = new THREE.Shape();
     shape.moveTo(-w / 2, -h / 2);
     shape.lineTo(w / 2, -h / 2);
-    shape.lineTo(0, h / 2);
-    shape.closePath();
+    shape.quadraticCurveTo(w * 0.32, h * 0.18, 8, h / 2);
+    shape.quadraticCurveTo(0, h * 0.56, -8, h / 2);
+    shape.quadraticCurveTo(-w * 0.32, h * 0.18, -w / 2, -h / 2);
     const g = new THREE.ExtrudeGeometry(shape, {
       depth: d,
       bevelEnabled: true,
-      bevelThickness: 4,
-      bevelSize: 4,
-      bevelSegments: 2,
+      bevelThickness: 6,
+      bevelSize: 6,
+      bevelSegments: 4,
     });
     g.center();
     return g;
@@ -118,6 +154,53 @@ function makeGablePrism(w: number, h: number, d: number, mat: THREE.Material) {
   const mesh = new THREE.Mesh(geo, mat);
   mesh.castShadow = true;
   mesh.receiveShadow = true;
+  return mesh;
+}
+
+function makeLatheDome(rx: number, h: number, mat: THREE.Material, seg = 32) {
+  const geo = getCachedGeo(`lathe-dome:${rx}:${h}:${seg}`, () => {
+    const pts: THREE.Vector2[] = [];
+    for (let i = 0; i <= 14; i++) {
+      const t = i / 14;
+      const angle = t * Math.PI * 0.5;
+      const r = Math.cos(angle) * rx * (1 + Math.sin(t * Math.PI) * 0.08);
+      const y = Math.sin(angle) * h;
+      pts.push(new THREE.Vector2(Math.max(0.001, r), y));
+    }
+    return new THREE.LatheGeometry(pts, seg);
+  });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  return mesh;
+}
+
+function makeLatheSpire(rx: number, h: number, mat: THREE.Material, seg = 32) {
+  const geo = getCachedGeo(`lathe-spire:${rx}:${h}:${seg}`, () => {
+    const pts: THREE.Vector2[] = [];
+    for (let i = 0; i <= 14; i++) {
+      const t = i / 14;
+      const r = rx * Math.pow(1 - t, 0.72);
+      const y = t * h;
+      pts.push(new THREE.Vector2(Math.max(0.001, r), y));
+    }
+    return new THREE.LatheGeometry(pts, seg);
+  });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  return mesh;
+}
+
+function makeContactShadow(rx: number, rz: number, mat: THREE.Material) {
+  const geo = getCachedGeo('unit-plane', () => {
+    const g = new THREE.PlaneGeometry(1, 1);
+    g.rotateX(-Math.PI / 2);
+    return g;
+  });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.scale.set(rx * 2, 1, rz * 2);
+  mesh.receiveShadow = false;
   return mesh;
 }
 
@@ -165,18 +248,28 @@ function addPart<T extends THREE.Object3D>(
 function buildStripedGable(M: Mats, name = 'House_StripedGable', scale = 1) {
   const g = new THREE.Group();
   g.name = name;
-  addPart(g, makeRoundedBox(160, 12, 140, 5, M.ink), 0, 6, 0);
-  addPart(g, makeRoundedBox(136, 90, 116, 14, M.cream), 0, 57, 0);
-  addPart(g, makeGablePrism(160, 74, 130, M.cobalt), 0, 136, 0);
+  // Soft ground contact shadow & warm stepped stone plinth (no harsh black base)
+  addPart(g, makeContactShadow(98, 86, M.contactShadow), 0, 0.8, 2);
+  addPart(g, makeRoundedBox(158, 10, 138, 18, M.stone), 0, 5, 0);
+  // Chubby cream body with softly rounded corners
+  addPart(g, makeRoundedBox(142, 94, 122, 22, M.cream), 0, 56, 0);
+  // Softly curved cobalt gable roof + striped toy awning tiles
+  addPart(g, makeGablePrism(166, 72, 134, M.cobalt), 0, 134, 0);
   for (let i = -2; i <= 2; i++) {
     const mat = i % 2 === 0 ? M.terracotta : M.cream;
-    addPart(g, makeRoundedBox(11, 76, 11, 4, mat), -36, 138, i * 24, 0, 0, -0.76);
-    addPart(g, makeRoundedBox(11, 76, 11, 4, mat), 36, 138, i * 24, 0, 0, 0.76);
+    addPart(g, makeRoundedBox(12, 70, 14, 5, mat), -40, 134, i * 24, 0, 0, -0.74);
+    addPart(g, makeRoundedBox(12, 70, 14, 5, mat), 40, 134, i * 24, 0, 0, 0.74);
   }
-  addPart(g, makeRoundedBox(48, 66, 14, 18, M.terracotta), -16, 44, 58);
-  addPart(g, makeRoundedBox(32, 52, 10, 14, M.ink), -16, 40, 64);
-  addPart(g, makeCyl(15, 12, M.ochre), 30, 70, 58, Math.PI / 2, 0, 0);
-  addPart(g, makeCyl(12, 42, M.sage), 34, 162, -20);
+  // Arched terracotta doorway + warm wooden threshold + brass knob
+  addPart(g, makeRoundedBox(52, 68, 14, 22, M.terracotta), -18, 44, 59);
+  addPart(g, makeRoundedBox(34, 54, 10, 16, M.doorway), -18, 39, 64);
+  addPart(g, makeSphere(6, 6, 6, M.ochre), -6, 36, 70);
+  addPart(g, makeRoundedBox(58, 8, 20, 4, M.cream), -18, 8, 66);
+  // Warm-lit circular dormer window & sage chimney with cream cap
+  addPart(g, makeCyl(18, 10, M.ochre), 30, 68, 60, Math.PI / 2, 0, 0);
+  addPart(g, makeCyl(12, 12, M.windowGlow), 30, 68, 62, Math.PI / 2, 0, 0);
+  addPart(g, makeCyl(13, 38, M.sage), 34, 160, -22);
+  addPart(g, makeCyl(16, 8, M.cream), 34, 180, -22);
   g.scale.setScalar(scale);
   return g;
 }
@@ -184,14 +277,22 @@ function buildStripedGable(M: Mats, name = 'House_StripedGable', scale = 1) {
 function buildArchPavilion(M: Mats, name = 'Pavilion_RoundedArch', scale = 1) {
   const g = new THREE.Group();
   g.name = name;
-  addPart(g, makeCyl(80, 14, M.ink), 0, 7, 0);
-  addPart(g, makeCyl(68, 86, M.terracotta), 0, 57, 0);
-  addPart(g, makeRoundedBox(68, 76, 32, 28, M.cream), 0, 52, 50);
-  addPart(g, makeRoundedBox(44, 60, 18, 18, M.cobalt), 0, 44, 60);
-  addPart(g, makeSphere(136, 84, 136, M.cobalt), 0, 110, 0);
-  addPart(g, makeSphere(30, 30, 30, M.ochre), 0, 160, 0);
-  addPart(g, makeCyl(11, 74, M.sage), -62, 50, 20);
-  addPart(g, makeCyl(11, 74, M.sage), 62, 50, 20);
+  addPart(g, makeContactShadow(98, 98, M.contactShadow), 0, 0.8, 2);
+  addPart(g, makeCyl(84, 10, M.stone), 0, 5, 0);
+  addPart(g, makeCyl(72, 88, M.terracotta), 0, 54, 0);
+  // Chubby cream arch portico + warm interior glow
+  addPart(g, makeRoundedBox(72, 78, 34, 30, M.cream), 0, 49, 52);
+  addPart(g, makeRoundedBox(46, 60, 16, 20, M.cobalt), 0, 42, 62);
+  addPart(g, makeRoundedBox(28, 42, 10, 12, M.windowGlow), 0, 36, 67);
+  // Sculpted LatheGeometry bell dome + ochre finial
+  addPart(g, makeLatheDome(76, 76, M.cobalt), 0, 96, 0);
+  addPart(g, makeCyl(76, 10, M.ochre), 0, 96, 0);
+  addPart(g, makeSphere(32, 32, 32, M.ochre), 0, 178, 0);
+  // Flanking sage columns with ochre caps
+  addPart(g, makeCyl(12, 74, M.sage), -64, 48, 22);
+  addPart(g, makeCyl(15, 9, M.ochre), -64, 86, 22);
+  addPart(g, makeCyl(12, 74, M.sage), 64, 48, 22);
+  addPart(g, makeCyl(15, 9, M.ochre), 64, 86, 22);
   g.scale.setScalar(scale);
   return g;
 }
@@ -199,15 +300,18 @@ function buildArchPavilion(M: Mats, name = 'Pavilion_RoundedArch', scale = 1) {
 function buildModularBlock(M: Mats, name = 'House_ModularBlock', scale = 1) {
   const g = new THREE.Group();
   g.name = name;
-  addPart(g, makeRoundedBox(160, 12, 140, 5, M.ink), 0, 6, 0);
-  addPart(g, makeRoundedBox(140, 68, 120, 14, M.ochre), 0, 46, 0);
-  addPart(g, makeRoundedBox(96, 62, 90, 14, M.cream), -16, 108, -5);
-  addPart(g, makeRoundedBox(60, 48, 72, 12, M.sage), 42, 98, 10);
-  addPart(g, makeRoundedBox(70, 20, 66, 8, M.cobalt), -16, 144, -5);
-  addPart(g, makeRoundedBox(44, 52, 12, 18, M.cobalt), 24, 38, 59);
-  addPart(g, makeRoundedBox(30, 40, 10, 12, M.ink), 24, 34, 65);
-  addPart(g, makeRoundedBox(48, 34, 12, 12, M.terracotta), -16, 110, 38);
-  addPart(g, makeRoundedBox(32, 22, 10, 6, M.ink), -16, 110, 44);
+  addPart(g, makeContactShadow(100, 90, M.contactShadow), 0, 0.8, 2);
+  addPart(g, makeRoundedBox(162, 10, 140, 18, M.stone), 0, 5, 0);
+  addPart(g, makeRoundedBox(146, 70, 124, 20, M.ochre), 0, 45, 0);
+  addPart(g, makeRoundedBox(102, 64, 94, 18, M.cream), -14, 108, -4);
+  addPart(g, makeRoundedBox(64, 52, 74, 16, M.sage), 42, 98, 10);
+  addPart(g, makeRoundedBox(78, 18, 70, 10, M.cobalt), -14, 144, -4);
+  // Rounded doorway + warm glowing picture window
+  addPart(g, makeRoundedBox(46, 54, 14, 20, M.cobalt), 26, 36, 60);
+  addPart(g, makeRoundedBox(30, 40, 10, 14, M.doorway), 26, 32, 65);
+  addPart(g, makeRoundedBox(52, 36, 12, 14, M.terracotta), -16, 110, 42);
+  addPart(g, makeRoundedBox(36, 24, 10, 8, M.windowGlow), -16, 110, 46);
+  addPart(g, makeRoundedBox(28, 22, 10, 8, M.windowGlow), 42, 102, 46);
   g.scale.setScalar(scale);
   return g;
 }
@@ -215,16 +319,18 @@ function buildModularBlock(M: Mats, name = 'House_ModularBlock', scale = 1) {
 function buildConnectedVillage(M: Mats, name = 'Village_Connected', scale = 1) {
   const g = new THREE.Group();
   g.name = name;
-  addPart(g, makeRoundedBox(182, 12, 140, 7, M.ink), 0, 6, 0);
-  addPart(g, makeRoundedBox(68, 70, 78, 12, M.cream), -44, 47, 8);
-  addPart(g, makeGablePrism(82, 50, 88, M.cobalt), -44, 104, 8);
-  addPart(g, makeRoundedBox(48, 38, 52, 10, M.sage), 0, 60, -10);
-  addPart(g, makeRoundedBox(68, 88, 78, 12, M.ochre), 44, 56, -4);
-  addPart(g, makeGablePrism(82, 52, 88, M.terracotta), 44, 124, -4);
-  addPart(g, makeRoundedBox(52, 44, 50, 12, M.terracotta), 8, 34, 34);
-  addPart(g, makeRoundedBox(26, 36, 10, 10, M.ink), -44, 30, 46);
-  addPart(g, makeCyl(7, 32, M.ink), -72, 28, 42);
-  addPart(g, makeSphere(38, 42, 38, M.sage), -72, 56, 42);
+  addPart(g, makeContactShadow(108, 88, M.contactShadow), 0, 0.8, 2);
+  addPart(g, makeRoundedBox(184, 10, 142, 18, M.stone), 0, 5, 0);
+  addPart(g, makeRoundedBox(72, 74, 82, 16, M.cream), -44, 46, 8);
+  addPart(g, makeGablePrism(86, 50, 90, M.cobalt), -44, 104, 8);
+  addPart(g, makeRoundedBox(52, 40, 54, 14, M.sage), 0, 62, -10);
+  addPart(g, makeRoundedBox(72, 90, 82, 16, M.ochre), 44, 54, -4);
+  addPart(g, makeGablePrism(86, 52, 90, M.terracotta), 44, 122, -4);
+  addPart(g, makeRoundedBox(54, 46, 52, 16, M.terracotta), 8, 33, 34);
+  addPart(g, makeRoundedBox(28, 38, 10, 12, M.doorway), -44, 29, 48);
+  addPart(g, makeRoundedBox(26, 22, 10, 8, M.windowGlow), 44, 72, 37);
+  addPart(g, makeCyl(7, 30, M.wood), -74, 26, 44);
+  addPart(g, makeSphere(40, 42, 40, M.sage), -74, 54, 44);
   g.scale.setScalar(scale);
   return g;
 }
@@ -232,24 +338,28 @@ function buildConnectedVillage(M: Mats, name = 'Village_Connected', scale = 1) {
 function buildWhimsicalTower(M: Mats, name = 'Tower_Whimsical', scale = 1) {
   const g = new THREE.Group();
   g.name = name;
-  addPart(g, makeCyl(74, 12, M.ink), 0, 6, 0);
-  addPart(g, makeCyl(60, 78, M.cobalt), 0, 51, 0);
-  addPart(g, makeCyl(58, 18, M.ochre), 0, 94, 0);
-  addPart(g, makeCyl(44, 66, M.cream), 0, 132, 0);
-  addPart(g, makeCyl(52, 16, M.sage), 0, 170, 0);
-  addPart(g, makeCone(46, 60, M.terracotta), 0, 206, 0);
-  addPart(g, makeSphere(24, 24, 24, M.ochre), 0, 242, 0);
-  addPart(g, makeRoundedBox(38, 50, 16, 16, M.cream), 0, 38, 54);
-  addPart(g, makeRoundedBox(24, 38, 10, 10, M.ink), 0, 33, 60);
-  addPart(g, makeCyl(14, 14, M.terracotta), 0, 134, 40, Math.PI / 2, 0, 0);
+  addPart(g, makeContactShadow(94, 94, M.contactShadow), 0, 0.8, 2);
+  addPart(g, makeCyl(78, 10, M.stone), 0, 5, 0);
+  addPart(g, makeCyl(64, 82, M.cobalt), 0, 51, 0);
+  addPart(g, makeCyl(62, 18, M.ochre), 0, 96, 0);
+  addPart(g, makeCyl(48, 68, M.cream), 0, 134, 0);
+  addPart(g, makeCyl(56, 16, M.sage), 0, 172, 0);
+  addPart(g, makeLatheSpire(48, 66, M.terracotta), 0, 178, 0);
+  addPart(g, makeSphere(26, 26, 26, M.ochre), 0, 248, 0);
+  // Warm archway & glowing porthole
+  addPart(g, makeRoundedBox(42, 52, 18, 18, M.cream), 0, 36, 56);
+  addPart(g, makeRoundedBox(26, 38, 10, 12, M.doorway), 0, 31, 62);
+  addPart(g, makeCyl(16, 14, M.terracotta), 0, 134, 44, Math.PI / 2, 0, 0);
+  addPart(g, makeCyl(11, 14, M.windowGlow), 0, 134, 46, Math.PI / 2, 0, 0);
   g.scale.setScalar(scale);
   return g;
 }
 
 function buildTree(M: Mats, x: number, y: number, z: number, s = 1, ochre = false) {
   const g = new THREE.Group();
-  addPart(g, makeCyl(7 * s, 32 * s, M.ink), 0, 16 * s, 0);
-  addPart(g, makeSphere(46 * s, 50 * s, 46 * s, ochre ? M.ochre : M.sage), 0, 48 * s, 0);
+  addPart(g, makeContactShadow(28 * s, 28 * s, M.contactShadow), 0, 0.8, 0);
+  addPart(g, makeCyl(7 * s, 30 * s, M.wood), 0, 15 * s, 0);
+  addPart(g, makeSphere(48 * s, 50 * s, 48 * s, ochre ? M.ochre : M.sage), 0, 48 * s, 0);
   g.position.set(x, y, z);
   return g;
 }
@@ -268,6 +378,8 @@ export interface ResidentRecord {
   idleUntil: number;
   mode: 'walk' | 'wave' | 'sit';
   nearPavilion?: string;
+  baseScale: number;
+  doorwayPauseIdx?: number;
 }
 
 export interface SceneStateRefs {
@@ -287,9 +399,10 @@ function buildResident(
   prop: 'parcel' | 'backpack' | 'palette' | 'none' = 'none'
 ) {
   const group = new THREE.Group();
+  addPart(group, makeContactShadow(20, 20, M.contactShadow), 0, 0.8, 0);
   addPart(group, makeSphere(26, 23, 24, col), 0, 14, 0);
-  const leftFoot = addPart(group, makeSphere(8, 6, 11, M.ink), -6, 3, 5);
-  const rightFoot = addPart(group, makeSphere(8, 6, 11, M.ink), 6, 3, 5);
+  const leftFoot = addPart(group, makeSphere(8, 6, 11, M.doorway), -6, 3, 5);
+  const rightFoot = addPart(group, makeSphere(8, 6, 11, M.doorway), 6, 3, 5);
   const leftArm = addPart(group, makeSphere(8, 11, 8, col), -14, 15, 3);
   const rightArm = addPart(group, makeSphere(8, 11, 8, col), 14, 15, 3);
 
@@ -313,7 +426,8 @@ function buildResident(
     addPart(group, makeCyl(2, 16, M.cobalt), 15, 21, 10, 0.3, 0, 0);
   }
 
-  return { group, leftFoot, rightFoot, leftArm, rightArm, head };
+  group.scale.setScalar(1.38);
+  return { group, leftFoot, rightFoot, leftArm, rightArm, head, baseScale: 1.38 };
 }
 
 function buildBench(M: Mats, x: number, y: number, z: number, ry = 0) {
@@ -371,44 +485,44 @@ export function buildSsemScene(sceneId: SsemSceneId): BuiltSceneRecord {
   const stateRefs: SceneStateRefs = {};
 
   if (sceneId === 'assets') {
-    // Living Miniature Town Base + Raised Terraces + Connecting Cobble Path
-    addPart(root, makeRoundedBox(1320, 22, 520, 48, M.stone), 0, -11, 10);
-    addPart(root, makeRoundedBox(1220, 6, 440, 38, M.cream), 0, 2, 10);
-    addPart(root, makeCyl(110, 8, M.sage), 0, 5, 65);
-    addPart(root, makeCyl(62, 10, M.ochre), 0, 7, 65);
+    // Compact Staggered Crescent Town Base + Raised Terraces + Stepping Stones
+    addPart(root, makeRoundedBox(960, 20, 470, 56, M.stone), 0, -10, 14);
+    addPart(root, makeRoundedBox(880, 6, 405, 44, M.cream), 0, 2, 14);
+    addPart(root, makeCyl(92, 6, M.sage), 0, 5, 62);
+    addPart(root, makeCyl(52, 8, M.ochre), 0, 7, 62);
     // Raised terraces for Solo & Studio
-    addPart(root, makeRoundedBox(235, 16, 210, 18, M.stone), 0, 8, -22);
-    addPart(root, makeRoundedBox(220, 14, 200, 18, M.stone), 475, 7, -14);
+    addPart(root, makeRoundedBox(215, 14, 190, 22, M.stone), 0, 7, 16);
+    addPart(root, makeRoundedBox(200, 12, 185, 22, M.stone), 342, 6, 20);
 
     // Winding stepping stones connecting all 5 pavilions
     const pathPts: [number, number][] = [
-      [-455, 85], [-380, 95], [-305, 92], [-225, 96], [-150, 82],
-      [-75, 72], [0, 88], [75, 80], [150, 92], [230, 98], [315, 88], [395, 86], [465, 82],
+      [-325, 118], [-265, 112], [-205, 92], [-145, 98], [-82, 108],
+      [-20, 118], [45, 115], [110, 98], [175, 92], [240, 108], [305, 118],
     ];
     pathPts.forEach(([px, pz], idx) => {
-      addPart(root, makeCyl(16, 4, idx % 2 === 0 ? M.cream : M.ochre), px, 5.5, pz);
+      addPart(root, makeCyl(15, 4, idx % 2 === 0 ? M.cream : M.ochre), px, 5.5, pz);
     });
 
-    // 5 Pavilions with varied natural orientation, depth & terrace height
-    const bDaily = buildStripedGable(M, 'daily', 1.06);
-    bDaily.position.set(-470, 0, -24);
-    bDaily.rotation.y = 0.14;
+    // 5 Pavilions in a compact staggered crescent (high screen projection & zero wasted strip)
+    const bDaily = buildStripedGable(M, 'daily', 1.14);
+    bDaily.position.set(-342, 0, 22);
+    bDaily.rotation.y = 0.24;
 
-    const bMulti = buildArchPavilion(M, 'multiplayer', 1.04);
-    bMulti.position.set(-235, 0, 24);
-    bMulti.rotation.y = -0.1;
+    const bMulti = buildArchPavilion(M, 'multiplayer', 1.12);
+    bMulti.position.set(-174, 0, -28);
+    bMulti.rotation.y = 0.11;
 
-    const bSolo = buildModularBlock(M, 'solo', 1.05);
-    bSolo.position.set(0, 16, -22);
-    bSolo.rotation.y = 0.04;
+    const bSolo = buildModularBlock(M, 'solo', 1.14);
+    bSolo.position.set(0, 14, 16);
+    bSolo.rotation.y = 0.02;
 
-    const bComm = buildConnectedVillage(M, 'community', 1.04);
-    bComm.position.set(240, 0, 24);
+    const bComm = buildConnectedVillage(M, 'community', 1.12);
+    bComm.position.set(176, 0, -26);
     bComm.rotation.y = -0.12;
 
-    const bStudio = buildWhimsicalTower(M, 'studio', 1.06);
-    bStudio.position.set(475, 14, -14);
-    bStudio.rotation.y = -0.18;
+    const bStudio = buildWhimsicalTower(M, 'studio', 1.14);
+    bStudio.position.set(342, 12, 20);
+    bStudio.rotation.y = -0.24;
 
     [bDaily, bMulti, bSolo, bComm, bStudio].forEach((item) => {
       root.add(item);
@@ -417,71 +531,72 @@ export function buildSsemScene(sceneId: SsemSceneId): BuiltSceneRecord {
 
     // Miniature town props (trees, bushes, benches, mailbox, windmill)
     [
-      [-585, 0, -65, 1.05, false],
-      [-355, 0, -90, 0.9, true],
-      [-115, 0, -105, 0.95, false],
-      [125, 0, -95, 1.0, true],
-      [355, 0, -88, 0.88, false],
-      [585, 0, -45, 1.0, true],
-      [-555, 0, 125, 0.8, true],
-      [560, 0, 118, 0.85, false],
+      [-435, 0, -48, 1.0, false],
+      [-265, 0, -102, 0.92, true],
+      [-86, 0, -108, 0.95, false],
+      [92, 0, -106, 1.0, true],
+      [272, 0, -100, 0.9, false],
+      [438, 0, -42, 1.02, true],
+      [-420, 0, 142, 0.84, true],
+      [424, 0, 142, 0.86, false],
     ].forEach(([tx, ty, tz, s, ochre]) =>
       root.add(buildTree(M, tx as number, ty as number, tz as number, s as number, Boolean(ochre)))
     );
 
-    root.add(buildMailbox(M, -385, 4, 72));
-    root.add(buildBench(M, -42, 6, 118, 0.12));
-    root.add(buildBench(M, 42, 6, 118, -0.12));
+    root.add(buildMailbox(M, -265, 4, 96));
+    root.add(buildBench(M, -44, 6, 148, 0.12));
+    root.add(buildBench(M, 44, 6, 148, -0.12));
 
-    const { holder, rotor } = buildWindmill(M, 475, 158, 36);
+    const { holder, rotor } = buildWindmill(M, 342, 178, 68);
     root.add(holder);
     stateRefs.windmill = rotor;
 
     // 7 Living Toy Residents (strictly decorative world citizens)
     const rPostman = buildResident(M, M.cobalt, M.terracotta, 'parcel');
-    rPostman.group.position.set(-450, 4, 78);
+    rPostman.group.position.set(-295, 4, 112);
     root.add(rPostman.group);
 
     const rWaverA = buildResident(M, M.terracotta, M.cobalt, 'none');
-    rWaverA.group.position.set(-255, 4, 118);
-    rWaverA.group.rotation.y = 0.6;
+    rWaverA.group.position.set(-196, 4, 72);
+    rWaverA.group.rotation.y = 0.55;
     root.add(rWaverA.group);
 
     const rWaverB = buildResident(M, M.sage, M.ochre, 'none');
-    rWaverB.group.position.set(-212, 4, 116);
-    rWaverB.group.rotation.y = -0.6;
+    rWaverB.group.position.set(-150, 4, 70);
+    rWaverB.group.rotation.y = -0.55;
     root.add(rWaverB.group);
 
     const rTraveler = buildResident(M, M.ochre, M.cobalt, 'backpack');
-    rTraveler.group.position.set(-10, 6, 90);
+    rTraveler.group.position.set(-15, 6, 116);
     root.add(rTraveler.group);
 
     const rComm = buildResident(M, M.sage, M.terracotta, 'parcel');
-    rComm.group.position.set(220, 4, 108);
+    rComm.group.position.set(176, 4, 72);
     root.add(rComm.group);
 
     const rArtist = buildResident(M, M.cobalt, M.ochre, 'palette');
-    rArtist.group.position.set(420, 4, 86);
+    rArtist.group.position.set(298, 4, 118);
     root.add(rArtist.group);
 
     const rSitter = buildResident(M, M.terracotta, M.sage, 'none');
-    rSitter.group.position.set(-42, 12, 120);
+    rSitter.group.position.set(-44, 12, 150);
     root.add(rSitter.group);
 
     stateRefs.residents = [
       {
         ...rPostman,
-        waypoints: [[-390, 4, 78], [-465, 4, 62], [-435, 4, 96]],
+        waypoints: [[-275, 4, 106], [-348, 4, 88], [-318, 4, 126]],
         wpIdx: 0,
-        speed: 24,
+        speed: 26,
         phase: 0.2,
         idleUntil: 0,
         mode: 'walk',
         nearPavilion: 'daily',
+        doorwayPauseIdx: 1,
       },
       {
         ...rWaverA,
-        waypoints: [[-255, 4, 118]],
+        waypoints: [[-196, 4, 72]],
         wpIdx: 0,
         speed: 0,
         phase: 0.5,
@@ -491,7 +606,7 @@ export function buildSsemScene(sceneId: SsemSceneId): BuiltSceneRecord {
       },
       {
         ...rWaverB,
-        waypoints: [[-212, 4, 116]],
+        waypoints: [[-150, 4, 70]],
         wpIdx: 0,
         speed: 0,
         phase: 2.1,
@@ -501,7 +616,7 @@ export function buildSsemScene(sceneId: SsemSceneId): BuiltSceneRecord {
       },
       {
         ...rTraveler,
-        waypoints: [[-130, 5, 84], [0, 6, 88], [130, 5, 88]],
+        waypoints: [[-110, 5, 108], [0, 6, 118], [115, 5, 106]],
         wpIdx: 1,
         speed: 26,
         phase: 1.4,
@@ -511,7 +626,7 @@ export function buildSsemScene(sceneId: SsemSceneId): BuiltSceneRecord {
       },
       {
         ...rComm,
-        waypoints: [[180, 4, 104], [275, 4, 106], [235, 4, 128]],
+        waypoints: [[138, 4, 82], [218, 4, 84], [178, 4, 108]],
         wpIdx: 1,
         speed: 22,
         phase: 3.1,
@@ -521,9 +636,9 @@ export function buildSsemScene(sceneId: SsemSceneId): BuiltSceneRecord {
       },
       {
         ...rArtist,
-        waypoints: [[390, 4, 86], [465, 4, 86]],
+        waypoints: [[275, 4, 114], [336, 4, 116]],
         wpIdx: 1,
-        speed: 20,
+        speed: 22,
         phase: 4.0,
         idleUntil: 0,
         mode: 'walk',
@@ -531,7 +646,7 @@ export function buildSsemScene(sceneId: SsemSceneId): BuiltSceneRecord {
       },
       {
         ...rSitter,
-        waypoints: [[-42, 12, 120]],
+        waypoints: [[-44, 12, 150]],
         wpIdx: 0,
         speed: 0,
         phase: 0.9,

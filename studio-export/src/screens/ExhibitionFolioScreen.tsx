@@ -22,12 +22,13 @@ export const ExhibitionFolioScreen: React.FC<ExhibitionFolioScreenProps> = ({
   const [coordText, setCoordText] = useState(`${size} × ${size}`);
   const [shareCopied, setShareCopied] = useState(false);
   const [viewMode, setViewMode] = useState<'3d' | '2d'>('3d');
+  const [replaySignal, setReplaySignal] = useState(0);
 
   const playerNames: Record<PlayerId, string> = {
-    1: 'ARIA',
-    2: 'KAI',
-    3: 'MINA',
-    4: 'LEO',
+    1: 'Player 1',
+    2: 'Player 2',
+    3: 'Player 3',
+    4: 'Player 4',
   };
 
   const contributionStats = useMemo(() => {
@@ -89,44 +90,56 @@ export const ExhibitionFolioScreen: React.FC<ExhibitionFolioScreenProps> = ({
       {/* Main Two-Column Exhibition Folio */}
       <main className="flex-1 w-full max-w-[1440px] mx-auto px-0 xl:px-gutter-lg py-0 xl:py-gutter-lg flex items-stretch justify-center">
         <section className="w-full border-x-0 xl:border-2 border-ink-charcoal bg-light-surface-container-lowest shadow-[6px_6px_0px_0px_#1E1B15] grid grid-cols-1 lg:grid-cols-12">
-          {/* Left 6 Columns: Mustard / Sage Specimen Mount */}
-          <div className="lg:col-span-6 bg-light-mustard-container border-b-2 lg:border-b-0 lg:border-r-2 border-ink-charcoal p-gutter-lg md:p-gutter-xl flex flex-col justify-between gap-gutter-lg">
+          {/* Left 8 Columns (66.7%): Dominant 3D Collectible Reveal Stage */}
+          <div className="lg:col-span-8 bg-light-mustard-container border-b-2 lg:border-b-0 lg:border-r-2 border-ink-charcoal p-gutter-md md:p-gutter-xl flex flex-col justify-between gap-gutter-md">
             <div className="flex items-center justify-between gap-gutter-sm flex-wrap">
-              <span className="bg-light-surface-container-lowest border-2 border-ink-charcoal px-gutter-md py-gutter-xs font-mono text-mono-sm uppercase text-ink-charcoal">
-                {viewMode === '3d' ? '3D PUZZLE SCULPTURE' : '2D INK BLUEPRINT'}
+              <span className="bg-light-surface-container-lowest border-2 border-ink-charcoal px-gutter-md py-gutter-xs rounded font-mono text-mono-sm uppercase text-ink-charcoal">
+                {viewMode === '3d' ? '3D Collectible · Drag to Rotate' : '2D Grid Blueprint'}
               </span>
-              <div className="flex items-center gap-1 bg-light-surface-container-lowest border-2 border-ink-charcoal p-0.5 rounded-lg">
-                <button
-                  type="button"
-                  onClick={() => setViewMode('3d')}
-                  className={`px-2.5 py-1 rounded font-mono text-[10px] uppercase cursor-pointer ${
-                    viewMode === '3d' ? 'bg-cobalt-blue text-light-on-primary' : 'text-ink-charcoal'
-                  }`}
-                >
-                  3D Sculpture
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setViewMode('2d')}
-                  className={`px-2.5 py-1 rounded font-mono text-[10px] uppercase cursor-pointer ${
-                    viewMode === '2d' ? 'bg-cobalt-blue text-light-on-primary' : 'text-ink-charcoal'
-                  }`}
-                >
-                  2D Grid ({coordText})
-                </button>
+              <div className="flex items-center gap-2 flex-wrap">
+                {viewMode === '3d' && (
+                  <button
+                    type="button"
+                    onClick={() => setReplaySignal((n) => n + 1)}
+                    className="px-3 py-1 rounded-lg bg-light-surface-container-lowest border-2 border-ink-charcoal font-mono text-[11px] uppercase text-ink-charcoal hover:bg-warm-ivory cursor-pointer active:scale-95"
+                  >
+                    Replay Reveal
+                  </button>
+                )}
+                <div className="flex items-center gap-1 bg-light-surface-container-lowest border-2 border-ink-charcoal p-0.5 rounded-lg">
+                  <button
+                    type="button"
+                    onClick={() => setViewMode('3d')}
+                    className={`px-2.5 py-1 rounded font-mono text-[11px] uppercase cursor-pointer ${
+                      viewMode === '3d' ? 'bg-cobalt-blue text-light-on-primary' : 'text-ink-charcoal'
+                    }`}
+                  >
+                    3D Model
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setViewMode('2d')}
+                    className={`px-2.5 py-1 rounded font-mono text-[11px] uppercase cursor-pointer ${
+                      viewMode === '2d' ? 'bg-cobalt-blue text-light-on-primary' : 'text-ink-charcoal'
+                    }`}
+                  >
+                    2D Grid ({coordText})
+                  </button>
+                </div>
               </div>
             </div>
 
-            {/* Framed Completed Artwork: 3D Puzzle Sculpture OR 2D Grid */}
-            <div className="relative mx-auto w-full max-w-[400px]">
-              <div className="bg-sage-green p-gutter-md border-2 border-ink-charcoal shadow-[4px_4px_0px_0px_#1E1B15]">
-                <div className="bg-light-surface-container-lowest border-2 border-ink-charcoal p-1">
+            {/* Hero 3D Collectible OR 2D Grid */}
+            <div className="relative mx-auto w-full max-w-[680px]">
+              <div className="bg-sage-green/90 p-3 sm:p-4 rounded-xl border-2 border-ink-charcoal shadow-[4px_4px_0px_0px_#1E1B15]">
+                <div className="bg-light-surface-container-lowest rounded-lg border-2 border-ink-charcoal p-2">
                   {viewMode === '3d' ? (
                     <VoxelSculptureStage
                       solution={puzzle.solution}
                       finalBoard={finalBoard}
                       isCoop={isCoop}
                       owners={owners}
+                      replaySignal={replaySignal}
                     />
                   ) : (
                     <div
@@ -165,14 +178,12 @@ export const ExhibitionFolioScreen: React.FC<ExhibitionFolioScreenProps> = ({
               </div>
             </div>
 
-            {/* Specimen Placard + Attribution Legend */}
-            <div className="pt-gutter-md border-t-2 border-ink-charcoal flex flex-wrap items-center justify-between gap-gutter-sm">
-              <div className="bg-light-surface-container-lowest border-2 border-ink-charcoal px-gutter-md py-gutter-xs">
-                <p className="font-mono text-mono-sm uppercase text-ink-charcoal">
-                  GENERATED FROM SOLVED GRID // {puzzle.title.toUpperCase()}
-                </p>
-              </div>
-              {isCoop ? (
+            {/* Bottom Provenance Bar */}
+            <div className="pt-gutter-sm border-t-2 border-ink-charcoal flex flex-wrap items-center justify-between gap-gutter-sm">
+              <p className="font-body text-body-md text-ink-charcoal font-medium">
+                Sculpted directly from your solved {size} × {size} grid — {puzzle.title}
+              </p>
+              {isCoop && (
                 <div className="flex flex-wrap items-center gap-gutter-xs font-mono text-mono-sm uppercase">
                   <span className="inline-flex items-center gap-1 bg-light-surface-container-lowest border border-ink-charcoal px-2 py-1 text-ink-charcoal">
                     <span className="w-2.5 h-2.5 bg-player-1 inline-block border border-ink-charcoal" />
@@ -191,53 +202,43 @@ export const ExhibitionFolioScreen: React.FC<ExhibitionFolioScreenProps> = ({
                     P4
                   </span>
                 </div>
-              ) : (
-                <span className="inline-flex items-center gap-1 bg-light-surface-container-lowest border border-ink-charcoal px-2 py-1 font-mono text-mono-sm uppercase text-ink-charcoal">
-                  <span className="w-2.5 h-2.5 bg-player-1 inline-block border border-ink-charcoal" />
-                  ARCHITECT · ARIA
-                </span>
               )}
             </div>
           </div>
 
-          {/* Right 6 Columns: Exhibition Folio & Breakdown */}
-          <div className="lg:col-span-6 bg-light-surface-container-lowest p-gutter-lg md:p-gutter-xl flex flex-col justify-between gap-gutter-lg">
+          {/* Right 4 Columns (33.3%): Compact Summary & Actions */}
+          <div className="lg:col-span-4 bg-light-surface-container-lowest p-gutter-lg md:p-gutter-xl flex flex-col justify-between gap-gutter-lg">
             <div>
-              <div className="flex items-center justify-between border-b-2 border-ink-charcoal pb-gutter-md mb-gutter-lg">
-                <span className="font-mono text-mono-sm uppercase text-light-on-surface-variant">
-                  EXHIBITION FOLIO // {result.exhibitNumber}
-                </span>
-                <span className="font-mono text-mono-sm uppercase text-light-tertiary">
-                  VERIFIED SOLVE
-                </span>
-              </div>
+              <span className="inline-block font-mono text-mono-sm uppercase text-light-tertiary mb-2">
+                Puzzle Complete
+              </span>
 
-              <h1 className="font-display text-display-lg text-ink-charcoal uppercase mb-gutter-lg">
-                Completed
+              <h1 className="font-display text-headline-lg text-ink-charcoal mb-gutter-lg">
+                {puzzle.title}
               </h1>
 
               <div className="border-t-2 border-b-2 border-ink-charcoal divide-y-2 divide-ink-charcoal mb-gutter-lg">
-                <div className="py-gutter-md flex items-center justify-between">
+                <div className="py-gutter-sm flex items-center justify-between">
                   <span className="font-mono text-mono-sm uppercase text-light-on-surface-variant">
-                    TIME
+                    Time
                   </span>
-                  <span className="font-mono text-headline-lg text-ink-charcoal tabular-nums">
+                  <span className="font-mono text-headline-md text-ink-charcoal tabular-nums">
                     {formatTimer(elapsedSeconds)}
                   </span>
                 </div>
-                <div className="py-gutter-md flex items-center justify-between">
+                <div className="py-gutter-sm flex items-center justify-between">
                   <span className="font-mono text-mono-sm uppercase text-light-on-surface-variant">
-                    ACCURACY
+                    Accuracy
                   </span>
-                  <span className="font-mono text-headline-lg text-ink-charcoal tabular-nums">
+                  <span className="font-mono text-headline-md text-ink-charcoal tabular-nums">
                     {accuracy}%
                   </span>
                 </div>
-                <div className="py-gutter-md flex items-center justify-between">
+                <div className="py-gutter-sm flex items-center justify-between">
                   <span className="font-mono text-mono-sm uppercase text-light-on-surface-variant">
-                    {isCoop ? 'CO-OP SYNC' : 'DIMENSIONS'}
+                    {isCoop ? 'Co-op Sync' : 'Grid Size'}
                   </span>
-                  <span className="font-mono text-headline-lg text-light-tertiary tabular-nums">
+                  <span className="font-mono text-headline-md text-light-tertiary tabular-nums">
                     {isCoop ? '100%' : `${size} × ${size}`}
                   </span>
                 </div>
@@ -247,16 +248,16 @@ export const ExhibitionFolioScreen: React.FC<ExhibitionFolioScreenProps> = ({
                 <div className="mb-gutter-lg">
                   <div className="flex flex-wrap items-center justify-between gap-gutter-sm font-mono text-mono-sm uppercase mb-gutter-sm">
                     <span className="text-light-primary tabular-nums">
-                      ARIA {contributionStats[1]}%
+                      {playerNames[1]} {contributionStats[1]}%
                     </span>
                     <span className="text-light-secondary tabular-nums">
-                      KAI {contributionStats[2]}%
+                      {playerNames[2]} {contributionStats[2]}%
                     </span>
                     <span className="text-light-tertiary tabular-nums">
-                      MINA {contributionStats[3]}%
+                      {playerNames[3]} {contributionStats[3]}%
                     </span>
                     <span className="text-light-mustard tabular-nums">
-                      LEO {contributionStats[4]}%
+                      {playerNames[4]} {contributionStats[4]}%
                     </span>
                   </div>
                   <div className="w-full h-5 border-2 border-ink-charcoal flex overflow-hidden bg-light-surface">
@@ -290,14 +291,14 @@ export const ExhibitionFolioScreen: React.FC<ExhibitionFolioScreenProps> = ({
                 }}
                 className="w-full bg-light-primary text-light-on-primary px-gutter-lg py-gutter-md font-mono text-mono-sm uppercase hover:bg-cobalt-blue transition-colors duration-state-change cursor-pointer"
               >
-                <span>{isCoop ? 'NEXT EXHIBIT →' : 'CONTINUE JOURNEY →'}</span>
+                <span>{isCoop ? 'Next Puzzle →' : 'Continue →'}</span>
               </button>
               <button
                 type="button"
                 onClick={handleShare}
                 className="w-full bg-light-surface-container-lowest text-ink-charcoal px-gutter-lg py-gutter-md font-mono text-mono-sm uppercase hover:bg-light-mustard-container transition-colors duration-state-change cursor-pointer"
               >
-                <span>{shareCopied ? 'COPIED FOLIO CARD' : 'SHARE FOLIO'}</span>
+                <span>{shareCopied ? 'Copied Result' : 'Share Result'}</span>
               </button>
             </div>
           </div>
@@ -307,7 +308,7 @@ export const ExhibitionFolioScreen: React.FC<ExhibitionFolioScreenProps> = ({
       <footer className="w-full bg-light-surface border-t-2 border-ink-charcoal mt-auto">
         <div className="flex flex-col sm:flex-row justify-between items-center gap-gutter-md w-full px-gutter-lg py-gutter-md max-w-[1440px] mx-auto">
           <p className="font-mono text-mono-sm uppercase text-ink-charcoal">
-            INK &amp; GRID — ARCHITECTURAL NONOGRAM FOLIO
+            INK &amp; GRID
           </p>
           <div className="flex items-center gap-gutter-lg">
             <button
@@ -315,14 +316,14 @@ export const ExhibitionFolioScreen: React.FC<ExhibitionFolioScreenProps> = ({
               onClick={() => onNavigate('world-hub')}
               className="font-mono text-mono-sm uppercase text-light-on-surface-variant hover:text-ink-charcoal transition-colors duration-state-change cursor-pointer"
             >
-              COURTYARD
+              Back to Town
             </button>
             <button
               type="button"
               onClick={() => onNavigate('community-world')}
               className="font-mono text-mono-sm uppercase text-light-on-surface-variant hover:text-ink-charcoal transition-colors duration-state-change cursor-pointer"
             >
-              SPECIMEN INDEX
+              Community Gallery
             </button>
           </div>
         </div>

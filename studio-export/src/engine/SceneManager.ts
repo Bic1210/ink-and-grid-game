@@ -2,12 +2,21 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { QualityTier } from '../types/game';
 import { BuiltSceneRecord, buildSsemScene, getCacheStats } from './sceneBuilders';
-import { LIGHTING_PRESETS, SCENE_CONFIGS, SsemSceneId } from './sceneConfigs';
+import { LIGHTING_PRESETS, LightingPresetId, SCENE_CONFIGS, SsemSceneId } from './sceneConfigs';
 
 export interface SceneCallbacks {
   onSelect?: (name: string) => void;
   onProjectLabels?: (camera: THREE.OrthographicCamera, width: number, height: number, interactives: THREE.Object3D[]) => void;
   onContextLost?: (lost: boolean) => void;
+}
+
+export interface ProjectedBoundsMetrics {
+  minXPct: number;
+  maxXPct: number;
+  minYPct: number;
+  maxYPct: number;
+  widthPct: number;
+  heightPct: number;
 }
 
 declare global {
@@ -21,6 +30,7 @@ declare global {
       cachedGeometries: number;
       cachedMaterials: number;
       lastFrameMs: number;
+      projectedBuildingsBounds?: ProjectedBoundsMetrics | null;
     };
   }
 }
@@ -29,8 +39,10 @@ class UnifiedSceneManager {
   private renderer: THREE.WebGLRenderer | null = null;
   private scene = new THREE.Scene();
   private camera = new THREE.OrthographicCamera(-300, 300, 300, -300, 1, 5000);
-  private hemiLight = new THREE.HemisphereLight('#FFF8EE', '#D8CFC0', 1.25);
-  private dirLight = new THREE.DirectionalLight('#FFF5E6', 1.35);
+  private hemiLight = new THREE.HemisphereLight('#FFFBF4', '#DDD3C4', 1.55);
+  private dirLight = new THREE.DirectionalLight('#FFF6EA', 1.25);
+  private fillLight = new THREE.DirectionalLight('#EAF2FF', 0.55);
+  private rimLight = new THREE.DirectionalLight('#FFF0D6', 0.45);
   private controls: OrbitControls | null = null;
 
   private sceneCache = new Map<SsemSceneId, BuiltSceneRecord>();
@@ -71,8 +83,12 @@ class UnifiedSceneManager {
     this.dirLight.shadow.camera.right = 650;
     this.dirLight.shadow.camera.top = 650;
     this.dirLight.shadow.camera.bottom = -650;
+    this.fillLight.position.set(420, 320, 420);
+    this.rimLight.position.set(-260, 480, -420);
     this.scene.add(this.hemiLight);
     this.scene.add(this.dirLight);
+    this.scene.add(this.fillLight);
+    this.scene.add(this.rimLight);
 
     if (typeof document !== 'undefined') {
       document.addEventListener('visibilitychange', () => {
@@ -221,15 +237,9 @@ class UnifiedSceneManager {
       this.scene.add(record.root);
     }
 
-    // Apply Lighting Preset
+    // Apply 3-Point Soft Toy Lighting Preset
     const cfg = SCENE_CONFIGS[sceneId];
-    const preset = LIGHTING_PRESETS[cfg.lightingPreset];
-    this.hemiLight.color.set(preset.hemiSky);
-    this.hemiLight.groundColor.set(preset.hemiGround);
-    this.hemiLight.intensity = preset.hemiIntensity;
-    this.dirLight.color.set(preset.dirColor);
-    this.dirLight.intensity = preset.dirIntensity;
-    this.dirLight.position.set(...preset.dirPosition);
+    this.setLightingPreset(cfg.lightingPreset);
 
     // Apply Adaptive Camera Framing
     this.camera.position.set(...cfg.camPos);
@@ -381,9 +391,9 @@ class UnifiedSceneManager {
     // Adaptive Scene Composition based on container aspect & bounding box
     const isMobileTown = this.activeRecord.sceneId === 'assets' && this.width < 640;
     const fitH = (size.y * 0.78) / cfg.paddingRatio;
-    const fitW = (size.x * 0.62) / (Math.max(aspect, 0.5) * cfg.paddingRatio);
+    const fitW = (size.x * 0.54) / (Math.max(aspect, 0.5) * cfg.paddingRatio);
     const frustum = isMobileTown
-      ? Math.max(205, size.y * 0.92)
+      ? Math.max(275, size.y * 1.15)
       : Math.max(cfg.baseFrustum, fitH, fitW);
 
     if (isMobileTown && this.controls) {
@@ -391,7 +401,7 @@ class UnifiedSceneManager {
         this.activeRecord.interactives.find((o) => o.name === (this.selectedName || 'daily')) ||
         this.activeRecord.interactives[0];
       if (targetObj) {
-        this.controls.target.set(targetObj.position.x, targetObj.position.y + 70, targetObj.position.z);
+        this.controls.target.set(targetObj.position.x, targetObj.position.y + 72, targetObj.position.z);
         this.controls.update();
       }
     }
@@ -552,13 +562,23 @@ class UnifiedSceneManager {
           res.rightArm.position.y = 15;
         }
 
-        // Waypoint walk loop
+        // Waypoint walk loop + smooth doorway enter/exit
         if (now < res.idleUntil) {
           res.head.rotation.y = Math.sin(res.phase * 0.7) * 0.35;
           res.leftFoot.position.z = 5;
           res.rightFoot.position.z = 5;
+          if (res.doorwayPauseIdx !== undefined && ((res.wpIdx - 1 + res.waypoints.length) % res.waypoints.length) === res.doorwayPauseIdx) {
+            const rem = res.idleUntil - now;
+            const total = 1500;
+            const p = 1 - Math.max(0, Math.min(1, rem / total));
+            const doorScale = p < 0.25 ? 1 - (p / 0.25) * 0.72 : p > 0.75 ? 0.28 + ((p - 0.75) / 0.25) * 0.72 : 0.28;
+            res.group.scale.setScalar(res.baseScale * doorScale);
+          } else {
+            res.group.scale.setScalar(res.baseScale);
+          }
           return;
         }
+        res.group.scale.setScalar(res.baseScale);
 
         const targetWp = res.waypoints[res.wpIdx];
         if (!targetWp) return;
@@ -567,8 +587,12 @@ class UnifiedSceneManager {
         const dist = Math.hypot(dx, dz);
 
         if (dist < 4) {
+          const hitIdx = res.wpIdx;
           res.wpIdx = (res.wpIdx + 1) % res.waypoints.length;
-          res.idleUntil = now + 900 + (idx * 350) % 1200;
+          res.idleUntil =
+            res.doorwayPauseIdx !== undefined && hitIdx === res.doorwayPauseIdx
+              ? now + 1500
+              : now + 900 + (idx * 350) % 1200;
           return;
         }
 
@@ -608,9 +632,65 @@ class UnifiedSceneManager {
     }
   };
 
+  setLightingPreset(id: LightingPresetId) {
+    const preset = LIGHTING_PRESETS[id];
+    if (!preset) return;
+    this.hemiLight.color.set(preset.hemiSky);
+    this.hemiLight.groundColor.set(preset.hemiGround);
+    this.hemiLight.intensity = preset.hemiIntensity;
+    this.dirLight.color.set(preset.dirColor);
+    this.dirLight.intensity = preset.dirIntensity;
+    this.dirLight.position.set(...preset.dirPosition);
+    this.fillLight.color.set(preset.fillColor);
+    this.fillLight.intensity = preset.fillIntensity;
+    this.rimLight.color.set(preset.rimColor);
+    this.rimLight.intensity = preset.rimIntensity;
+    this.renderOnce();
+  }
+
+  private computeProjectedBounds(): ProjectedBoundsMetrics | null {
+    if (!this.activeRecord || this.activeRecord.interactives.length === 0) return null;
+    const box = new THREE.Box3();
+    for (const item of this.activeRecord.interactives) {
+      box.expandByObject(item);
+    }
+    if (box.isEmpty()) return null;
+    const xs = [box.min.x, box.max.x];
+    const ys = [box.min.y, box.max.y];
+    const zs = [box.min.z, box.max.z];
+    let minX = 1;
+    let maxX = 0;
+    let minY = 1;
+    let maxY = 0;
+    const v = new THREE.Vector3();
+    for (const x of xs) {
+      for (const y of ys) {
+        for (const z of zs) {
+          v.set(x, y, z).project(this.camera);
+          const sx = (v.x + 1) * 0.5;
+          const sy = (1 - v.y) * 0.5;
+          minX = Math.min(minX, sx);
+          maxX = Math.max(maxX, sx);
+          minY = Math.min(minY, sy);
+          maxY = Math.max(maxY, sy);
+        }
+      }
+    }
+    return {
+      minXPct: +(minX * 100).toFixed(1),
+      maxXPct: +(maxX * 100).toFixed(1),
+      minYPct: +(minY * 100).toFixed(1),
+      maxYPct: +(maxY * 100).toFixed(1),
+      widthPct: +((maxX - minX) * 100).toFixed(1),
+      heightPct: +((maxY - minY) * 100).toFixed(1),
+    };
+  }
+
   private syncPerfGlobal() {
     if (typeof window === 'undefined') return;
     const cache = getCacheStats();
+    (window as unknown as Record<string, unknown>).__INK_GRID_SET_LIGHTING__ = (id: LightingPresetId) =>
+      this.setLightingPreset(id);
     window.__INK_GRID_PERF__ = {
       rendererCreations: this.metrics.rendererCreations,
       sceneBuilds: this.metrics.sceneBuilds,
@@ -620,6 +700,7 @@ class UnifiedSceneManager {
       cachedGeometries: cache.geometries,
       cachedMaterials: cache.materials,
       lastFrameMs: this.metrics.lastFrameMs,
+      projectedBuildingsBounds: this.computeProjectedBounds(),
     };
   }
 }
