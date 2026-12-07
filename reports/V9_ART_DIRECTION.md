@@ -38,3 +38,18 @@ Extended `LightingPreset` in `studio-export/src/engine/sceneConfigs.ts` and `Uni
 - Redesigned `ExhibitionFolioScreen.tsx` into a **`66.7%` (8-col) Hero 3D Collectible Stage + `33.3%` (4-col) Compact Summary**.
 - Added automatic `THREE.Box3` camera framing and `Replay Reveal` + `Skip Reveal` + `3D Model | 2D Grid` toggle in `VoxelSculptureStage.tsx` with 3-point soft lighting and ACES Filmic tone mapping.
 - Removed technical exhibition jargon (`EXHIBITION FOLIO // DRAFT`, `VERIFIED SOLVE`, `ARCHITECT · ARIA`, `COURTYARD`, `SPECIMEN INDEX`) and replaced invented player names with `Player 1`–`Player 4`.
+
+## 6. Art Direction Quality Gates & Honest Critique
+| Gate | Assessment & Evidence | What Can Still Improve |
+| --- | --- | --- |
+| **Composition** | `92.2%` width × `83.3%` height projected buildings on `1440×900` (`reports/v9-light-soft-studio.png`). | On `768×1024` tablet portrait, vertical height ratio is `38.6%`; a slightly tighter portrait frustum would fill more vertical space. |
+| **Sculptural Quality** | `LatheGeometry` domes/spires, bevelled curved gables, warm stone bases, no black plinths. | Roof tiles and window mullions could use custom sculpted trim meshes from Blender once local Blender is installed. |
+| **Cuteness & Residents** | `1.38×` toy residents with parcels/backpacks/palettes + doorway enter/exit (`reports/v9-worldhub-390x844-step2.png`). | Adding a subtle doorway open/shut flap or tiny dust puff on arrival would elevate the doorway transition further. |
+| **Material & Lighting** | 3-point soft studio lighting eliminates crushed black shadows while preserving brand colors. | Subtle baked ambient occlusion maps on plaza corners would add even richer nook depth. |
+| **Mobile Usability** | Swipe + `‹`/`›` snap-camera buttons with visible neighboring buildings (`reports/v9-worldhub-390x844-fixed.png`). | Adding a compact `"Play"` CTA pill inside the mobile footer would reduce one tap when entering the focused pavilion. |
+| **Reward Satisfaction** | `66.7%` 3D Collectible Reveal verified on `10×10`, `15×15`, `20×20`, and custom puzzles (`reports/v9-folio-belltower-15x15.png`). | Adding a soft confetti/chime burst at `globalT === 1` would heighten the final snap-in moment. |
+
+## 7. Animation Recordings & Known Limitations
+- **Real Browser `.webm` Recordings**: Saved in `reports/videos/` (`worldhub-entrance-focus-return` and `board-unfold-and-reveal`).
+- **Known Limitations**: Blender CLI, Spline, and Meshy external accounts are not connected in this environment, so all 3D geometry is procedural Three.js (`BufferGeometry` + `LatheGeometry` + bevelled `ExtrudeGeometry`).
+
