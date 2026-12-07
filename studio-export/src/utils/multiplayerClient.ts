@@ -99,8 +99,9 @@ export class RoomSubscription {
     if (this.closed) return;
     if (typeof EventSource === 'function') {
       try {
-        this.es = new EventSource(`/api/room/stream?code=${encodeURIComponent(this.code)}`);
-        this.es.onmessage = (ev) => {
+        const es = new EventSource(`/api/room/stream?code=${encodeURIComponent(this.code)}`);
+        this.es = es;
+        es.onmessage = (ev) => {
           try {
             const msg = JSON.parse(ev.data) as { type?: string; room?: RemoteRoomState };
             if (msg.type === 'room-update' && msg.room && msg.room.version !== this.lastVersion) {
@@ -110,6 +111,10 @@ export class RoomSubscription {
           } catch {
             // ignore
           }
+        };
+        es.onerror = () => {
+          es.close();
+          if (this.es === es) this.es = null;
         };
       } catch {
         // fallback to polling

@@ -3,7 +3,8 @@ import { ArchitecturalHeader } from '../components/ArchitecturalHeader';
 import { Ssem3DStage } from '../components/Ssem3DStage';
 import { ScreenId } from '../types/game';
 import { soundFX } from '../utils/audio';
-import { formatHumanDate, getDailyPuzzleForDate } from '../utils/dailySystem';
+import { formatHumanDate, getDailyPuzzleForDate, getUtcCountdownText } from '../utils/dailySystem';
+import { apiJson } from '../utils/multiplayerClient';
 
 type DailyPreviewState = 'unopened' | 'progress' | 'completed';
 
@@ -29,25 +30,33 @@ export const DailyAtelierScreen: React.FC<DailyAtelierScreenProps> = ({
   onPlayToday,
 }) => {
   const [sharedCopied, setSharedCopied] = useState(false);
-  const [countdown, setCountdown] = useState('00:00:00');
+  const [countdown, setCountdown] = useState(() => getUtcCountdownText());
+  const [communitySolves, setCommunitySolves] = useState<number | null>(null);
   const todaySpec = getDailyPuzzleForDate(todayDateKey);
   const humanDate = formatHumanDate(todayDateKey);
 
   useEffect(() => {
-    const updateCountdown = () => {
-      const now = new Date();
-      const midnight = new Date(now);
-      midnight.setHours(24, 0, 0, 0);
-      const diff = Math.max(0, Math.floor((midnight.getTime() - now.getTime()) / 1000));
-      const h = String(Math.floor(diff / 3600)).padStart(2, '0');
-      const m = String(Math.floor((diff % 3600) / 60)).padStart(2, '0');
-      const s = String(diff % 60).padStart(2, '0');
-      setCountdown(`${h}:${m}:${s}`);
-    };
+    const updateCountdown = () => setCountdown(getUtcCountdownText());
     updateCountdown();
     const timer = window.setInterval(updateCountdown, 1000);
     return () => window.clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    apiJson<{ ok?: boolean; totalSolves?: number }>(`/api/community/city?date=${encodeURIComponent(todayDateKey)}`)
+      .then((res) => {
+        if (!cancelled && typeof res.totalSolves === 'number') {
+          setCommunitySolves(res.totalSolves);
+        }
+      })
+      .catch(() => {
+        // Offline/local fallback keeps communitySolves null rather than fabricating counts
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [todayDateKey]);
 
   const stateConfig: Record<
     DailyPreviewState,
@@ -191,7 +200,9 @@ export const DailyAtelierScreen: React.FC<DailyAtelierScreenProps> = ({
                     TODAY&apos;S PARCEL · {todaySpec.sizeLabel}
                   </span>
                   <span className="font-mono text-mono-sm uppercase text-light-tertiary tabular-nums">
-                    {todaySpec.diff}
+                    {communitySolves !== null
+                      ? `${communitySolves} COMMUNITY SOLVED`
+                      : todaySpec.diff}
                   </span>
                 </div>
                 <h2 className="font-display text-headline-lg text-ink-charcoal text-balance">

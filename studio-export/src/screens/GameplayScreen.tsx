@@ -11,12 +11,13 @@ import {
 } from '../types/game';
 import {
   calculateBoardAndCrossProgress,
-  findHintRow,
   getColClues,
   getRowClues,
   isBoardSolved,
   isLineClueSatisfied,
 } from '../utils/nonogram';
+import { LogicHint } from '../engine/nonogramSolver';
+import { analyzeHintAsync } from '../engine/solverClient';
 import { soundFX } from '../utils/audio';
 import {
   apiJson,
@@ -80,6 +81,8 @@ export const GameplayScreen: React.FC<GameplayScreenProps> = ({
     isCoop ? (ruleset.sharedLens ? 3 : 0) : 3
   );
   const [lensActiveRow, setLensActiveRow] = useState(-1);
+  const [activeHint, setActiveHint] = useState<LogicHint | null>(null);
+  const [lensBusy, setLensBusy] = useState(false);
   const [hoverCoord, setHoverCoord] = useState<{ r: number; c: number } | null>(null);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [mistakes, setMistakes] = useState(0);
@@ -340,13 +343,30 @@ export const GameplayScreen: React.FC<GameplayScreenProps> = ({
     });
   };
 
-  const handleLogicLens = () => {
-    if (lensCharges <= 0) return;
-    const hintRow = findHintRow(board, puzzle.solution);
-    if (hintRow === -1) return;
-    soundFX.playLens();
-    setLensCharges((c) => c - 1);
-    setLensActiveRow(hintRow);
+  const handleLogicLens = async () => {
+    if (lensCharges <= 0 || lensBusy) return;
+    setLensBusy(true);
+    try {
+      const hint = await analyzeHintAsync(board, rowClues, colClues);
+      soundFX.playLens();
+      setActiveHint(hint);
+      if (hint.kind !== 'none' && hint.kind !== 'complete') {
+        setLensCharges((c) => Math.max(0, c - 1));
+      }
+      setLensActiveRow(hint.axis === 'row' && hint.index !== undefined ? hint.index : -1);
+    } finally {
+      setLensBusy(false);
+    }
+  };
+
+  const handleApplyHint = () => {
+    if (!activeHint || activeHint.cells.length === 0 || activeHint.kind === 'contradiction') return;
+    soundFX.playInk();
+    activeHint.cells.forEach(({ r, c, value }) => {
+      applyCellChange(r, c, value as CellState);
+    });
+    setActiveHint(null);
+    setLensActiveRow(-1);
   };
 
   const formatTimer = (sec: number) => {
@@ -774,19 +794,56 @@ export const GameplayScreen: React.FC<GameplayScreenProps> = ({
           <button
             type="button"
             onClick={handleLogicLens}
-            disabled={lensCharges <= 0}
+            disabled={lensCharges <= 0 || lensBusy}
             className="shrink-0 inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-light-mustard-container text-light-on-mustard-container border-2 border-ink-charcoal shadow-[3px_3px_0px_0px_#1E1B15] hover:-translate-y-0.5 disabled:opacity-50 transition-transform duration-state-change whitespace-nowrap cursor-pointer"
           >
             <span className="material-symbols-outlined text-title-md" aria-hidden="true">
               lightbulb
             </span>
-            <span className="font-body text-label-lg">Logic Lens</span>
+            <span className="font-body text-label-lg">{lensBusy ? 'Analyzing...' : 'Logic Lens'}</span>
             <span className="inline-flex items-center justify-center px-1.5 py-0.5 rounded-full bg-ink-charcoal text-warm-ivory font-mono text-mono-sm tabular-nums">
               {lensCharges}
             </span>
           </button>
         </div>
       </footer>
+
+      {activeHint && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-20 right-4 sm:right-8 z-40 max-w-sm bg-light-surface-container-lowest border-2 border-ink-charcoal rounded-xl shadow-[5px_5px_0px_0px_#1E1B15] p-3.5 flex flex-col gap-2"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-mono text-mono-sm uppercase text-cobalt-blue font-bold">
+              {activeHint.headline}
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                setActiveHint(null);
+                setLensActiveRow(-1);
+              }}
+              aria-label="Dismiss hint"
+              className="px-2 py-0.5 rounded border border-ink-charcoal font-mono text-[11px] uppercase hover:bg-light-surface-container cursor-pointer"
+            >
+              Dismiss
+            </button>
+          </div>
+          <p className="font-body text-body-md text-ink-charcoal leading-snug">
+            {activeHint.explanation}
+          </p>
+          {activeHint.cells.length > 0 && activeHint.kind !== 'contradiction' && (
+            <button
+              type="button"
+              onClick={handleApplyHint}
+              className="self-start px-3 py-1 rounded-lg bg-cobalt-blue text-light-on-primary border-2 border-ink-charcoal font-mono text-[11px] uppercase cursor-pointer hover:opacity-95"
+            >
+              Apply Hint ({activeHint.cells.length} cell{activeHint.cells.length > 1 ? 's' : ''})
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
 };

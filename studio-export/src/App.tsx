@@ -40,7 +40,9 @@ import {
   formatHumanDate,
   getDailyPuzzleForDate,
   getTodayDateKey,
+  setAuthoritativeUtcDateKey,
 } from './utils/dailySystem';
+import { apiJson, getLocalPlayerId, getSavedPlayerName } from './utils/multiplayerClient';
 import { RemoteRoomState } from './utils/multiplayerClient';
 import { buildHashForScreen, parseRouteFromHash } from './utils/navigation';
 import { calculateProgress } from './utils/nonogram';
@@ -138,6 +140,24 @@ export default function App() {
     persisted.activePuzzle ?? null
   );
   const [lastFolio, setLastFolio] = useState<FolioResult | null>(null);
+  const [, setServerUtcSync] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    apiJson<{ ok?: boolean; serverDateKey?: string }>('/api/init')
+      .then((res) => {
+        if (!cancelled && res.serverDateKey) {
+          setAuthoritativeUtcDateKey(res.serverDateKey);
+          setServerUtcSync(res.serverDateKey);
+        }
+      })
+      .catch(() => {
+        // Offline / local archive fallback uses client UTC clock
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   const setScreen = useCallback(
@@ -357,6 +377,17 @@ export default function App() {
         boardSaves: nextSaves,
       };
     });
+
+    if (puzzle.origin === 'daily' && puzzle.dailyDateKey) {
+      apiJson('/api/complete', 'POST', {
+        dateKey: puzzle.dailyDateKey,
+        elapsedSec: elapsedSeconds,
+        playerId: getLocalPlayerId(),
+        playerName: getSavedPlayerName(),
+      }).catch(() => {
+        // Offline fallback keeps completion persisted locally
+      });
+    }
 
     setLastFolio(result);
     setScreen('exhibition-folio');

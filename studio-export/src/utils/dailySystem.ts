@@ -1,56 +1,46 @@
-import {
-  ATRIUM_TOWER_15,
-  AWNING_KIOSK_10,
-  BERRY_HOUSE_10,
-  BERRY_ROOF_COTTAGE_15,
-  COBALT_BELL_TOWER_15,
-  MUSHROOM_BAKERY_10,
-  MUSTARD_AWNING_SHOP_15,
-  STEPPED_MONOLITH_SOLUTION,
-  SUNLIT_ARCHWAY_SOLUTION,
-  TERRACED_ZIGGURAT_10,
-  TOADSTOOL_10,
-  TWIN_GABLE_15_SOLUTION,
-} from '../data/puzzles';
+import { DAILY_BANK_120 } from '../data/dailyBank120';
 import { DailyDayEntry } from '../types/game';
 
 export interface DailyCatalogItem {
+  id: string;
   name: string;
+  theme: string;
+  collectibleId: string;
+  seed: number;
+  solutionHash: string;
+  uniqueness: 'UNIQUE';
   size: 10 | 15;
   diff: 'EASY' | 'MEDIUM' | 'HARD';
   icon: DailyDayEntry['icon'];
   solution: number[][];
 }
 
-const DAILY_CATALOG: DailyCatalogItem[] = [
-  { name: 'The Berry Roof Cottage', size: 15, diff: 'MEDIUM', icon: 'cottage', solution: BERRY_ROOF_COTTAGE_15 },
-  { name: 'Cobalt Berry House', size: 10, diff: 'EASY', icon: 'cottage', solution: BERRY_HOUSE_10 },
-  { name: 'Terracotta Toadstool', size: 10, diff: 'EASY', icon: 'mushroom', solution: TOADSTOOL_10 },
-  { name: 'Sage Atrium Tower', size: 15, diff: 'HARD', icon: 'tower', solution: ATRIUM_TOWER_15 },
-  { name: 'Cobalt Bell Tower', size: 15, diff: 'HARD', icon: 'tower', solution: COBALT_BELL_TOWER_15 },
-  { name: 'Mustard Awning Shop', size: 15, diff: 'MEDIUM', icon: 'awning', solution: MUSTARD_AWNING_SHOP_15 },
-  { name: 'Mint Mushroom Bakery', size: 10, diff: 'EASY', icon: 'mushroom', solution: MUSHROOM_BAKERY_10 },
-  { name: 'Striped Awning Kiosk', size: 10, diff: 'EASY', icon: 'awning', solution: AWNING_KIOSK_10 },
-  { name: 'Terraced Ziggurat', size: 10, diff: 'EASY', icon: 'tower', solution: TERRACED_ZIGGURAT_10 },
-  { name: 'Stepped Monolith', size: 15, diff: 'MEDIUM', icon: 'tower', solution: STEPPED_MONOLITH_SOLUTION },
-  { name: 'Twin Gable Pavilion', size: 15, diff: 'HARD', icon: 'cottage', solution: TWIN_GABLE_15_SOLUTION },
-  { name: 'Sunlit Archway', size: 15, diff: 'MEDIUM', icon: 'awning', solution: SUNLIT_ARCHWAY_SOLUTION },
-];
+let authoritativeUtcDateKey: string | null = null;
 
-export function formatLocalDateKey(d: Date): string {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
+export function setAuthoritativeUtcDateKey(dateKey: string | null) {
+  if (dateKey && /^\d{4}-\d{2}-\d{2}$/.test(dateKey)) {
+    authoritativeUtcDateKey = dateKey;
+  }
+}
+
+export function formatUtcDateKey(d: Date): string {
+  const y = d.getUTCFullYear();
+  const m = String(d.getUTCMonth() + 1).padStart(2, '0');
+  const day = String(d.getUTCDate()).padStart(2, '0');
   return `${y}-${m}-${day}`;
 }
 
+export function formatLocalDateKey(d: Date): string {
+  return formatUtcDateKey(d);
+}
+
 export function getTodayDateKey(): string {
-  return formatLocalDateKey(new Date());
+  return authoritativeUtcDateKey || formatUtcDateKey(new Date());
 }
 
 export function parseDateKey(dateKey: string): Date {
   const [y, m, d] = dateKey.split('-').map(Number);
-  return new Date(y, (m || 1) - 1, d || 1);
+  return new Date(Date.UTC(y, (m || 1) - 1, d || 1));
 }
 
 export function formatHumanDate(dateKey: string): string {
@@ -59,13 +49,30 @@ export function formatHumanDate(dateKey: string): string {
     month: 'short',
     day: '2-digit',
     year: 'numeric',
+    timeZone: 'UTC',
   }).toUpperCase();
 }
 
+export function getUtcCountdownText(now = new Date()): string {
+  const nextUtcMidnight = Date.UTC(
+    now.getUTCFullYear(),
+    now.getUTCMonth(),
+    now.getUTCDate() + 1,
+    0,
+    0,
+    0
+  );
+  const diffSec = Math.max(0, Math.floor((nextUtcMidnight - now.getTime()) / 1000));
+  const h = String(Math.floor(diffSec / 3600)).padStart(2, '0');
+  const m = String(Math.floor((diffSec % 3600) / 60)).padStart(2, '0');
+  const s = String(diffSec % 60).padStart(2, '0');
+  return `${h}:${m}:${s} UTC`;
+}
+
 export function getParcelNumberForDate(dateKey: string): number {
-  const epoch = new Date(2026, 6, 18); // July 18, 2026 = Parcel #1
-  const target = parseDateKey(dateKey);
-  const diffDays = Math.round((target.getTime() - epoch.getTime()) / 86400000);
+  const epoch = Date.UTC(2026, 11, 1); // Dec 01, 2026 UTC = Parcel #1
+  const target = parseDateKey(dateKey).getTime();
+  const diffDays = Math.round((target - epoch) / 86400000);
   return Math.max(1, diffDays + 1);
 }
 
@@ -78,11 +85,21 @@ export function getDailyPuzzleForDate(dateKey: string): DailyCatalogItem & {
   parcelNumber: number;
   sizeLabel: string;
 } {
-  const parcelNumber = getParcelNumberForDate(dateKey);
-  const idx = (parcelNumber - 1) % DAILY_CATALOG.length;
-  const item = DAILY_CATALOG[idx >= 0 ? idx : 0];
+  const exact = DAILY_BANK_120.find((item) => item.dateKey === dateKey);
+  const parcelNumber = exact ? exact.parcelNumber : getParcelNumberForDate(dateKey);
+  const item = exact || DAILY_BANK_120[(parcelNumber - 1) % DAILY_BANK_120.length];
   return {
-    ...item,
+    id: item.id,
+    name: item.name,
+    theme: item.theme,
+    collectibleId: item.collectibleId,
+    seed: item.seed,
+    solutionHash: item.solutionHash,
+    uniqueness: item.uniqueness,
+    size: item.size,
+    diff: item.difficulty,
+    icon: item.icon,
+    solution: item.solution,
     dateKey,
     parcelNumber,
     sizeLabel: `${item.size} × ${item.size}`,
@@ -93,25 +110,28 @@ export function computeDailyStreak(
   completedDates: Record<string, { elapsedSeconds: number; accuracy: number }>,
   todayKey = getTodayDateKey()
 ): number {
-  let cursor = parseDateKey(todayKey);
-  if (!completedDates[formatLocalDateKey(cursor)]) {
-    cursor.setDate(cursor.getDate() - 1);
-    if (!completedDates[formatLocalDateKey(cursor)]) return 0;
+  const cursor = parseDateKey(todayKey);
+  if (!completedDates[formatUtcDateKey(cursor)]) {
+    cursor.setUTCDate(cursor.getUTCDate() - 1);
+    if (!completedDates[formatUtcDateKey(cursor)]) return 0;
   }
   let streak = 0;
-  while (completedDates[formatLocalDateKey(cursor)]) {
+  while (completedDates[formatUtcDateKey(cursor)]) {
     streak++;
-    cursor.setDate(cursor.getDate() - 1);
+    cursor.setUTCDate(cursor.getUTCDate() - 1);
   }
   return streak;
 }
 
 export function getMonthCalendarMeta(year: number, monthIndex: number) {
-  const first = new Date(year, monthIndex, 1);
-  const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
-  // Monday-first grid: Mon=0 .. Sun=6
-  const jsDay = first.getDay();
+  const first = new Date(Date.UTC(year, monthIndex, 1));
+  const daysInMonth = new Date(Date.UTC(year, monthIndex + 1, 0)).getUTCDate();
+  const jsDay = first.getUTCDay();
   const leadingEmpty = (jsDay + 6) % 7;
-  const monthLabel = first.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  const monthLabel = first.toLocaleDateString('en-US', {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
   return { daysInMonth, leadingEmpty, monthLabel };
 }

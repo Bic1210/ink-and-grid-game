@@ -71,7 +71,7 @@ function broadcastRoom(room) {
 
 function getDaily(dateKey) {
   if (!dailyStats.has(dateKey)) {
-    dailyStats.set(dateKey, { totalSolves: 0, topTimes: new Map() });
+    dailyStats.set(dateKey, { totalSolves: 0, completedUsers: new Set(), topTimes: new Map() });
   }
   const d = dailyStats.get(dateKey);
   const topTimes = Array.from(d.topTimes.entries())
@@ -86,8 +86,9 @@ const server = http.createServer(async (req, res) => {
 
   try {
     if (req.method === 'GET' && url.pathname === '/api/init') {
-      const dateKey = url.searchParams.get('date') || new Date().toISOString().slice(0, 10);
-      return sendJson(res, 200, { ok: true, username: 'local_redditor', ...getDaily(dateKey) });
+      const serverDateKey = new Date().toISOString().slice(0, 10);
+      const dateKey = url.searchParams.get('date') || serverDateKey;
+      return sendJson(res, 200, { ok: true, username: 'local_redditor', serverDateKey, ...getDaily(dateKey) });
     }
 
     if (req.method === 'GET' && url.pathname === '/api/community/city') {
@@ -186,13 +187,18 @@ const server = http.createServer(async (req, res) => {
       const body = await readJsonBody(req);
       const dateKey = String(body.dateKey || new Date().toISOString().slice(0, 10));
       const d = dailyStats.get(dateKey) || (() => { getDaily(dateKey); return dailyStats.get(dateKey); })();
-      d.totalSolves++;
       const user = body.playerName || 'local_redditor';
+      const userKey = String(body.playerId || user);
+      const alreadyDone = d.completedUsers.has(userKey);
+      if (!alreadyDone) {
+        d.completedUsers.add(userKey);
+        d.totalSolves++;
+      }
       if (!body.solvedBySolver) {
         const sec = Number(body.elapsedSec || 0);
         if (!d.topTimes.has(user) || sec < d.topTimes.get(user)) d.topTimes.set(user, sec);
       }
-      return sendJson(res, 200, { ok: true, username: user, ...getDaily(dateKey) });
+      return sendJson(res, 200, { ok: true, username: user, deduplicated: alreadyDone, ...getDaily(dateKey) });
     }
 
     // Static files from dist/

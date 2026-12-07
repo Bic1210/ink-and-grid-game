@@ -1,7 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArchitecturalHeader } from '../components/ArchitecturalHeader';
 import { CommunityExhibit, ScreenId } from '../types/game';
-import { computeClues, verifyUniqueSolution } from '../utils/nonogram';
+import { computeClues, getColClues, getRowClues, verifyUniqueSolution } from '../utils/nonogram';
+import { UniquenessResult } from '../engine/nonogramSolver';
+import { verifyUniquenessAsync } from '../engine/solverClient';
 import { soundFX } from '../utils/audio';
 
 interface ArchitectStudioScreenProps {
@@ -54,6 +56,25 @@ export const ArchitectStudioScreen: React.FC<ArchitectStudioScreenProps> = ({
   const densityPct = Math.round((inkCount / (size * size)) * 100);
 
   const verification = useMemo(() => verifyUniqueSolution(grid), [grid]);
+  const [workerVerif, setWorkerVerif] = useState<UniquenessResult | null>(null);
+
+  useEffect(() => {
+    if (inkCount === 0) {
+      setWorkerVerif(null);
+      return;
+    }
+    let cancelled = false;
+    const rc = getRowClues(grid);
+    const cc = getColClues(grid);
+    verifyUniquenessAsync(rc, cc, 15000)
+      .then((res) => {
+        if (!cancelled) setWorkerVerif(res);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [grid, inkCount]);
 
   const paintCell = (r: number, c: number) => {
     const val = tool === 'ink' ? 1 : 0;
@@ -367,11 +388,13 @@ export const ArchitectStudioScreen: React.FC<ArchitectStudioScreenProps> = ({
                 <span className="font-mono text-label-lg uppercase">
                   {verification.status === 'empty'
                     ? 'EMPTY CANVAS'
-                    : verification.status === 'unique'
+                    : (workerVerif?.status || verification.status).toUpperCase() === 'UNIQUE'
                       ? 'PROVEN UNIQUE'
-                      : verification.status === 'timeout'
+                      : (workerVerif?.status || verification.status).toUpperCase() === 'TIMEOUT'
                         ? 'SOLVER TIMEOUT'
-                        : 'MULTIPLE SOLUTIONS'}
+                        : (workerVerif?.status || verification.status).toUpperCase() === 'UNSAT'
+                          ? 'UNSATISFIABLE'
+                          : 'MULTIPLE SOLUTIONS'}
                 </span>
               </div>
               <p className="font-body text-body-md">{verification.reason}</p>

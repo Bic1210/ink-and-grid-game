@@ -68,10 +68,11 @@ const server = createServer(async (req, res) => {
 
   try {
     if (req.method === 'GET' && url.pathname === '/api/init') {
-      const dateKey = url.searchParams.get('date') || new Date().toISOString().slice(0, 10);
+      const serverDateKey = new Date().toISOString().slice(0, 10);
+      const dateKey = url.searchParams.get('date') || serverDateKey;
       const username = (await reddit.getCurrentUsername()) || 'redditor';
       const summary = await getDailySummary(dateKey);
-      return sendJson(res, 200, { ok: true, username, postId: context.postId || null, ...summary });
+      return sendJson(res, 200, { ok: true, username, serverDateKey, postId: context.postId || null, ...summary });
     }
 
     if (req.method === 'GET' && url.pathname === '/api/community/city') {
@@ -160,10 +161,16 @@ const server = createServer(async (req, res) => {
       const elapsedSec = Math.max(0, Math.min(86400, Number(body.elapsedSec || 0)));
       const solvedBySolver = Boolean(body.solvedBySolver);
       const username = (await reddit.getCurrentUsername()) || body.playerName || 'anonymous';
+      const userId = String(body.playerId || username);
 
       const solvesKey = `inkgrid:daily:${dateKey}:solves`;
       const boardKey = `inkgrid:daily:${dateKey}:board`;
-      await redis.incrBy(solvesKey, 1);
+      const userDoneKey = `inkgrid:daily:${dateKey}:user:${userId}`;
+      const alreadyDone = await redis.get(userDoneKey);
+      if (!alreadyDone) {
+        await redis.set(userDoneKey, '1');
+        await redis.incrBy(solvesKey, 1);
+      }
       if (!solvedBySolver && username !== 'anonymous') {
         const existing = await redis.zScore(boardKey, username);
         if (existing === undefined || existing === null || elapsedSec < existing) {
@@ -171,7 +178,7 @@ const server = createServer(async (req, res) => {
         }
       }
       const summary = await getDailySummary(dateKey);
-      return sendJson(res, 200, { ok: true, username, ...summary });
+      return sendJson(res, 200, { ok: true, username, deduplicated: Boolean(alreadyDone), ...summary });
     }
 
     if (req.method === 'POST' && (url.pathname === '/internal/on-app-install' || url.pathname === '/internal/menu/post-create')) {
