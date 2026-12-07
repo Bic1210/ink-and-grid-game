@@ -11,7 +11,10 @@ interface WorldHubScreenProps {
   onToggleSound: () => void;
   onOpenSettings: () => void;
   soloSolvedCount: number;
+  soloTotalCount: number;
   communityCount: number;
+  dailyStreak: number;
+  dailyCollected: number;
 }
 
 export const WorldHubScreen: React.FC<WorldHubScreenProps> = ({
@@ -22,7 +25,10 @@ export const WorldHubScreen: React.FC<WorldHubScreenProps> = ({
   onToggleSound,
   onOpenSettings,
   soloSolvedCount,
+  soloTotalCount,
   communityCount,
+  dailyStreak,
+  dailyCollected,
 }) => {
   const [hoveredMode, setHoveredMode] = useState<WorldModeId | null>(null);
 
@@ -31,41 +37,45 @@ export const WorldHubScreen: React.FC<WorldHubScreenProps> = ({
     { tag: string; meta: string; title: string; desc: string }
   > = {
     daily: {
-      tag: 'PAVILION 01 · 15×15',
-      meta: 'DAILY NO. 142',
+      tag: 'PAVILION 01 · DAILY PARCEL',
+      meta: `${dailyCollected} COLLECTED · ${dailyStreak}D STREAK`,
       title: 'Daily Puzzle',
-      desc: "Today's curated architectural cipher.",
+      desc: "Today's date-stamped architectural cipher.",
     },
     multiplayer: {
-      tag: 'PAVILION 02 · CO-OP',
-      meta: '4 ROOMS LIVE',
+      tag: 'PAVILION 02 · CO-OP ROOMS',
+      meta: '2–4P REALTIME',
       title: 'Multiplayer',
-      desc: 'Solve a 15×15 grid together in real time.',
+      desc: 'Create or join a live room code to solve together.',
     },
     solo: {
       tag: 'PAVILION 03 · CAMPAIGN',
-      meta: `${soloSolvedCount} / 40 SOLVED`,
+      meta: `${soloSolvedCount} / ${soloTotalCount} SOLVED`,
       title: 'Solo Journey',
-      desc: 'Ascend the terraced logic towers.',
+      desc: 'Unlock 5 distinct architectural districts.',
     },
     community: {
-      tag: 'PAVILION 04 · ARCHIVE',
-      meta: `${(1242 + communityCount).toLocaleString()} GRIDS`,
+      tag: 'PAVILION 04 · LOCAL ARCHIVE',
+      meta: `${communityCount} CURATED + LOCAL`,
       title: 'Community World',
-      desc: 'Explore puzzles sculpted by players.',
+      desc: 'Browse official seeds and your Studio creations.',
     },
     studio: {
       tag: 'PAVILION 05 · EDITOR',
-      meta: 'DRAFTING MODE',
+      meta: 'EXACT SOLVER',
       title: "Architect's Studio",
-      desc: 'Design and verify your own Nonogram.',
+      desc: 'Draw, verify uniqueness, and test-play your grid.',
     },
   };
 
   const activeData = MODES[selectedMode];
 
-  const handleSelect = (mode: WorldModeId) => {
+  const handleSelectOrEnter = (mode: WorldModeId, enterIfSame = false) => {
     soundFX.playSelect();
+    if (enterIfSame && selectedMode === mode) {
+      onEnterMode(mode);
+      return;
+    }
     onSelectMode(mode);
   };
 
@@ -121,9 +131,9 @@ export const WorldHubScreen: React.FC<WorldHubScreenProps> = ({
               className="inline-block w-3 h-3 rounded-full bg-player-1 border-2 border-ink-charcoal"
               aria-hidden="true"
             />
-            <span className="font-body text-label-lg">Aria</span>
+            <span className="font-body text-label-lg">Progress</span>
             <span className="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
-              LV.14
+              {soloSolvedCount + dailyCollected} SOLVED
             </span>
           </div>
 
@@ -158,8 +168,8 @@ export const WorldHubScreen: React.FC<WorldHubScreenProps> = ({
         <h1 className="font-display text-headline-lg sm:text-display-lg text-light-on-primary tracking-tight drop-shadow-[3px_3px_0px_#1E1B15]">
           The Logic Courtyard
         </h1>
-        <p className="font-body text-body-md text-light-on-primary mt-gutter-xs max-w-md">
-          Select an architectural pavilion to enter a puzzle space.
+        <p className="font-body text-body-md text-light-on-primary mt-gutter-xs max-w-xl">
+          Fill cells matching row &amp; column number clues to reveal monuments. Click any 3D pavilion (click twice to enter directly).
         </p>
       </div>
 
@@ -169,7 +179,7 @@ export const WorldHubScreen: React.FC<WorldHubScreenProps> = ({
           <Ssem3DStage
             sceneId="assets"
             selectedName={hoveredMode || selectedMode}
-            onSelect={(m) => handleSelect(m as WorldModeId)}
+            onSelect={(m) => handleSelectOrEnter(m as WorldModeId, true)}
             className="h-[340px] sm:h-[440px] lg:h-[500px]"
           />
         </div>
@@ -186,8 +196,10 @@ export const WorldHubScreen: React.FC<WorldHubScreenProps> = ({
               <button
                 key={pill.id}
                 type="button"
-                onClick={() => handleSelect(pill.id)}
-                className={`px-gutter-md py-gutter-xs rounded font-body text-label-lg transition-colors duration-state-change whitespace-nowrap cursor-pointer ${
+                onClick={() => handleSelectOrEnter(pill.id, true)}
+                onMouseEnter={() => setHoveredMode(pill.id)}
+                onMouseLeave={() => setHoveredMode(null)}
+                className={`px-gutter-md py-gutter-xs rounded font-body text-label-lg transition-colors duration-state-change whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt-blue ${
                   active
                     ? 'bg-light-primary text-light-on-primary'
                     : hovered

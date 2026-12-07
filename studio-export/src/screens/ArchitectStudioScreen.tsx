@@ -78,20 +78,21 @@ export const ArchitectStudioScreen: React.FC<ArchitectStudioScreenProps> = ({
   };
 
   const handlePublish = () => {
-    if (inkCount === 0) return;
+    if (!verification.unique) return;
     soundFX.playVictory();
     const cleanTitle = title.trim() || 'Untitled Pavilion';
     const newExhibit: CommunityExhibit = {
       id: `custom-${Date.now()}`,
       title: cleanTitle,
-      author: 'Aria (You)',
+      author: 'Local Architect',
+      originType: 'local-creation',
       size: '15x15',
       gridSize: 15,
       sizeLabel: '15 × 15',
       diff: densityPct > 45 ? 'HARD' : densityPct > 25 ? 'MEDIUM' : 'EASY',
-      solves: 1,
-      likes: 1,
-      liked: true,
+      solves: 0,
+      likes: 0,
+      liked: false,
       bg: 'bg-light-mustard-container/45',
       solution: grid.map((r) => [...r]),
     };
@@ -364,35 +365,33 @@ export const ArchitectStudioScreen: React.FC<ArchitectStudioScreenProps> = ({
                       : 'warning'}
                 </span>
                 <span className="font-mono text-label-lg uppercase">
-                  {verification.emptyGrid
+                  {verification.status === 'empty'
                     ? 'EMPTY CANVAS'
-                    : verification.unique
-                      ? 'UNIQUE SOLUTION'
-                      : 'AMBIGUOUS CLUES'}
+                    : verification.status === 'unique'
+                      ? 'PROVEN UNIQUE'
+                      : verification.status === 'timeout'
+                        ? 'SOLVER TIMEOUT'
+                        : 'MULTIPLE SOLUTIONS'}
                 </span>
               </div>
-              <p className="font-body text-body-md">
-                {verification.emptyGrid
-                  ? 'Paint ink cells on the grid to generate clues.'
-                  : verification.unique
-                    ? '0 ambiguities detected by line-solver.'
-                    : `${verification.ambiguousCount} cells need tighter row/col constraints.`}
-              </p>
+              <p className="font-body text-body-md">{verification.reason}</p>
+              <p className="font-body text-body-md opacity-85">{verification.suggestion}</p>
             </div>
           </div>
 
           <div className="flex flex-col gap-gutter-sm pt-gutter-sm border-t-2 border-ink-charcoal">
             <button
               type="button"
-              disabled={inkCount === 0}
+              disabled={!verification.unique}
               onClick={handlePublish}
-              className="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary border-2 border-ink-charcoal shadow-[3px_3px_0px_0px_#1E1B15] hover:-translate-y-0.5 disabled:opacity-50 transition-transform duration-state-change whitespace-nowrap cursor-pointer"
+              title={verification.unique ? 'Save verified puzzle to Local Community Archive' : 'Verify unique solution before publishing'}
+              className="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary border-2 border-ink-charcoal shadow-[3px_3px_0px_0px_#1E1B15] hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed transition-transform duration-state-change whitespace-nowrap cursor-pointer"
             >
               <span className="material-symbols-outlined text-title-md" aria-hidden="true">
                 {publishStatus === 'published' ? 'check' : 'publish'}
               </span>
               <span className="font-mono text-label-lg uppercase">
-                {publishStatus === 'published' ? 'PUBLISHED!' : 'PUBLISH EXHIBIT'}
+                {publishStatus === 'published' ? 'SAVED TO ARCHIVE!' : 'PUBLISH TO LOCAL'}
               </span>
             </button>
 

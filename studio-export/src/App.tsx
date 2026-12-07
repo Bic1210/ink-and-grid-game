@@ -1,16 +1,17 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { SettingsModal } from './components/SettingsModal';
 import {
-  BERRY_ROOF_COTTAGE_15,
-  buildCoopPavilionInitialBoard,
   INITIAL_COMMUNITY_EXHIBITS,
-  INITIAL_DAILY_DECEMBER,
-  INITIAL_SOLO_CHAPTERS,
-  INITIAL_TOYTOWN_LEVELS,
-  LOBBY_EXHIBITS,
   STEPPED_MONOLITH_SOLUTION,
-  SUNLIT_ARCHWAY_OWNERS_TEMPLATE,
 } from './data/puzzles';
+import {
+  CAMPAIGN_CHAPTERS,
+  CampaignLevelDef,
+  getChapterClearedCount,
+  getTotalCampaignLevels,
+  isChapterUnlocked,
+} from './data/soloCampaign';
+import { sceneManager } from './engine/SceneManager';
 import { ArchitectStudioScreen } from './screens/ArchitectStudioScreen';
 import { CommunityWorldScreen } from './screens/CommunityWorldScreen';
 import { DailyArchiveScreen } from './screens/DailyArchiveScreen';
@@ -24,42 +25,46 @@ import { WorldHubScreen } from './screens/WorldHubScreen';
 import {
   CellState,
   CommunityExhibit,
-  DailyDayEntry,
   FolioResult,
   LobbyExhibit,
   LobbyRuleset,
   PuzzleDefinition,
   ScreenId,
   SoloChapter,
-  SoloLevel,
   UserSettings,
   WorldModeId,
 } from './types/game';
 import { soundFX } from './utils/audio';
+import {
+  computeDailyStreak,
+  formatHumanDate,
+  getDailyPuzzleForDate,
+  getTodayDateKey,
+} from './utils/dailySystem';
+import { RemoteRoomState } from './utils/multiplayerClient';
 import { buildHashForScreen, parseRouteFromHash } from './utils/navigation';
-import { sceneManager } from './engine/SceneManager';
+import { calculateProgress } from './utils/nonogram';
 
-const STORAGE_KEY = 'ink_grid_state_v1';
+const STORAGE_KEY = 'ink_grid_state_v7';
 
 interface PersistedState {
-  dailyDays: Record<number, DailyDayEntry>;
-  soloChapters: SoloChapter[];
-  toytownLevels: SoloLevel[];
+  dailyCompletedDates: Record<string, { elapsedSeconds: number; accuracy: number }>;
+  soloSolvedIds: string[];
+  communitySolvedIds: string[];
   communityExhibits: CommunityExhibit[];
   boardSaves: Record<string, CellState[][]>;
   studioTitle: string;
   studioGrid: number[][];
   settings: UserSettings;
-  streakDays: number;
   selectedChapterId?: SoloChapter['id'];
   activePuzzle?: PuzzleDefinition | null;
 }
 
 function getDefaultPersistedState(): PersistedState {
   return {
-    dailyDays: INITIAL_DAILY_DECEMBER,
-    soloChapters: INITIAL_SOLO_CHAPTERS,
-    toytownLevels: INITIAL_TOYTOWN_LEVELS,
+    dailyCompletedDates: {},
+    soloSolvedIds: [],
+    communitySolvedIds: [],
     communityExhibits: INITIAL_COMMUNITY_EXHIBITS,
     boardSaves: {},
     studioTitle: 'Stepped Monolith',
@@ -71,8 +76,7 @@ function getDefaultPersistedState(): PersistedState {
       showTimer: true,
       qualityTier: 'balanced',
     },
-    streakDays: 7,
-    selectedChapterId: 'ch3',
+    selectedChapterId: 'ch1',
     activePuzzle: null,
   };
 }
@@ -85,15 +89,17 @@ function loadInitialState(): PersistedState {
     if (!raw) return fallback;
     const parsed = JSON.parse(raw) as Partial<PersistedState>;
     return {
-      dailyDays: parsed.dailyDays || fallback.dailyDays,
-      soloChapters: parsed.soloChapters || fallback.soloChapters,
-      toytownLevels: parsed.toytownLevels || fallback.toytownLevels,
-      communityExhibits: parsed.communityExhibits || fallback.communityExhibits,
-      boardSaves: parsed.boardSaves || fallback.boardSaves,
+      dailyCompletedDates: parsed.dailyCompletedDates || {},
+      soloSolvedIds: Array.isArray(parsed.soloSolvedIds) ? parsed.soloSolvedIds : [],
+      communitySolvedIds: Array.isArray(parsed.communitySolvedIds) ? parsed.communitySolvedIds : [],
+      communityExhibits:
+        Array.isArray(parsed.communityExhibits) && parsed.communityExhibits.length > 0
+          ? parsed.communityExhibits
+          : fallback.communityExhibits,
+      boardSaves: parsed.boardSaves || {},
       studioTitle: parsed.studioTitle || fallback.studioTitle,
       studioGrid: parsed.studioGrid || fallback.studioGrid,
       settings: { ...fallback.settings, ...(parsed.settings || {}) },
-      streakDays: parsed.streakDays ?? fallback.streakDays,
       selectedChapterId: parsed.selectedChapterId || fallback.selectedChapterId,
       activePuzzle: parsed.activePuzzle ?? null,
     };
@@ -105,7 +111,10 @@ function loadInitialState(): PersistedState {
 export default function App() {
   const [persisted, setPersisted] = useState<PersistedState>(loadInitialState);
   const initialRoute =
-    typeof window !== 'undefined' ? parseRouteFromHash(window.location.hash) : { screen: 'world-hub' as ScreenId };
+    typeof window !== 'undefined'
+      ? parseRouteFromHash(window.location.hash)
+      : { screen: 'world-hub' as ScreenId };
+
   const [screen, setScreenState] = useState<ScreenId>(() => {
     if (initialRoute.screen === 'gameplay' && !persisted.activePuzzle) return 'world-hub';
     if (initialRoute.screen === 'exhibition-folio') return 'world-hub';
@@ -113,10 +122,13 @@ export default function App() {
   });
   const [selectedWorldMode, setSelectedWorldMode] = useState<WorldModeId>('daily');
   const [selectedChapterId, setSelectedChapterId] = useState<SoloChapter['id']>(
-    initialRoute.chapterId || persisted.selectedChapterId || 'ch3'
+    initialRoute.chapterId || persisted.selectedChapterId || 'ch1'
   );
-  const [selectedLevelNum, setSelectedLevelNum] = useState<number>(6);
+  const [selectedLevelNum, setSelectedLevelNum] = useState<number>(1);
   const [lobbyExhibitId, setLobbyExhibitId] = useState<LobbyExhibit['id']>('archway');
+  const [deepLinkRoomCode, setDeepLinkRoomCode] = useState<string | undefined>(
+    initialRoute.roomCode
+  );
   const [lobbyRuleset, setLobbyRuleset] = useState<LobbyRuleset>({
     sharedLens: true,
     liveCursors: true,
@@ -129,18 +141,22 @@ export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   const setScreen = useCallback(
-    (nextScreen: ScreenId) => {
+    (nextScreen: ScreenId, overrideRoomCode?: string | null) => {
       setScreenState(nextScreen);
       if (typeof window !== 'undefined') {
         const nextHash = buildHashForScreen(nextScreen, {
           chapterId: nextScreen === 'solo-toytown' ? selectedChapterId : undefined,
+          roomCode:
+            nextScreen === 'multiplayer-lobby'
+              ? overrideRoomCode ?? deepLinkRoomCode
+              : undefined,
         });
         if (window.location.hash !== nextHash) {
           window.history.pushState({ screen: nextScreen }, '', nextHash);
         }
       }
     },
-    [selectedChapterId]
+    [selectedChapterId, deepLinkRoomCode]
   );
 
   // Sync browser Back / Forward & deep-link hash changes
@@ -148,6 +164,7 @@ export default function App() {
     const onHashChange = () => {
       const parsed = parseRouteFromHash(window.location.hash);
       if (parsed.chapterId) setSelectedChapterId(parsed.chapterId);
+      if (parsed.roomCode) setDeepLinkRoomCode(parsed.roomCode);
       if (parsed.screen === 'gameplay' && !activePuzzle) {
         setScreenState('world-hub');
         return;
@@ -162,7 +179,7 @@ export default function App() {
     return () => window.removeEventListener('hashchange', onHashChange);
   }, [activePuzzle, lastFolio]);
 
-  // Sync audio engine, 3D quality tier & persist state
+  // Sync audio, quality tier & persistence
   useEffect(() => {
     soundFX.enabled = persisted.settings.soundEnabled;
     sceneManager.setQualityTier(persisted.settings.qualityTier || 'balanced');
@@ -176,7 +193,7 @@ export default function App() {
         })
       );
     } catch {
-      // Ignore storage quota errors
+      // Ignore quota errors
     }
   }, [persisted, selectedChapterId, activePuzzle]);
 
@@ -191,35 +208,23 @@ export default function App() {
     setScreen(routeMap[mode]);
   };
 
-  const handleSaveProgress = useCallback(
-    (puzzleId: string, board: CellState[][], pct: number) => {
-      setPersisted((prev) => {
-        const nextDaily = { ...prev.dailyDays };
-        if (puzzleId.startsWith('daily-dec-')) {
-          const dayNum = Number(puzzleId.replace('daily-dec-', ''));
-          if (nextDaily[dayNum] && nextDaily[dayNum].status !== 'completed' && pct > 0 && pct < 100) {
-            nextDaily[dayNum] = {
-              ...nextDaily[dayNum],
-              status: 'progress',
-              progressPct: pct,
-            };
-          }
-        }
-        return {
-          ...prev,
-          dailyDays: nextDaily,
-          boardSaves: {
-            ...prev.boardSaves,
-            [puzzleId]: board,
-          },
-        };
-      });
-    },
-    []
-  );
+  const handleSaveProgress = useCallback((puzzleId: string, board: CellState[][]) => {
+    setPersisted((prev) => ({
+      ...prev,
+      boardSaves: {
+        ...prev.boardSaves,
+        [puzzleId]: board,
+      },
+    }));
+  }, []);
 
-  const handleLaunchDaily = (entry: DailyDayEntry, forceRestart = false) => {
-    const puzzleId = `daily-dec-${entry.day}`;
+  const handleLaunchDailyDate = (
+    dateKey: string,
+    backTarget: 'daily-atelier' | 'daily-archive',
+    forceRestart = false
+  ) => {
+    const puzzleId = `daily-${dateKey}`;
+    const spec = getDailyPuzzleForDate(dateKey);
     if (forceRestart) {
       setPersisted((prev) => {
         const nextSaves = { ...prev.boardSaves };
@@ -227,54 +232,69 @@ export default function App() {
         return { ...prev, boardSaves: nextSaves };
       });
     }
+    const isCompleted = Boolean(persisted.dailyCompletedDates[dateKey]);
     setActivePuzzle({
       id: puzzleId,
-      title: entry.day === 6 ? 'The Berry Roof Cottage' : entry.name,
-      subtitle: `DAILY NO. ${entry.parcelNumber} · ${entry.sizeLabel}`,
-      size: entry.size,
-      difficulty: entry.diff,
+      title: isCompleted ? spec.name : `Mystery Parcel No. ${spec.parcelNumber}`,
+      subtitle: `DAILY NO. ${spec.parcelNumber} · ${formatHumanDate(dateKey)} · ${spec.sizeLabel}`,
+      size: spec.size,
+      difficulty: spec.diff,
       origin: 'daily',
-      solution: entry.solution,
-      codeLabel: `NO.${entry.parcelNumber}`,
-      backTarget: 'daily-atelier',
-      dayNumber: entry.day,
+      solution: spec.solution,
+      codeLabel: `NO.${spec.parcelNumber}`,
+      backTarget,
+      dailyDateKey: dateKey,
     });
     setScreen('gameplay');
   };
 
-  const handleLaunchSoloLevel = (lvl: SoloLevel) => {
+  const handleLaunchSoloLevel = (lvl: CampaignLevelDef) => {
     setActivePuzzle({
-      id: `solo-${selectedChapterId}-${lvl.level}`,
+      id: lvl.id,
       title: lvl.title,
-      subtitle: `SOLO · ${selectedChapterId.toUpperCase()} LV.${String(lvl.level).padStart(2, '0')}`,
+      subtitle: `SOLO · ${lvl.chapterId.toUpperCase()} LV.${String(lvl.level).padStart(2, '0')}`,
       size: lvl.size,
-      difficulty: lvl.size === 10 ? 'EASY' : 'MEDIUM',
+      difficulty: lvl.difficulty,
       origin: 'solo',
       solution: lvl.solution,
-      codeLabel: `${selectedChapterId.toUpperCase()}-0${lvl.level}`,
+      codeLabel: `${lvl.chapterId.toUpperCase()}-0${lvl.level}`,
       backTarget: 'solo-toytown',
       levelNumber: lvl.level,
-      chapterId: selectedChapterId,
+      chapterId: lvl.chapterId,
     });
     setScreen('gameplay');
   };
 
-  const handleLaunchCoopSession = (exhibit: LobbyExhibit, rules: LobbyRuleset) => {
-    const isArchway = exhibit.id === 'archway';
+  const handleLaunchCoopSession = (
+    exhibit: LobbyExhibit,
+    rules: LobbyRuleset,
+    room: RemoteRoomState
+  ) => {
+    const initialBoard: CellState[][] | undefined =
+      room.grid.length === exhibit.size * exhibit.size
+        ? Array.from({ length: exhibit.size }, (_, r) =>
+            Array.from(
+              { length: exhibit.size },
+              (_, c) => (room.grid[r * exhibit.size + c] as CellState) || 0
+            )
+          )
+        : undefined;
+
     setActivePuzzle({
-      id: `coop-${exhibit.id}-${Date.now()}`,
-      title: exhibit.title,
-      subtitle: 'ROOM #482 · CO-OP',
+      id: `coop-${room.code}`,
+      title: room.puzzle.title || exhibit.title,
+      subtitle: `ROOM ${room.code} · REALTIME CO-OP`,
       size: exhibit.size,
       difficulty: exhibit.diffLabel,
       origin: 'coop',
       solution: exhibit.solution,
-      codeLabel: '482',
+      codeLabel: room.code,
+      roomCode: room.code,
       backTarget: 'multiplayer-lobby',
-      initialBoard: isArchway ? buildCoopPavilionInitialBoard(exhibit.solution) : undefined,
-      initialOwners: isArchway ? SUNLIT_ARCHWAY_OWNERS_TEMPLATE : undefined,
+      initialBoard,
     });
     setLobbyRuleset(rules);
+    setDeepLinkRoomCode(room.code);
     setScreen('gameplay');
   };
 
@@ -282,7 +302,7 @@ export default function App() {
     setActivePuzzle({
       id: `community-${exhibit.id}`,
       title: exhibit.title,
-      subtitle: `COMMUNITY · BY ${exhibit.author.toUpperCase()}`,
+      subtitle: `${exhibit.originType === 'local-creation' ? 'LOCAL CREATION' : 'OFFICIAL SEED'} · ${exhibit.sizeLabel}`,
       size: exhibit.gridSize,
       difficulty: exhibit.diff,
       origin: 'community',
@@ -302,245 +322,253 @@ export default function App() {
       difficulty: 'CUSTOM',
       origin: 'studio',
       solution: grid.map((r) => [...r]),
-      codeLabel: 'DRAFT-07',
+      codeLabel: 'DRAFT',
       backTarget: 'architect-studio',
     });
     setScreen('gameplay');
   };
 
   const handleCompletePuzzle = useCallback((result: FolioResult) => {
-    const { puzzle } = result;
+    const { puzzle, elapsedSeconds, accuracy } = result;
     setPersisted((prev) => {
-      const nextDaily = { ...prev.dailyDays };
-      let nextStreak = prev.streakDays;
-      if (puzzle.origin === 'daily' && puzzle.dayNumber && nextDaily[puzzle.dayNumber]) {
-        if (puzzle.dayNumber === 6 && nextDaily[6].status !== 'completed') {
-          nextStreak += 1;
-        }
-        nextDaily[puzzle.dayNumber] = {
-          ...nextDaily[puzzle.dayNumber],
-          status: 'completed',
-          name: puzzle.dayNumber === 6 ? 'The Berry Roof Cottage' : nextDaily[puzzle.dayNumber].name,
-          icon: puzzle.dayNumber === 6 ? 'cottage' : nextDaily[puzzle.dayNumber].icon,
-          progressPct: 100,
-        };
+      const nextDaily = { ...prev.dailyCompletedDates };
+      if (puzzle.origin === 'daily' && puzzle.dailyDateKey) {
+        nextDaily[puzzle.dailyDateKey] = { elapsedSeconds, accuracy };
       }
 
-      let nextLevels = prev.toytownLevels;
-      let nextChapters = prev.soloChapters;
-      if (puzzle.origin === 'solo' && puzzle.levelNumber) {
-        nextLevels = prev.toytownLevels.map((l) =>
-          l.level === puzzle.levelNumber
-            ? { ...l, status: 'cleared', tag: `LEVEL ${String(l.level).padStart(2, '0')} · CLEARED ★` }
-            : l
-        );
-        const clearedInChapter = nextLevels.filter((l) => l.status === 'cleared').length;
-        nextChapters = prev.soloChapters.map((c) => {
-          if (c.id === (puzzle.chapterId || 'ch3')) {
-            return {
-              ...c,
-              cleared: Math.max(c.cleared, clearedInChapter),
-              indexLabel: `${c.id.replace('ch', '0')} · ${Math.max(c.cleared, clearedInChapter)}/8 ★`,
-              tag: `CHAPTER ${c.id.replace('ch', '0')} · ${Math.max(c.cleared, clearedInChapter)} / 8 SOLVED`,
-            };
-          }
-          return c;
-        });
-      }
+      const nextSolo =
+        puzzle.origin === 'solo' && !prev.soloSolvedIds.includes(puzzle.id)
+          ? [...prev.soloSolvedIds, puzzle.id]
+          : prev.soloSolvedIds;
+
+      const nextComm =
+        puzzle.origin === 'community' && !prev.communitySolvedIds.includes(puzzle.id)
+          ? [...prev.communitySolvedIds, puzzle.id]
+          : prev.communitySolvedIds;
 
       const nextSaves = { ...prev.boardSaves };
       delete nextSaves[puzzle.id];
 
       return {
         ...prev,
-        dailyDays: nextDaily,
-        toytownLevels: nextLevels,
-        soloChapters: nextChapters,
+        dailyCompletedDates: nextDaily,
+        soloSolvedIds: nextSolo,
+        communitySolvedIds: nextComm,
         boardSaves: nextSaves,
-        streakDays: nextStreak,
       };
     });
 
     setLastFolio(result);
     setScreen('exhibition-folio');
-  }, []);
+  }, [setScreen]);
 
-  const todayEntry = persisted.dailyDays[6];
-  const todayPreviewState =
-    todayEntry?.status === 'completed'
-      ? 'completed'
-      : todayEntry?.status === 'progress'
-        ? 'progress'
-        : 'unopened';
-  const soloSolvedCount = persisted.soloChapters.reduce((sum, c) => sum + c.cleared, 0);
-  const dailyCollectedTotal =
-    29 + Object.values(persisted.dailyDays).filter((d) => d.status === 'completed').length;
+  const todayKey = getTodayDateKey();
+  const todaySpec = getDailyPuzzleForDate(todayKey);
+  const todaySaved = persisted.boardSaves[`daily-${todayKey}`];
+  const todayProgressPct = todaySaved ? calculateProgress(todaySaved, todaySpec.solution) : 0;
+  const todayStatus: 'unopened' | 'progress' | 'completed' = persisted.dailyCompletedDates[todayKey]
+    ? 'completed'
+    : todayProgressPct > 0
+      ? 'progress'
+      : 'unopened';
+  const streakDays = computeDailyStreak(persisted.dailyCompletedDates, todayKey);
+  const dailyCollectedTotal = Object.keys(persisted.dailyCompletedDates).length;
 
-  const activeChapterObj =
-    persisted.soloChapters.find((c) => c.id === selectedChapterId) || persisted.soloChapters[2];
+  const soloChaptersUI: SoloChapter[] = useMemo(
+    () =>
+      CAMPAIGN_CHAPTERS.map((ch) => {
+        const cleared = getChapterClearedCount(ch.id, persisted.soloSolvedIds);
+        const unlocked = isChapterUnlocked(ch.id, persisted.soloSolvedIds);
+        return {
+          id: ch.id,
+          indexLabel: unlocked ? `${ch.numberLabel} · ${cleared}/${ch.levels.length}` : `${ch.numberLabel} · LOCKED`,
+          tag: unlocked
+            ? cleared === ch.levels.length
+              ? `CHAPTER ${ch.numberLabel} · CLEARED ★`
+              : `CHAPTER ${ch.numberLabel} · ${cleared} / ${ch.levels.length} SOLVED`
+            : `CHAPTER ${ch.numberLabel} · LOCKED`,
+          size: ch.size,
+          title: ch.title,
+          desc: ch.desc,
+          cleared,
+          total: ch.levels.length,
+          locked: !unlocked,
+        };
+      }),
+    [persisted.soloSolvedIds]
+  );
+
+  const soloSolvedCount = persisted.soloSolvedIds.length;
+  const soloTotalCount = getTotalCampaignLevels();
+  const activeChapterDef =
+    CAMPAIGN_CHAPTERS.find((c) => c.id === selectedChapterId) || CAMPAIGN_CHAPTERS[0];
 
   return (
     <>
       <div key={screen} className="ig-screen-enter">
-      {screen === 'world-hub' && (
-        <WorldHubScreen
-          selectedMode={selectedWorldMode}
-          onSelectMode={setSelectedWorldMode}
-          onEnterMode={handleEnterWorldMode}
-          soundEnabled={persisted.settings.soundEnabled}
-          onToggleSound={() =>
-            setPersisted((prev) => ({
-              ...prev,
-              settings: { ...prev.settings, soundEnabled: !prev.settings.soundEnabled },
-            }))
-          }
-          onOpenSettings={() => setSettingsOpen(true)}
-          soloSolvedCount={soloSolvedCount}
-          communityCount={persisted.communityExhibits.length}
-        />
-      )}
-
-      {screen === 'daily-atelier' && (
-        <DailyAtelierScreen
-          onNavigate={setScreen}
-          onOpenSettings={() => setSettingsOpen(true)}
-          actualTodayState={todayPreviewState}
-          actualProgressPct={todayEntry?.progressPct || 42}
-          streakDays={persisted.streakDays}
-          totalCollected={dailyCollectedTotal}
-          onPlayToday={(forceRestart) =>
-            handleLaunchDaily(
-              todayEntry || {
-                day: 6,
-                parcelNumber: 142,
-                status: 'today',
-                name: 'Mystery Parcel No. 142',
-                sizeLabel: '15 × 15',
-                size: 15,
-                diff: 'MEDIUM',
-                icon: 'sealed',
-                solution: BERRY_ROOF_COTTAGE_15,
-              },
-              forceRestart
-            )
-          }
-        />
-      )}
-
-      {screen === 'daily-archive' && (
-        <DailyArchiveScreen
-          onNavigate={setScreen}
-          onOpenSettings={() => setSettingsOpen(true)}
-          daysData={persisted.dailyDays}
-          streakDays={persisted.streakDays}
-          onPlayDailyDay={(entry) => handleLaunchDaily(entry, false)}
-        />
-      )}
-
-      {screen === 'solo-courtyard' && (
-        <SoloCourtyardScreen
-          onNavigate={setScreen}
-          onOpenSettings={() => setSettingsOpen(true)}
-          chapters={persisted.soloChapters}
-          selectedChapterId={selectedChapterId}
-          onSelectChapter={setSelectedChapterId}
-          onContinueChapter={() => setScreen('solo-toytown')}
-        />
-      )}
-
-      {screen === 'solo-toytown' && (
-        <SoloToyTownScreen
-          onNavigate={setScreen}
-          onOpenSettings={() => setSettingsOpen(true)}
-          chapter={activeChapterObj}
-          levels={persisted.toytownLevels}
-          selectedLevelNum={selectedLevelNum}
-          onSelectLevel={setSelectedLevelNum}
-          onPlayLevel={handleLaunchSoloLevel}
-        />
-      )}
-
-      {screen === 'multiplayer-lobby' && (
-        <MultiplayerLobbyScreen
-          onNavigate={setScreen}
-          onOpenSettings={() => setSettingsOpen(true)}
-          selectedExhibitId={lobbyExhibitId}
-          onSelectExhibit={setLobbyExhibitId}
-          ruleset={lobbyRuleset}
-          onChangeRuleset={setLobbyRuleset}
-          onStartCoopSession={handleLaunchCoopSession}
-        />
-      )}
-
-      {screen === 'gameplay' && activePuzzle && (
-        <GameplayScreen
-          key={activePuzzle.id}
-          puzzle={activePuzzle}
-          ruleset={lobbyRuleset}
-          settings={persisted.settings}
-          savedBoard={persisted.boardSaves[activePuzzle.id]}
-          onSaveProgress={handleSaveProgress}
-          onComplete={handleCompletePuzzle}
-          onBack={(target) => setScreen(target)}
-        />
-      )}
-
-      {screen === 'exhibition-folio' && lastFolio && (
-        <ExhibitionFolioScreen
-          result={lastFolio}
-          onNavigate={setScreen}
-          onOpenSettings={() => setSettingsOpen(true)}
-          onPlayNext={() => {
-            if (lastFolio.isCoop) {
-              setScreen('multiplayer-lobby');
-            } else if (lastFolio.puzzle.origin === 'daily') {
-              setScreen('daily-archive');
-            } else if (lastFolio.puzzle.origin === 'solo') {
-              setScreen('solo-toytown');
-            } else {
-              setScreen('community-world');
+        {screen === 'world-hub' && (
+          <WorldHubScreen
+            selectedMode={selectedWorldMode}
+            onSelectMode={setSelectedWorldMode}
+            onEnterMode={handleEnterWorldMode}
+            soundEnabled={persisted.settings.soundEnabled}
+            onToggleSound={() =>
+              setPersisted((prev) => ({
+                ...prev,
+                settings: { ...prev.settings, soundEnabled: !prev.settings.soundEnabled },
+              }))
             }
-          }}
-        />
-      )}
+            onOpenSettings={() => setSettingsOpen(true)}
+            soloSolvedCount={soloSolvedCount}
+            soloTotalCount={soloTotalCount}
+            communityCount={persisted.communityExhibits.length}
+            dailyStreak={streakDays}
+            dailyCollected={dailyCollectedTotal}
+          />
+        )}
 
-      {screen === 'community-world' && (
-        <CommunityWorldScreen
-          onNavigate={setScreen}
-          onOpenSettings={() => setSettingsOpen(true)}
-          exhibits={persisted.communityExhibits}
-          onToggleLike={(id) =>
-            setPersisted((prev) => ({
-              ...prev,
-              communityExhibits: prev.communityExhibits.map((ex) =>
-                ex.id === id
-                  ? { ...ex, liked: !ex.liked, likes: ex.liked ? ex.likes - 1 : ex.likes + 1 }
-                  : ex
-              ),
-            }))
-          }
-          onPlayExhibit={handleLaunchCommunityExhibit}
-        />
-      )}
+        {screen === 'daily-atelier' && (
+          <DailyAtelierScreen
+            onNavigate={setScreen}
+            onOpenSettings={() => setSettingsOpen(true)}
+            todayDateKey={todayKey}
+            actualTodayState={todayStatus}
+            actualProgressPct={todayProgressPct}
+            streakDays={streakDays}
+            totalCollected={dailyCollectedTotal}
+            onPlayToday={(forceRestart) =>
+              handleLaunchDailyDate(todayKey, 'daily-atelier', forceRestart)
+            }
+          />
+        )}
 
-      {screen === 'architect-studio' && (
-        <ArchitectStudioScreen
-          onNavigate={setScreen}
-          onOpenSettings={() => setSettingsOpen(true)}
-          initialTitle={persisted.studioTitle}
-          initialGrid={persisted.studioGrid}
-          onSaveDraft={(title, grid) =>
-            setPersisted((prev) => ({ ...prev, studioTitle: title, studioGrid: grid }))
-          }
-          onPublishExhibit={(exhibit) =>
-            setPersisted((prev) => ({
-              ...prev,
-              communityExhibits: [exhibit, ...prev.communityExhibits],
-            }))
-          }
-          onTestPlayDraft={handleTestPlayStudio}
-        />
-      )}
+        {screen === 'daily-archive' && (
+          <DailyArchiveScreen
+            onNavigate={setScreen}
+            onOpenSettings={() => setSettingsOpen(true)}
+            completedDates={persisted.dailyCompletedDates}
+            boardSaves={persisted.boardSaves}
+            streakDays={streakDays}
+            onPlayDailyDate={(dateKey) => handleLaunchDailyDate(dateKey, 'daily-archive', false)}
+          />
+        )}
+
+        {screen === 'solo-courtyard' && (
+          <SoloCourtyardScreen
+            onNavigate={setScreen}
+            onOpenSettings={() => setSettingsOpen(true)}
+            chapters={soloChaptersUI}
+            selectedChapterId={selectedChapterId}
+            onSelectChapter={setSelectedChapterId}
+            onContinueChapter={() => {
+              setSelectedLevelNum(1);
+              setScreen('solo-toytown');
+            }}
+          />
+        )}
+
+        {screen === 'solo-toytown' && (
+          <SoloToyTownScreen
+            onNavigate={setScreen}
+            onOpenSettings={() => setSettingsOpen(true)}
+            chapter={activeChapterDef}
+            solvedIds={persisted.soloSolvedIds}
+            selectedLevelNum={selectedLevelNum}
+            onSelectLevel={setSelectedLevelNum}
+            onPlayLevel={handleLaunchSoloLevel}
+          />
+        )}
+
+        {screen === 'multiplayer-lobby' && (
+          <MultiplayerLobbyScreen
+            onNavigate={setScreen}
+            onOpenSettings={() => setSettingsOpen(true)}
+            initialRoomCode={deepLinkRoomCode}
+            selectedExhibitId={lobbyExhibitId}
+            onSelectExhibit={setLobbyExhibitId}
+            ruleset={lobbyRuleset}
+            onChangeRuleset={setLobbyRuleset}
+            onStartCoopSession={handleLaunchCoopSession}
+            onRoomCodeChange={(code) => {
+              setDeepLinkRoomCode(code || undefined);
+              if (typeof window !== 'undefined') {
+                const nextHash = buildHashForScreen('multiplayer-lobby', {
+                  roomCode: code || undefined,
+                });
+                window.history.replaceState(null, '', nextHash);
+              }
+            }}
+          />
+        )}
+
+        {screen === 'gameplay' && activePuzzle && (
+          <GameplayScreen
+            key={activePuzzle.id}
+            puzzle={activePuzzle}
+            ruleset={lobbyRuleset}
+            settings={persisted.settings}
+            savedBoard={persisted.boardSaves[activePuzzle.id]}
+            onSaveProgress={handleSaveProgress}
+            onComplete={handleCompletePuzzle}
+            onBack={(target) => setScreen(target)}
+          />
+        )}
+
+        {screen === 'exhibition-folio' && lastFolio && (
+          <ExhibitionFolioScreen
+            result={lastFolio}
+            onNavigate={setScreen}
+            onOpenSettings={() => setSettingsOpen(true)}
+            onPlayNext={() => {
+              if (lastFolio.isCoop) {
+                setScreen('multiplayer-lobby');
+              } else if (lastFolio.puzzle.origin === 'daily') {
+                setScreen(lastFolio.puzzle.backTarget || 'daily-archive');
+              } else if (lastFolio.puzzle.origin === 'solo') {
+                setScreen('solo-toytown');
+              } else {
+                setScreen('community-world');
+              }
+            }}
+          />
+        )}
+
+        {screen === 'community-world' && (
+          <CommunityWorldScreen
+            onNavigate={setScreen}
+            onOpenSettings={() => setSettingsOpen(true)}
+            exhibits={persisted.communityExhibits}
+            solvedIds={persisted.communitySolvedIds}
+            onToggleLike={(id) =>
+              setPersisted((prev) => ({
+                ...prev,
+                communityExhibits: prev.communityExhibits.map((ex) =>
+                  ex.id === id ? { ...ex, liked: !ex.liked } : ex
+                ),
+              }))
+            }
+            onPlayExhibit={handleLaunchCommunityExhibit}
+          />
+        )}
+
+        {screen === 'architect-studio' && (
+          <ArchitectStudioScreen
+            onNavigate={setScreen}
+            onOpenSettings={() => setSettingsOpen(true)}
+            initialTitle={persisted.studioTitle}
+            initialGrid={persisted.studioGrid}
+            onSaveDraft={(title, grid) =>
+              setPersisted((prev) => ({ ...prev, studioTitle: title, studioGrid: grid }))
+            }
+            onPublishExhibit={(exhibit) =>
+              setPersisted((prev) => ({
+                ...prev,
+                communityExhibits: [exhibit, ...prev.communityExhibits],
+              }))
+            }
+            onTestPlayDraft={handleTestPlayStudio}
+          />
+        )}
       </div>
 
       <SettingsModal

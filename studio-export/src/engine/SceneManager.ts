@@ -261,6 +261,14 @@ class UnifiedSceneManager {
     this.callbacks = {};
   }
 
+  setLobbyVisibleFigures(names: string[] | null) {
+    if (!this.activeRecord || this.activeRecord.sceneId !== 'lobby') return;
+    this.activeRecord.interactives.forEach((obj) => {
+      obj.visible = names === null ? true : names.includes(obj.name);
+    });
+    this.renderOnce();
+  }
+
   setHighlight(name: string | null) {
     this.selectedName = name;
     this.applyScaleStates();

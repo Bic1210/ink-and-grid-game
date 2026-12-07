@@ -1,15 +1,25 @@
 import React, { useState } from 'react';
 import { ArchitecturalHeader } from '../components/ArchitecturalHeader';
-import { BERRY_HOUSE_10, MUSTARD_AWNING_SHOP_15, TOADSTOOL_10 } from '../data/puzzles';
-import { DailyDayEntry, ScreenId } from '../types/game';
+import { CellState, DailyDayEntry, ScreenId } from '../types/game';
 import { soundFX } from '../utils/audio';
+import {
+  formatHumanDate,
+  formatLocalDateKey,
+  getDailyPuzzleForDate,
+  getMonthCalendarMeta,
+  getTodayDateKey,
+  isFutureDateKey,
+  parseDateKey,
+} from '../utils/dailySystem';
+import { calculateProgress } from '../utils/nonogram';
 
 interface DailyArchiveScreenProps {
   onNavigate: (screen: ScreenId) => void;
   onOpenSettings: () => void;
-  daysData: Record<number, DailyDayEntry>;
+  completedDates: Record<string, { elapsedSeconds: number; accuracy: number }>;
+  boardSaves: Record<string, CellState[][]>;
   streakDays: number;
-  onPlayDailyDay: (entry: DailyDayEntry) => void;
+  onPlayDailyDate: (dateKey: string) => void;
 }
 
 const CollectibleIcon: React.FC<{
@@ -83,73 +93,75 @@ const CollectibleIcon: React.FC<{
 export const DailyArchiveScreen: React.FC<DailyArchiveScreenProps> = ({
   onNavigate,
   onOpenSettings,
-  daysData,
+  completedDates,
+  boardSaves,
   streakDays,
-  onPlayDailyDay,
+  onPlayDailyDate,
 }) => {
-  const [monthOffset, setMonthOffset] = useState<0 | -1>(0); // 0 = Dec 2026, -1 = Nov 2026
-  const [selectedDay, setSelectedDay] = useState<number>(6);
+  const todayKey = getTodayDateKey();
+  const todayDate = parseDateKey(todayKey);
+  const [viewYear, setViewYear] = useState(todayDate.getFullYear());
+  const [viewMonth, setViewMonth] = useState(todayDate.getMonth());
+  const [selectedDateKey, setSelectedDateKey] = useState(todayKey);
 
-  const isDecember = monthOffset === 0;
-  const totalDaysInMonth = isDecember ? 31 : 30;
-  // Dec 1, 2026 is Tuesday (1 empty slot before Mon); Nov 1, 2026 is Sunday (6 empty slots before Mon)
-  const leadingEmptySlots = isDecember ? 1 : 6;
+  const { daysInMonth, leadingEmpty, monthLabel } = getMonthCalendarMeta(viewYear, viewMonth);
+  const isCurrentMonth =
+    viewYear === todayDate.getFullYear() && viewMonth === todayDate.getMonth();
 
-  const novEntries: Record<number, DailyDayEntry> = {};
-  const icons: DailyDayEntry['icon'][] = ['cottage', 'mushroom', 'tower', 'awning'];
-  const templates = [BERRY_HOUSE_10, TOADSTOOL_10, MUSTARD_AWNING_SHOP_15];
-  for (let d = 1; d <= 30; d++) {
-    novEntries[d] = {
-      day: d,
-      parcelNumber: 106 + d,
-      status: d <= 24 ? 'completed' : 'unopened',
-      name: d <= 24 ? `November Specimen #${106 + d}` : `Sealed Parcel No. ${106 + d}`,
-      sizeLabel: d % 2 === 0 ? '15 × 15' : '10 × 10',
-      size: d % 2 === 0 ? 15 : 10,
-      diff: d % 2 === 0 ? 'MEDIUM' : 'EASY',
-      icon: d <= 24 ? icons[d % icons.length] : 'sealed',
-      solution: templates[d % templates.length],
-    };
-  }
-
-  const activeMap = isDecember ? daysData : novEntries;
-  const unlockedCount = Object.values(activeMap).filter((e) => e.status === 'completed').length;
-
-  const currentInfo: DailyDayEntry = activeMap[selectedDay] || {
-    day: selectedDay,
-    parcelNumber: (isDecember ? 136 : 106) + selectedDay,
-    status: 'unopened',
-    name: `Mystery Parcel No. ${(isDecember ? 136 : 106) + selectedDay}`,
-    sizeLabel: '15 × 15',
-    size: 15,
-    diff: 'MEDIUM',
-    icon: 'sealed',
-    solution: MUSTARD_AWNING_SHOP_15,
+  const shiftMonth = (delta: number) => {
+    soundFX.playSelect();
+    const next = new Date(viewYear, viewMonth + delta, 1);
+    setViewYear(next.getFullYear());
+    setViewMonth(next.getMonth());
+    const clampedDay =
+      next.getFullYear() === todayDate.getFullYear() && next.getMonth() === todayDate.getMonth()
+        ? todayDate.getDate()
+        : 1;
+    setSelectedDateKey(
+      formatLocalDateKey(new Date(next.getFullYear(), next.getMonth(), clampedDay))
+    );
   };
 
-  const monthShort = isDecember ? 'DEC' : 'NOV';
-  const monthFull = isDecember ? 'December 2026' : 'November 2026';
+  let monthUnlockedCount = 0;
+  let monthAvailableCount = 0;
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dk = formatLocalDateKey(new Date(viewYear, viewMonth, d));
+    if (!isFutureDateKey(dk, todayKey)) {
+      monthAvailableCount++;
+      if (completedDates[dk]) monthUnlockedCount++;
+    }
+  }
 
-  let statusPillText = 'UNOPENED';
+  const selSpec = getDailyPuzzleForDate(selectedDateKey);
+  const selCompleted = Boolean(completedDates[selectedDateKey]);
+  const selSaved = boardSaves[`daily-${selectedDateKey}`];
+  const selProgressPct = selSaved ? calculateProgress(selSaved, selSpec.solution) : 0;
+  const selIsFuture = isFutureDateKey(selectedDateKey, todayKey);
+  const selIsToday = selectedDateKey === todayKey;
+
+  let statusPillText = selIsToday ? 'TODAY · UNOPENED' : 'UNOPENED';
   let statusPillClass =
     'bg-light-mustard-container text-light-on-mustard-container border border-ink-charcoal';
-  let ctaLabel = isDecember && selectedDay === 6 ? "Play Today's Puzzle" : 'Play Archive Puzzle';
+  let ctaLabel = selIsToday ? "Play Today's Puzzle" : 'Play Archive Puzzle';
   let ctaIcon = 'play_arrow';
+  let displayIcon: DailyDayEntry['icon'] = 'sealed';
+  let displayTitle = `Mystery Parcel No. ${selSpec.parcelNumber}`;
 
-  if (currentInfo.status === 'completed') {
+  if (selCompleted) {
     statusPillText = 'COLLECTED ★';
     statusPillClass =
       'bg-light-tertiary-container text-light-on-tertiary-container border border-ink-charcoal';
     ctaLabel = 'Replay Collectible';
     ctaIcon = 'replay';
-  } else if (currentInfo.status === 'progress') {
-    statusPillText = 'IN PROGRESS';
+    displayIcon = selSpec.icon;
+    displayTitle = selSpec.name;
+  } else if (selProgressPct > 0) {
+    statusPillText = `${selProgressPct}% IN PROGRESS`;
     statusPillClass =
       'bg-light-secondary-container text-light-on-secondary-container border border-ink-charcoal';
     ctaLabel = 'Resume Puzzle';
     ctaIcon = 'resume';
-  } else if (isDecember && selectedDay === 6) {
-    statusPillText = 'TODAY';
+    displayIcon = 'progress';
   }
 
   return (
@@ -194,7 +206,7 @@ export const DailyArchiveScreen: React.FC<DailyArchiveScreenProps> = ({
             <div className="flex flex-wrap items-center gap-gutter-md">
               <div className="flex items-center gap-gutter-xs bg-light-surface-container-lowest px-gutter-sm py-1.5 rounded-xl border-2 border-ink-charcoal shadow-[3px_3px_0px_0px_#1E1B15]">
                 <span className="font-mono text-mono-sm uppercase text-light-tertiary px-gutter-sm tabular-nums">
-                  {unlockedCount} / {isDecember ? 6 : 30} UNLOCKED
+                  {monthUnlockedCount} / {monthAvailableCount} UNLOCKED
                 </span>
               </div>
 
@@ -202,30 +214,21 @@ export const DailyArchiveScreen: React.FC<DailyArchiveScreenProps> = ({
                 <button
                   type="button"
                   aria-label="Previous month"
-                  disabled={monthOffset === -1}
-                  onClick={() => {
-                    soundFX.playSelect();
-                    setMonthOffset(-1);
-                    setSelectedDay(25);
-                  }}
-                  className="inline-flex items-center justify-center w-9 h-9 rounded-lg hover:bg-light-surface-container text-ink-charcoal disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+                  onClick={() => shiftMonth(-1)}
+                  className="inline-flex items-center justify-center w-9 h-9 rounded-lg hover:bg-light-surface-container text-ink-charcoal cursor-pointer"
                 >
                   <span className="material-symbols-outlined text-title-md" aria-hidden="true">
                     chevron_left
                   </span>
                 </button>
                 <span className="font-display text-title-md text-ink-charcoal px-gutter-md min-w-[148px] text-center">
-                  {monthFull}
+                  {monthLabel}
                 </span>
                 <button
                   type="button"
                   aria-label="Next month"
-                  disabled={monthOffset === 0}
-                  onClick={() => {
-                    soundFX.playSelect();
-                    setMonthOffset(0);
-                    setSelectedDay(6);
-                  }}
+                  disabled={isCurrentMonth}
+                  onClick={() => shiftMonth(1)}
                   className="inline-flex items-center justify-center w-9 h-9 rounded-lg hover:bg-light-surface-container text-ink-charcoal disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
                 >
                   <span className="material-symbols-outlined text-title-md" aria-hidden="true">
@@ -236,8 +239,9 @@ export const DailyArchiveScreen: React.FC<DailyArchiveScreenProps> = ({
                   type="button"
                   onClick={() => {
                     soundFX.playSelect();
-                    setMonthOffset(0);
-                    setSelectedDay(6);
+                    setViewYear(todayDate.getFullYear());
+                    setViewMonth(todayDate.getMonth());
+                    setSelectedDateKey(todayKey);
                   }}
                   className="px-gutter-md py-1.5 rounded-lg bg-light-primary text-light-on-primary font-mono text-mono-sm uppercase ml-gutter-xs whitespace-nowrap cursor-pointer"
                 >
@@ -247,7 +251,7 @@ export const DailyArchiveScreen: React.FC<DailyArchiveScreenProps> = ({
             </div>
           </div>
 
-          {/* Main Split: 7-Column Display Cabinet + Selected Day Detail */}
+          {/* Main Split */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
             <section
               aria-label="Monthly Collectible Calendar"
@@ -262,14 +266,18 @@ export const DailyArchiveScreen: React.FC<DailyArchiveScreenProps> = ({
               </div>
 
               <div className="grid grid-cols-7 gap-gutter-sm">
-                {Array.from({ length: leadingEmptySlots }).map((_, idx) => (
+                {Array.from({ length: leadingEmpty }).map((_, idx) => (
                   <div key={`empty-${idx}`} />
                 ))}
 
-                {Array.from({ length: totalDaysInMonth }, (_, i) => i + 1).map((d) => {
-                  const info = activeMap[d];
-                  const isFuture = isDecember && d > 6;
-                  const isSelected = d === selectedDay;
+                {Array.from({ length: daysInMonth }, (_, i) => i + 1).map((d) => {
+                  const dk = formatLocalDateKey(new Date(viewYear, viewMonth, d));
+                  const isFuture = isFutureDateKey(dk, todayKey);
+                  const isToday = dk === todayKey;
+                  const isSelected = dk === selectedDateKey;
+                  const isDone = Boolean(completedDates[dk]);
+                  const hasSave = Boolean(boardSaves[`daily-${dk}`]);
+                  const daySpec = getDailyPuzzleForDate(dk);
 
                   let cls =
                     'relative min-h-[76px] rounded-xl border-2 p-1.5 flex flex-col items-center justify-between transition-transform duration-state-change ';
@@ -278,22 +286,28 @@ export const DailyArchiveScreen: React.FC<DailyArchiveScreenProps> = ({
                   } else if (isSelected) {
                     cls +=
                       'bg-light-mustard-container border-ink-charcoal shadow-[3px_3px_0px_0px_#1E1B15] -translate-y-0.5 cursor-pointer';
-                  } else if (info?.status === 'completed') {
+                  } else if (isDone) {
                     cls += 'bg-light-surface-container-low border-ink-charcoal hover:-translate-y-0.5 cursor-pointer';
-                  } else if (info?.status === 'progress') {
+                  } else if (hasSave) {
                     cls += 'bg-light-secondary-container/40 border-ink-charcoal hover:-translate-y-0.5 cursor-pointer';
                   } else {
                     cls += 'bg-light-surface-container-lowest border-ink-charcoal hover:-translate-y-0.5 cursor-pointer';
                   }
 
+                  const cellIcon: DailyDayEntry['icon'] = isDone
+                    ? daySpec.icon
+                    : hasSave
+                      ? 'progress'
+                      : 'sealed';
+
                   return (
                     <button
-                      key={d}
+                      key={dk}
                       type="button"
                       disabled={isFuture}
                       onClick={() => {
                         soundFX.playSelect();
-                        setSelectedDay(d);
+                        setSelectedDateKey(dk);
                       }}
                       className={cls}
                     >
@@ -312,11 +326,11 @@ export const DailyArchiveScreen: React.FC<DailyArchiveScreenProps> = ({
                         >
                           lock
                         </span>
-                      ) : info ? (
-                        <CollectibleIcon icon={info.icon} />
-                      ) : null}
+                      ) : (
+                        <CollectibleIcon icon={cellIcon} />
+                      )}
 
-                      {isDecember && d === 6 ? (
+                      {isToday ? (
                         <span className="w-2 h-2 rounded-full bg-cobalt-blue" aria-label="Today" />
                       ) : (
                         <span className="h-2" />
@@ -326,7 +340,6 @@ export const DailyArchiveScreen: React.FC<DailyArchiveScreenProps> = ({
                 })}
               </div>
 
-              {/* Legend */}
               <div className="flex flex-wrap items-center gap-gutter-lg mt-gutter-md pt-gutter-md border-t-2 border-ink-charcoal/10">
                 <div className="flex items-center gap-gutter-xs">
                   <span className="w-3 h-3 rounded-full bg-sage-green border border-ink-charcoal inline-block" />
@@ -359,8 +372,7 @@ export const DailyArchiveScreen: React.FC<DailyArchiveScreenProps> = ({
             <aside className="lg:col-span-4 bg-light-surface-container-lowest border-2 border-ink-charcoal rounded-xl p-gutter-lg shadow-[6px_6px_0px_0px_#1E1B15] flex flex-col gap-gutter-md">
               <div className="flex items-center justify-between gap-gutter-sm">
                 <span className="font-mono text-mono-sm uppercase text-light-primary tabular-nums">
-                  {monthShort} {String(selectedDay).padStart(2, '0')}, 2026 · NO.{' '}
-                  {currentInfo.parcelNumber}
+                  {formatHumanDate(selectedDateKey)} · NO. {selSpec.parcelNumber}
                 </span>
                 <span
                   className={`font-mono text-mono-sm uppercase px-gutter-sm py-0.5 rounded-full whitespace-nowrap ${statusPillClass}`}
@@ -370,25 +382,26 @@ export const DailyArchiveScreen: React.FC<DailyArchiveScreenProps> = ({
               </div>
 
               <div className="w-full h-[210px] rounded-xl bg-light-surface-container-low border-2 border-ink-charcoal flex items-center justify-center p-gutter-md">
-                <CollectibleIcon icon={currentInfo.icon} sizeClass="w-32 h-32" />
+                <CollectibleIcon icon={displayIcon} sizeClass="w-32 h-32" />
               </div>
 
               <div>
                 <h2 className="font-display text-headline-md text-ink-charcoal">
-                  {currentInfo.name}
+                  {displayTitle}
                 </h2>
                 <p className="font-mono text-mono-sm uppercase text-light-on-surface-variant mt-gutter-xs tabular-nums">
-                  {currentInfo.sizeLabel} · {currentInfo.diff} DIFFICULTY
+                  {selSpec.sizeLabel} · {selSpec.diff} DIFFICULTY
                 </p>
               </div>
 
               <button
                 type="button"
+                disabled={selIsFuture}
                 onClick={() => {
                   soundFX.playSelect();
-                  onPlayDailyDay(currentInfo);
+                  onPlayDailyDate(selectedDateKey);
                 }}
-                className="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md rounded-lg bg-light-primary text-light-on-primary border-2 border-ink-charcoal shadow-[4px_4px_0px_0px_#1E1B15] hover:-translate-y-0.5 transition-transform duration-state-change whitespace-nowrap cursor-pointer"
+                className="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md rounded-lg bg-light-primary text-light-on-primary border-2 border-ink-charcoal shadow-[4px_4px_0px_0px_#1E1B15] hover:-translate-y-0.5 transition-transform duration-state-change whitespace-nowrap cursor-pointer disabled:opacity-50"
               >
                 <span className="material-symbols-outlined text-title-md" aria-hidden="true">
                   {ctaIcon}

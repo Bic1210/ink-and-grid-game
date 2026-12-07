@@ -18,6 +18,13 @@ import {
   isLineClueSatisfied,
 } from '../utils/nonogram';
 import { soundFX } from '../utils/audio';
+import {
+  apiJson,
+  getLocalPlayerId,
+  RemotePlayer,
+  RemoteRoomState,
+  RoomSubscription,
+} from '../utils/multiplayerClient';
 
 interface GameplayScreenProps {
   puzzle: PuzzleDefinition;
@@ -74,18 +81,16 @@ export const GameplayScreen: React.FC<GameplayScreenProps> = ({
   );
   const [lensActiveRow, setLensActiveRow] = useState(-1);
   const [hoverCoord, setHoverCoord] = useState<{ r: number; c: number } | null>(null);
-  const [elapsedSeconds, setElapsedSeconds] = useState(isCoop ? 402 : 0);
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [mistakes, setMistakes] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const [portalPreviewOverride, setPortalPreviewOverride] = useState(false);
   const dragTargetStateRef = useRef<CellState | null>(null);
   const completedRef = useRef(false);
 
-  const [cursors, setCursors] = useState<TeammateCursor[]>([
-    { r: Math.min(size - 1, 8), c: Math.min(size - 1, 10), name: 'Kai', border: 'border-player-2' },
-    { r: Math.min(size - 1, 10), c: Math.min(size - 1, 4), name: 'Mina', border: 'border-player-3' },
-    { r: Math.min(size - 1, 6), c: Math.min(size - 1, 9), name: 'Leo', border: 'border-player-4' },
-  ]);
+  const [localPlayerId] = useState(() => getLocalPlayerId());
+  const [roomPlayers, setRoomPlayers] = useState<RemotePlayer[]>([]);
+  const [cursors, setCursors] = useState<TeammateCursor[]>([]);
 
   const rowClues = useMemo(() => getRowClues(puzzle.solution), [puzzle.solution]);
   const colClues = useMemo(() => getColClues(puzzle.solution), [puzzle.solution]);
@@ -106,24 +111,66 @@ export const GameplayScreen: React.FC<GameplayScreenProps> = ({
     return () => window.clearInterval(id);
   }, []);
 
-  // Gentle live teammate cursor drift in Co-op mode
+  // Real Multiplayer Room Synchronization (SSE + polling fallback)
   useEffect(() => {
-    if (!isCoop || !ruleset.liveCursors) return;
-    const id = window.setInterval(() => {
-      setCursors((prev) =>
-        prev.map((cur) => {
-          const dr = Math.floor(Math.random() * 3) - 1;
-          const dc = Math.floor(Math.random() * 3) - 1;
-          return {
-            ...cur,
-            r: Math.max(0, Math.min(size - 1, cur.r + dr)),
-            c: Math.max(0, Math.min(size - 1, cur.c + dc)),
-          };
-        })
-      );
-    }, 2200);
-    return () => window.clearInterval(id);
-  }, [isCoop, ruleset.liveCursors, size]);
+    if (!isCoop || !puzzle.roomCode) return;
+    const borderBySlot = ['border-player-1', 'border-player-2', 'border-player-3', 'border-player-4'];
+    const sub = new RoomSubscription(puzzle.roomCode, (remote: RemoteRoomState) => {
+      const connected = remote.players.filter((p) => p.connected);
+      setRoomPlayers(connected);
+
+      const slotById = new Map<string, number>();
+      remote.players.forEach((p) => slotById.set(p.id, p.slot));
+
+      if (remote.grid.length === size * size) {
+        const nextBoard: CellState[][] = Array.from({ length: size }, (_, r) =>
+          Array.from({ length: size }, (_, c) => (remote.grid[r * size + c] as CellState) || 0)
+        );
+        setBoard(nextBoard);
+        const nextOwners: Record<string, PlayerId> = {};
+        remote.owners.forEach((ownerId, idx) => {
+          if (!ownerId) return;
+          const r = Math.floor(idx / size);
+          const c = idx % size;
+          const slot = slotById.get(ownerId) ?? 0;
+          nextOwners[`${r},${c}`] = ((slot % 4) + 1) as PlayerId;
+        });
+        setOwners(nextOwners);
+
+        if (remote.status === 'completed' && !completedRef.current) {
+          completedRef.current = true;
+          soundFX.playVictory();
+          onComplete({
+            puzzle,
+            elapsedSeconds,
+            accuracy: 100,
+            isCoop: true,
+            owners: nextOwners,
+            finalBoard: nextBoard,
+            exhibitNumber: puzzle.roomCode || 'COOP',
+          });
+        }
+      }
+
+      if (ruleset.liveCursors) {
+        const remoteCursors: TeammateCursor[] = [];
+        connected.forEach((p) => {
+          const cur = (p as RemotePlayer & { cursor?: { r: number; c: number } | null }).cursor;
+          if (p.id !== localPlayerId && cur) {
+            remoteCursors.push({
+              r: cur.r,
+              c: cur.c,
+              name: p.name,
+              border: borderBySlot[p.slot % 4],
+            });
+          }
+        });
+        setCursors(remoteCursors);
+      }
+    });
+    sub.start();
+    return () => sub.stop();
+  }, [isCoop, puzzle.roomCode, size, localPlayerId, ruleset.liveCursors]);
 
   // Global pointerup to end drag painting
   useEffect(() => {
@@ -220,6 +267,20 @@ export const GameplayScreen: React.FC<GameplayScreenProps> = ({
         }
         return updated;
       });
+
+      if (isCoop && puzzle.roomCode) {
+        const action =
+          nextVal === 1 ? 'fill' : nextVal === 2 ? 'cross' : nextVal === 3 ? 'suggest' : 'clear';
+        apiJson('/api/room/action', 'POST', {
+          code: puzzle.roomCode,
+          playerId: localPlayerId,
+          opId: `${localPlayerId}-${Date.now()}-${r}-${c}`,
+          action,
+          r,
+          c,
+          value: nextVal,
+        }).catch(() => {});
+      }
 
       return nextBoard;
     });
@@ -380,8 +441,8 @@ export const GameplayScreen: React.FC<GameplayScreenProps> = ({
             <div>
               <span className="font-mono text-mono-sm text-light-primary block">
                 {isPortalTransition
-                  ? 'ROOM #482 · PORTAL OPENING'
-                  : puzzle.subtitle || (isCoop ? 'ROOM #482 · CO-OP' : `${puzzle.origin.toUpperCase()} · ${size}×${size}`)}
+                  ? `ROOM ${puzzle.roomCode || ''} · PORTAL OPENING`
+                  : puzzle.subtitle || (isCoop ? `ROOM ${puzzle.roomCode || ''} · CO-OP` : `${puzzle.origin.toUpperCase()} · ${size}×${size}`)}
               </span>
               <h1 className="font-headline text-title-md text-ink-charcoal">{puzzle.title}</h1>
             </div>
@@ -416,25 +477,31 @@ export const GameplayScreen: React.FC<GameplayScreenProps> = ({
           </span>
         </div>
 
-        {/* Right: 4 Players in Co-op OR Solo Mode Indicator + Portal Door Preview */}
+        {/* Right: Real Connected Players in Co-op OR Solo Mode Indicator */}
         {isCoop ? (
           <div className="flex flex-wrap items-center gap-gutter-sm" aria-label="Active Players">
-            <div className="flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-full bg-light-surface-container-lowest border-2 border-player-1 shadow-[2px_2px_0px_0px_#0B57C2]">
-              <span className="w-3 h-3 rounded-full bg-player-1" />
-              <span className="font-body text-label-sm text-ink-charcoal">Aria (You)</span>
-            </div>
-            <div className="hidden xl:flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-full bg-light-surface-container-lowest border-2 border-player-2 shadow-[2px_2px_0px_0px_#D95932]">
-              <span className="w-3 h-3 rounded-full bg-player-2" />
-              <span className="font-body text-label-sm text-ink-charcoal">Kai</span>
-            </div>
-            <div className="hidden xl:flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-full bg-light-surface-container-lowest border-2 border-player-3 shadow-[2px_2px_0px_0px_#2A694F]">
-              <span className="w-3 h-3 rounded-full bg-player-3" />
-              <span className="font-body text-label-sm text-ink-charcoal">Mina</span>
-            </div>
-            <div className="hidden xl:flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-full bg-light-surface-container-lowest border-2 border-player-4 shadow-[2px_2px_0px_0px_#BA8800]">
-              <span className="w-3 h-3 rounded-full bg-player-4" />
-              <span className="font-body text-label-sm text-ink-charcoal">Leo</span>
-            </div>
+            {roomPlayers.length > 0 ? (
+              roomPlayers.map((p) => {
+                const borderClasses = ['border-player-1', 'border-player-2', 'border-player-3', 'border-player-4'];
+                const dotClasses = ['bg-player-1', 'bg-player-2', 'bg-player-3', 'bg-player-4'];
+                return (
+                  <div
+                    key={p.id}
+                    className={`flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-full bg-light-surface-container-lowest border-2 ${borderClasses[p.slot % 4]}`}
+                  >
+                    <span className={`w-3 h-3 rounded-full ${dotClasses[p.slot % 4]}`} />
+                    <span className="font-body text-label-sm text-ink-charcoal">
+                      {p.id === localPlayerId ? `${p.name} (You)` : p.name}
+                    </span>
+                  </div>
+                );
+              })
+            ) : (
+              <div className="flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-full bg-light-surface-container-lowest border-2 border-player-1">
+                <span className="w-3 h-3 rounded-full bg-player-1" />
+                <span className="font-body text-label-sm text-ink-charcoal">Co-op Active</span>
+              </div>
+            )}
             <button
               type="button"
               onClick={() => {

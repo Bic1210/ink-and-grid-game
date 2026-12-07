@@ -120,47 +120,67 @@ export function findHintRow(board: CellState[][], solution: number[][]): number 
   return bestRow;
 }
 
-/**
- * Deterministic Nonogram line-solver for Architect's Studio verification.
- * Checks if a grid's row & column clues uniquely determine every cell via line deduction.
- */
-export function verifyUniqueSolution(grid: number[][]): {
+export type VerificationStatus =
+  | 'empty'
+  | 'unique'
+  | 'multiple'
+  | 'timeout'
+  | 'contradiction';
+
+export interface VerificationResult {
+  status: VerificationStatus;
   unique: boolean;
   deducedCount: number;
   totalCells: number;
   ambiguousCount: number;
   emptyGrid: boolean;
-} {
+  solutionCountFound: number;
+  ambiguousRows: number[];
+  ambiguousCols: number[];
+  reason: string;
+  suggestion: string;
+}
+
+/**
+ * Deterministic 2-stage Nonogram uniqueness solver for Architect's Studio:
+ * Stage 1: Iterative line deduction to fixed point.
+ * Stage 2: Bounded backtracking search counting solutions up to 2.
+ * Never marks 'timeout' or 'multiple' as unique.
+ */
+export function verifyUniqueSolution(grid: number[][]): VerificationResult {
   const size = grid.length;
   const totalCells = size * size;
   const inkCount = grid.flat().filter((v) => v === 1).length;
 
   if (inkCount === 0) {
     return {
+      status: 'empty',
       unique: false,
       deducedCount: 0,
       totalCells,
       ambiguousCount: totalCells,
       emptyGrid: true,
+      solutionCountFound: 0,
+      ambiguousRows: [],
+      ambiguousCols: [],
+      reason: 'Grid has no ink cells.',
+      suggestion: 'Draw at least a few architectural ink blocks before verifying.',
     };
   }
 
   const rowClues = getRowClues(grid);
   const colClues = getColClues(grid);
 
-  // -1 = unknown, 0 = empty, 1 = ink
-  const state: number[][] = Array.from({ length: size }, () => Array(size).fill(-1));
-
-  function solveLine(current: number[], clues: number[]): number[] | null {
+  function solveLine(current: number[], clues: number[]): { next: number[] | null; timedOut: boolean } {
     const n = current.length;
     if (clues.length === 1 && clues[0] === 0) {
       for (const v of current) {
-        if (v === 1) return null;
+        if (v === 1) return { next: null, timedOut: false };
       }
-      return Array(n).fill(0);
+      return { next: Array(n).fill(0), timedOut: false };
     }
 
-    const validMask = Array(n).fill(0); // bit 1 = can be 0, bit 2 = can be 1
+    const validMask = Array(n).fill(0);
     let foundAny = false;
     const minRemaining: number[] = Array(clues.length + 1).fill(0);
     for (let i = clues.length - 1; i >= 0; i--) {
@@ -191,7 +211,6 @@ export function verifyUniqueSolution(grid: number[][]): {
       const maxStart = n - minRemaining[clueIdx];
 
       for (let start = pos; start <= maxStart; start++) {
-        // Fill [pos, start) with 0
         let ok = true;
         for (let k = pos; k < start; k++) {
           if (current[k] === 1) {
@@ -200,9 +219,8 @@ export function verifyUniqueSolution(grid: number[][]): {
           }
           work[k] = 0;
         }
-        if (!ok) break; // Since current[k] === 1 can't be skipped past start
+        if (!ok) break;
 
-        // Fill [start, start + len) with 1
         for (let k = start; k < start + len; k++) {
           if (current[k] === 0) {
             ok = false;
@@ -212,7 +230,6 @@ export function verifyUniqueSolution(grid: number[][]): {
         }
         if (!ok) continue;
 
-        // Gap after block if more clues remain
         let nextPos = start + len;
         if (clueIdx < clues.length - 1) {
           if (nextPos >= n || current[nextPos] === 1) continue;
@@ -227,58 +244,193 @@ export function verifyUniqueSolution(grid: number[][]): {
 
     backtrack(0, 0);
     if (iterations > MAX_ITERS) {
-      // Fallback: if line has too many permutations, leave undecided
-      return [...current];
+      return { next: [...current], timedOut: true };
     }
-    if (!foundAny) return null;
+    if (!foundAny) return { next: null, timedOut: false };
 
-    return validMask.map((m, idx) => {
-      if (m === 2) return 1;
-      if (m === 1) return 0;
-      return current[idx];
-    });
+    return {
+      next: validMask.map((m, idx) => {
+        if (m === 2) return 1;
+        if (m === 1) return 0;
+        return current[idx];
+      }),
+      timedOut: false,
+    };
   }
 
-  let changed = true;
-  let pass = 0;
-  while (changed && pass < 24) {
-    changed = false;
-    pass++;
-    for (let r = 0; r < size; r++) {
-      if (state[r].every((v) => v !== -1)) continue;
-      const deduced = solveLine(state[r], rowClues[r]);
-      if (deduced) {
+  function propagate(board: number[][]): { ok: boolean; timedOut: boolean } {
+    let changed = true;
+    let pass = 0;
+    let anyTimeout = false;
+    while (changed && pass < 30) {
+      changed = false;
+      pass++;
+      for (let r = 0; r < size; r++) {
+        if (board[r].every((v) => v !== -1)) continue;
+        const res = solveLine(board[r], rowClues[r]);
+        if (res.timedOut) anyTimeout = true;
+        if (!res.next) return { ok: false, timedOut: anyTimeout };
         for (let c = 0; c < size; c++) {
-          if (state[r][c] === -1 && deduced[c] !== -1) {
-            state[r][c] = deduced[c];
+          if (board[r][c] === -1 && res.next[c] !== -1) {
+            board[r][c] = res.next[c];
             changed = true;
           }
         }
       }
-    }
-    for (let c = 0; c < size; c++) {
-      const col = state.map((row) => row[c]);
-      if (col.every((v) => v !== -1)) continue;
-      const deduced = solveLine(col, colClues[c]);
-      if (deduced) {
+      for (let c = 0; c < size; c++) {
+        const col = board.map((row) => row[c]);
+        if (col.every((v) => v !== -1)) continue;
+        const res = solveLine(col, colClues[c]);
+        if (res.timedOut) anyTimeout = true;
+        if (!res.next) return { ok: false, timedOut: anyTimeout };
         for (let r = 0; r < size; r++) {
-          if (state[r][c] === -1 && deduced[r] !== -1) {
-            state[r][c] = deduced[r];
+          if (board[r][c] === -1 && res.next[r] !== -1) {
+            board[r][c] = res.next[r];
             changed = true;
           }
         }
       }
     }
+    return { ok: true, timedOut: anyTimeout };
   }
+
+  const state: number[][] = Array.from({ length: size }, () => Array(size).fill(-1));
+  const prop = propagate(state);
 
   const deducedCount = state.flat().filter((v) => v !== -1).length;
   const ambiguousCount = totalCells - deducedCount;
+  const ambiguousRows: number[] = [];
+  const ambiguousCols: number[] = [];
+  for (let r = 0; r < size; r++) {
+    if (state[r].some((v) => v === -1)) ambiguousRows.push(r + 1);
+  }
+  for (let c = 0; c < size; c++) {
+    if (state.some((row) => row[c] === -1)) ambiguousCols.push(c + 1);
+  }
+
+  if (!prop.ok) {
+    return {
+      status: 'contradiction',
+      unique: false,
+      deducedCount,
+      totalCells,
+      ambiguousCount,
+      emptyGrid: false,
+      solutionCountFound: 0,
+      ambiguousRows,
+      ambiguousCols,
+      reason: 'Solver encountered an internal clue contradiction.',
+      suggestion: 'Check rows/columns for invalid blocks and re-run verification.',
+    };
+  }
+
+  if (ambiguousCount === 0 && !prop.timedOut) {
+    return {
+      status: 'unique',
+      unique: true,
+      deducedCount,
+      totalCells,
+      ambiguousCount: 0,
+      emptyGrid: false,
+      solutionCountFound: 1,
+      ambiguousRows: [],
+      ambiguousCols: [],
+      reason: 'Line-deduction proves 1 exact unique solution.',
+      suggestion: 'Ready to Test Play and Publish.',
+    };
+  }
+
+  // Stage 2: Bounded backtracking to distinguish multiple solutions vs solver timeout
+  let solutionsFound = 0;
+  let nodes = 0;
+  const MAX_NODES = 12000;
+  let searchTimedOut = prop.timedOut;
+
+  function searchSolutions(cur: number[][]) {
+    if (solutionsFound >= 2 || nodes >= MAX_NODES) {
+      if (nodes >= MAX_NODES) searchTimedOut = true;
+      return;
+    }
+    nodes++;
+
+    // Find first unknown cell in row/col with fewest unknowns
+    let bestR = -1;
+    let bestC = -1;
+    for (let r = 0; r < size; r++) {
+      for (let c = 0; c < size; c++) {
+        if (cur[r][c] === -1) {
+          bestR = r;
+          bestC = c;
+          break;
+        }
+      }
+      if (bestR !== -1) break;
+    }
+
+    if (bestR === -1) {
+      solutionsFound++;
+      return;
+    }
+
+    // Try player's drawn value first to find multiple solutions faster
+    const firstVal = grid[bestR][bestC] === 1 ? 1 : 0;
+    for (const val of [firstVal, 1 - firstVal]) {
+      const clone = cur.map((row) => [...row]);
+      clone[bestR][bestC] = val;
+      const p = propagate(clone);
+      if (p.timedOut) searchTimedOut = true;
+      if (p.ok) {
+        searchSolutions(clone);
+      }
+      if (solutionsFound >= 2 || searchTimedOut) return;
+    }
+  }
+
+  searchSolutions(state);
+
+  if (solutionsFound >= 2) {
+    return {
+      status: 'multiple',
+      unique: false,
+      deducedCount,
+      totalCells,
+      ambiguousCount,
+      emptyGrid: false,
+      solutionCountFound: solutionsFound,
+      ambiguousRows,
+      ambiguousCols,
+      reason: `Ambiguous puzzle: at least ${solutionsFound} valid solutions satisfy these clues.`,
+      suggestion: `Break symmetry in Rows ${ambiguousRows.slice(0, 4).join(', ')} or Cols ${ambiguousCols.slice(0, 4).join(', ')} by adding an asymmetric ink cell.`,
+    };
+  }
+
+  if (searchTimedOut) {
+    return {
+      status: 'timeout',
+      unique: false,
+      deducedCount,
+      totalCells,
+      ambiguousCount,
+      emptyGrid: false,
+      solutionCountFound: solutionsFound,
+      ambiguousRows,
+      ambiguousCols,
+      reason: `Solver timeout (${MAX_NODES.toLocaleString()} branch limit reached). Uniqueness is NOT proven.`,
+      suggestion: 'Simplify isolated 1-cell speckles or add longer contiguous ink runs so clues constrain the grid.',
+    };
+  }
 
   return {
-    unique: ambiguousCount === 0,
-    deducedCount,
+    status: 'unique',
+    unique: true,
+    deducedCount: totalCells,
     totalCells,
-    ambiguousCount,
+    ambiguousCount: 0,
     emptyGrid: false,
+    solutionCountFound: 1,
+    ambiguousRows: [],
+    ambiguousCols: [],
+    reason: 'Proven unique solution via line deduction + bounded branch check.',
+    suggestion: 'Ready to Test Play and Publish.',
   };
 }

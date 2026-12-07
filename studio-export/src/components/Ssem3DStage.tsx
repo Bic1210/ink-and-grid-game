@@ -19,6 +19,7 @@ interface Ssem3DStageProps {
   selectedName?: string | null;
   activeLevel?: number;
   dispenserState?: 'unopened' | 'progress' | 'completed';
+  visibleFigures?: string[] | null;
   labels?: Ssem3DLabel[];
   onSelect?: (name: string) => void;
   className?: string;
@@ -29,6 +30,7 @@ export const Ssem3DStage: React.FC<Ssem3DStageProps> = ({
   selectedName = null,
   activeLevel = 6,
   dispenserState = 'unopened',
+  visibleFigures = null,
   labels = [],
   onSelect,
   className = '',
@@ -94,11 +96,20 @@ export const Ssem3DStage: React.FC<Ssem3DStageProps> = ({
     if (sceneId === 'dispenser') {
       sceneManager.setDispenserState(dispenserState);
     }
+    if (sceneId === 'lobby') {
+      sceneManager.setLobbyVisibleFigures(visibleFigures);
+    }
 
     return () => {
       sceneManager.release(token);
     };
   }, [sceneId, fallbackMode]);
+
+  useEffect(() => {
+    if (sceneId === 'lobby') {
+      sceneManager.setLobbyVisibleFigures(visibleFigures);
+    }
+  }, [sceneId, visibleFigures]);
 
   useEffect(() => {
     sceneManager.setHighlight(selectedName ?? null);

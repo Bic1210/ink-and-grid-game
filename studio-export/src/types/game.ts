@@ -34,8 +34,10 @@ export interface PuzzleDefinition {
   codeLabel?: string;
   backTarget: ScreenId;
   dayNumber?: number;
+  dailyDateKey?: string;
   levelNumber?: number;
   chapterId?: string;
+  roomCode?: string;
   /** Optional pre-filled initial board for Co-op Pavilion showcase */
   initialBoard?: CellState[][];
   /** Optional initial player attribution map `"r,c" -> PlayerId` */
@@ -100,6 +102,7 @@ export interface CommunityExhibit {
   id: string;
   title: string;
   author: string;
+  originType?: 'official' | 'local-creation';
   size: '10x10' | '15x15' | '20x20';
   gridSize: 10 | 15 | 20;
   sizeLabel: string;

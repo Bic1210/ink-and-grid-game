@@ -7,6 +7,7 @@ interface CommunityWorldScreenProps {
   onNavigate: (screen: ScreenId) => void;
   onOpenSettings: () => void;
   exhibits: CommunityExhibit[];
+  solvedIds?: string[];
   onToggleLike: (id: string) => void;
   onPlayExhibit: (exhibit: CommunityExhibit) => void;
 }
@@ -73,26 +74,14 @@ const ExhibitIllustration: React.FC<{ exhibit: CommunityExhibit }> = ({ exhibit 
         </svg>
       );
     default: {
-      // Player-published exhibit from Architect's Studio: crisp architectural blueprint thumbnail
-      const n = exhibit.solution.length;
-      const cellSize = 90 / n;
+      // Unsolved player creations must not leak the solution pattern!
       return (
         <svg viewBox="0 0 120 110" className="w-28 h-24">
           <rect x="10" y="5" width="100" height="100" rx="8" fill="#FFF9EE" stroke="#1E1B15" strokeWidth="2.5" />
-          {exhibit.solution.map((row, r) =>
-            row.map((val, c) =>
-              val === 1 ? (
-                <rect
-                  key={`${r}-${c}`}
-                  x={15 + c * cellSize}
-                  y={10 + r * cellSize}
-                  width={cellSize}
-                  height={cellSize}
-                  fill="#0B57C2"
-                />
-              ) : null
-            )
-          )}
+          <path d="M22,25 H98 M22,45 H98 M22,65 H98 M22,85 H98" stroke="#1E1B15" strokeWidth="1.5" strokeDasharray="4 4" opacity="0.35" />
+          <path d="M35,15 V95 M60,15 V95 M85,15 V95" stroke="#1E1B15" strokeWidth="1.5" strokeDasharray="4 4" opacity="0.35" />
+          <circle cx="60" cy="55" r="16" fill="#FFDEA4" stroke="#1E1B15" strokeWidth="2.5" />
+          <text x="60" y="60" textAnchor="middle" fontSize="14" fontWeight="bold" fill="#1E1B15">?</text>
         </svg>
       );
     }
@@ -103,18 +92,23 @@ export const CommunityWorldScreen: React.FC<CommunityWorldScreenProps> = ({
   onNavigate,
   onOpenSettings,
   exhibits,
+  solvedIds = [],
   onToggleLike,
   onPlayExhibit,
 }) => {
-  const [activeFilter, setActiveFilter] = useState<'all' | '10x10' | '15x15' | '20x20'>('all');
+  const [activeFilter, setActiveFilter] = useState<'all' | 'official' | 'mine' | '10x10' | '15x15' | '20x20'>('all');
 
-  const filtered =
-    activeFilter === 'all'
-      ? exhibits
-      : exhibits.filter((e) => e.size === activeFilter);
+  const filtered = exhibits.filter((e) => {
+    if (activeFilter === 'all') return true;
+    if (activeFilter === 'official') return e.originType !== 'local-creation';
+    if (activeFilter === 'mine') return e.originType === 'local-creation';
+    return e.size === activeFilter;
+  });
 
-  const filterButtons: { id: 'all' | '10x10' | '15x15' | '20x20'; label: string }[] = [
+  const filterButtons: { id: 'all' | 'official' | 'mine' | '10x10' | '15x15' | '20x20'; label: string }[] = [
     { id: 'all', label: 'All' },
+    { id: 'official', label: 'Official' },
+    { id: 'mine', label: 'My Creations' },
     { id: '10x10', label: '10×10' },
     { id: '15x15', label: '15×15' },
     { id: '20x20', label: '20×20' },
@@ -126,7 +120,7 @@ export const CommunityWorldScreen: React.FC<CommunityWorldScreenProps> = ({
         currentScreen="community-world"
         onNavigate={onNavigate}
         onOpenSettings={onOpenSettings}
-        statusText={`${(1242 + exhibits.length).toLocaleString()} EXHIBITS`}
+        statusText={`${exhibits.length} LOCAL EXHIBITS`}
       />
 
       <main className="flex-1 w-full bg-light-surface-container-low px-gutter-md sm:px-gutter-xl py-gutter-lg">
@@ -135,7 +129,7 @@ export const CommunityWorldScreen: React.FC<CommunityWorldScreenProps> = ({
           <div className="flex flex-wrap items-end justify-between gap-gutter-md">
             <div>
               <span className="font-mono text-mono-sm uppercase text-light-primary block mb-1">
-                PAVILION 04 · PLAYER-CRAFTED ARCHIVE
+                LOCAL ARCHIVE · CURATED SEEDS &amp; YOUR CREATIONS
               </span>
               <h1 className="font-display text-headline-lg text-ink-charcoal">
                 Community World
@@ -219,14 +213,14 @@ export const CommunityWorldScreen: React.FC<CommunityWorldScreenProps> = ({
                           : 'border-transparent text-light-on-surface-variant hover:bg-light-surface-container'
                       }`}
                     >
-                      ★ {item.likes.toLocaleString()}
+                      ★ {item.liked ? 'SAVED' : 'SAVE'}
                     </button>
                   </div>
                   <h2 className="font-headline text-headline-md text-ink-charcoal">
                     {item.title}
                   </h2>
                   <p className="font-body text-body-md text-light-on-surface-variant mt-0.5">
-                    by {item.author} · {item.solves.toLocaleString()} solved
+                    {item.originType === 'local-creation' ? 'Local Creation (You)' : 'Official Seed'} · {solvedIds.includes(`community-${item.id}`) ? 'Solved ★' : 'Unsolved'}
                   </p>
                 </div>
 

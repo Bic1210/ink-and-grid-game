@@ -1,0 +1,20 @@
+# INK & GRID V7 — Real Gameplay UX & Interaction Architecture Report
+
+Branch: `ux-gameplay-integration-v7` (branched cleanly from V6 `e8f0567`; V6 and `reddit-multiplayer-v4` remain intact).
+
+## 1. Audited Fake States & Disconnected Logic (Fixed in V7)
+
+| Issue Audited in V6 | Severity | V7 Resolution | Verification Result |
+| --- | --- | --- | --- |
+| **Daily Puzzle hardcoded to Dec 6, 2026 (`dailyDays[6]`, `7 DAY STREAK`, `29 + completed`, UI demo state toggle)** | P0 | Replaced with `dailySystem.ts` using local timezone `YYYY-MM-DD`, sequential parcel numbers, real consecutive streak calculation (`0` for new users), `0` hardcoded bonus collectibles, and removed the production demo state toggle. | **Measured**: Fresh user sees `0 DAY STREAK`, `0 Total`, real today date & parcel, and no demo switcher. |
+| **Daily Archive fixed to Nov/Dec 2026 with pre-completed Nov 1–24 & wrong `backTarget`** | P0 | Implemented arbitrary `<` / `>` month navigation in `DailyArchiveScreen.tsx`, blocking future dates (`lock`), zero pre-completed history, and fixed `backTarget: 'daily-archive'`. | **Measured**: Fresh user sees `0 / X UNLOCKED`; launching from Archive and pausing returns to `#/daily/archive`. |
+| **Solo Journey shared one `toytownLevels` array across all 5 chapters & pre-solved Ch1–3** | P0 | Created `soloCampaign.ts` with 5 distinct chapters × 4 unique levels (`20` unique puzzle IDs `solo-ch1-1`..`solo-ch5-4`), progressive level & chapter unlocking (`ch1-1` unlocked at start, `ch2..ch5` locked). | **Measured**: Fresh user sees `0 / 20 SOLVED`, `ch1` (`Gable Gatehouse District`), `ch3` (`Mustard & Mint Village`). |
+| **Multiplayer fixed to `ARCH-482` with fake Kai/Mina/Leo bots & pre-filled board** | P0 | Wired `multiplayerClient.ts` + Vite `/api` proxy (`-> 127.0.0.1:8789`) to V4 `room-engine.mjs`. Implemented Create/Join/Invite deep-link (`#/lobby?room=IGxxxx`), Ready check, live `/api/room/action` + SSE/polling sync, and empty seats until real players join. | **Measured (Two-Client E2E)**: `ctx1` created `IG3QYS` (`Open Seat` shown), `ctx2` joined via invite URL, both marked Ready -> `#/play`, cell `(0,0)` filled by `ctx1` synced live to `ctx2`. |
+| **Community World fake authors (`Sora Kim`...), fake likes (`612`), fake solves (`2,840`), & Studio solution spoiler leak** | P1 | Rewrote `CommunityWorldScreen.tsx` as honest `LOCAL ARCHIVE (Official Seeds + Your Creations)`, removed fake metrics/authors, replaced unsolved custom puzzle preview with spoiler-free `?` blueprint, added `Official` / `My Creations` filters. | **Measured**: Fresh user sees `LOCAL ARCHIVE`, `Official Seed · Unsolved`, zero fake numbers. |
+| **Architect's Studio solver didn't distinguish `timeout` vs `multiple solutions` & allowed publishing unverified grids** | P1 | Upgraded `verifyUniqueSolution` in `nonogram.ts` to 2-stage solver (line deduction + bounded backtracking up to 2 solutions / 12,000 branch nodes) returning explicit `empty` / `unique` / `multiple` / `timeout` / `contradiction` + actionable suggestions, and gated Publish on `unique`. | **Measured**: Stepped Monolith -> `PROVEN UNIQUE`; Clear -> `EMPTY CANVAS`. |
+| **World Hub hardcoded `Aria LV.14` & double-step Select -> Enter** | P1 | Replaced with real solved count (`0 SOLVED` for new users), added 2nd-click direct enter on 3D buildings & mode pills + keyboard focus rings + 1-line Nonogram micro-guide. | **Measured**: Fresh user sees `0 SOLVED`, `0 COLLECTED · 0D STREAK`, `0 / 20 SOLVED`. |
+
+## 2. Responsive & Multi-Client Verification Summary
+- **Desktop (`1440×900`) across all 8 routes (`world-hub`, `daily-atelier`, `daily-archive`, `solo-courtyard`, `solo-toytown`, `multiplayer-lobby`, `community-world`, `architect-studio`)**: `0 px` horizontal overflow on every screen.
+- **Two-Client Realtime Sync (`127.0.0.1:4173` -> `/api` -> `127.0.0.1:8789`)**: Verified end-to-end across two isolated Chromium contexts (`IG3QYS`).
+- **Remaining Platform Limits**: Live Reddit `devvit playtest` and Vercel production deployment require platform CLI authorization and were intentionally not executed.

@@ -332,10 +332,10 @@ export const LOBBY_EXHIBITS: LobbyExhibit[] = [
 ];
 
 export const INITIAL_COMMUNITY_EXHIBITS: CommunityExhibit[] = [
-  { id: 'ex1', title: 'The Terracotta Conservatory', author: 'Sora Kim', size: '15x15', gridSize: 15, sizeLabel: '15 × 15', diff: 'MEDIUM', solves: 2840, likes: 612, bg: 'bg-light-mustard-container/45', svgType: 'conservatory', solution: STEPPED_MONOLITH_SOLUTION },
-  { id: 'ex2', title: 'Cobalt Bell Tower', author: 'Mina Park', size: '15x15', gridSize: 15, sizeLabel: '15 × 15', diff: 'HARD', solves: 1490, likes: 485, bg: 'bg-light-tertiary-container/45', svgType: 'belltower', solution: COBALT_BELL_TOWER_15 },
-  { id: 'ex3', title: 'Mint Mushroom Bakery', author: 'Leo Vance', size: '10x10', gridSize: 10, sizeLabel: '10 × 10', diff: 'EASY', solves: 4120, likes: 920, bg: 'bg-light-secondary-container/45', svgType: 'mushroom', solution: MUSHROOM_BAKERY_10 },
-  { id: 'ex4', title: 'Striped Awning Kiosk', author: 'Kai Chen', size: '10x10', gridSize: 10, sizeLabel: '10 × 10', diff: 'EASY', solves: 3310, likes: 718, bg: 'bg-light-surface-container-high', svgType: 'kiosk', solution: AWNING_KIOSK_10 },
-  { id: 'ex5', title: 'Twin Gable Pavilion', author: 'Aria Lin', size: '20x20', gridSize: 20, sizeLabel: '20 × 20', diff: 'MASTER', solves: 890, likes: 344, bg: 'bg-light-mustard-container/45', svgType: 'twingable', solution: TWIN_GABLE_20 },
-  { id: 'ex6', title: 'Sunlit Courtyard Arch', author: 'Hana Choi', size: '20x20', gridSize: 20, sizeLabel: '20 × 20', diff: 'MASTER', solves: 1120, likes: 409, bg: 'bg-light-tertiary-container/45', svgType: 'sunlitarch', solution: SUNLIT_COURTYARD_20 },
+  { id: 'ex1', title: 'The Terracotta Conservatory', author: 'Official Seed', originType: 'official', size: '15x15', gridSize: 15, sizeLabel: '15 × 15', diff: 'MEDIUM', solves: 0, likes: 0, bg: 'bg-light-mustard-container/45', svgType: 'conservatory', solution: STEPPED_MONOLITH_SOLUTION },
+  { id: 'ex2', title: 'Cobalt Bell Tower', author: 'Official Seed', originType: 'official', size: '15x15', gridSize: 15, sizeLabel: '15 × 15', diff: 'HARD', solves: 0, likes: 0, bg: 'bg-light-tertiary-container/45', svgType: 'belltower', solution: COBALT_BELL_TOWER_15 },
+  { id: 'ex3', title: 'Mint Mushroom Bakery', author: 'Official Seed', originType: 'official', size: '10x10', gridSize: 10, sizeLabel: '10 × 10', diff: 'EASY', solves: 0, likes: 0, bg: 'bg-light-secondary-container/45', svgType: 'mushroom', solution: MUSHROOM_BAKERY_10 },
+  { id: 'ex4', title: 'Striped Awning Kiosk', author: 'Official Seed', originType: 'official', size: '10x10', gridSize: 10, sizeLabel: '10 × 10', diff: 'EASY', solves: 0, likes: 0, bg: 'bg-light-surface-container-high', svgType: 'kiosk', solution: AWNING_KIOSK_10 },
+  { id: 'ex5', title: 'Twin Gable Pavilion', author: 'Official Seed', originType: 'official', size: '20x20', gridSize: 20, sizeLabel: '20 × 20', diff: 'MASTER', solves: 0, likes: 0, bg: 'bg-light-mustard-container/45', svgType: 'twingable', solution: TWIN_GABLE_20 },
+  { id: 'ex6', title: 'Sunlit Courtyard Arch', author: 'Official Seed', originType: 'official', size: '20x20', gridSize: 20, sizeLabel: '20 × 20', diff: 'MASTER', solves: 0, likes: 0, bg: 'bg-light-tertiary-container/45', svgType: 'sunlitarch', solution: SUNLIT_COURTYARD_20 },
 ];
