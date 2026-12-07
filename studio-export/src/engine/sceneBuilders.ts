@@ -254,12 +254,103 @@ function buildTree(M: Mats, x: number, y: number, z: number, s = 1, ochre = fals
   return g;
 }
 
+export interface ResidentRecord {
+  group: THREE.Group;
+  leftFoot: THREE.Mesh;
+  rightFoot: THREE.Mesh;
+  leftArm: THREE.Mesh;
+  rightArm: THREE.Mesh;
+  head: THREE.Group;
+  waypoints: [number, number, number][];
+  wpIdx: number;
+  speed: number;
+  phase: number;
+  idleUntil: number;
+  mode: 'walk' | 'wave' | 'sit';
+  nearPavilion?: string;
+}
+
 export interface SceneStateRefs {
   pawn?: THREE.Group;
   pawnTarget?: THREE.Vector3;
   levelCoords?: number[][];
   collectible?: THREE.Group;
   dome?: THREE.Mesh;
+  residents?: ResidentRecord[];
+  windmill?: THREE.Group;
+}
+
+function buildResident(
+  M: Mats,
+  col: THREE.Material,
+  hatMat: THREE.Material,
+  prop: 'parcel' | 'backpack' | 'palette' | 'none' = 'none'
+) {
+  const group = new THREE.Group();
+  addPart(group, makeSphere(26, 23, 24, col), 0, 14, 0);
+  const leftFoot = addPart(group, makeSphere(8, 6, 11, M.ink), -6, 3, 5);
+  const rightFoot = addPart(group, makeSphere(8, 6, 11, M.ink), 6, 3, 5);
+  const leftArm = addPart(group, makeSphere(8, 11, 8, col), -14, 15, 3);
+  const rightArm = addPart(group, makeSphere(8, 11, 8, col), 14, 15, 3);
+
+  const head = new THREE.Group();
+  head.position.set(0, 31, 0);
+  addPart(head, makeSphere(28, 25, 26, M.cream), 0, 0, 0);
+  addPart(head, makeSphere(3.5, 4.5, 2.5, M.ink), -5, 1, 12);
+  addPart(head, makeSphere(3.5, 4.5, 2.5, M.ink), 5, 1, 12);
+  addPart(head, makeSphere(6, 4, 3, M.blush), -8, -2.5, 11);
+  addPart(head, makeSphere(6, 4, 3, M.blush), 8, -2.5, 11);
+  addPart(head, makeSphere(24, 12, 24, hatMat), 0, 11, 0);
+  addPart(head, makeSphere(7, 7, 7, M.ochre), 0, 17, 0);
+  group.add(head);
+
+  if (prop === 'parcel') {
+    addPart(group, makeRoundedBox(14, 11, 12, 3, M.ochre), 0, 16, 14);
+  } else if (prop === 'backpack') {
+    addPart(group, makeRoundedBox(15, 16, 10, 4, M.terracotta), 0, 16, -13);
+  } else if (prop === 'palette') {
+    addPart(group, makeRoundedBox(12, 3, 10, 2, M.cream), 15, 15, 10);
+    addPart(group, makeCyl(2, 16, M.cobalt), 15, 21, 10, 0.3, 0, 0);
+  }
+
+  return { group, leftFoot, rightFoot, leftArm, rightArm, head };
+}
+
+function buildBench(M: Mats, x: number, y: number, z: number, ry = 0) {
+  const g = new THREE.Group();
+  addPart(g, makeRoundedBox(42, 4, 14, 2, M.wood), 0, 10, 0);
+  addPart(g, makeRoundedBox(42, 8, 3, 1.5, M.wood), 0, 16, -6);
+  addPart(g, makeCyl(2.5, 10, M.ink), -16, 5, 0);
+  addPart(g, makeCyl(2.5, 10, M.ink), 16, 5, 0);
+  g.position.set(x, y, z);
+  g.rotation.y = ry;
+  return g;
+}
+
+function buildMailbox(M: Mats, x: number, y: number, z: number) {
+  const g = new THREE.Group();
+  addPart(g, makeCyl(3, 20, M.ink), 0, 10, 0);
+  addPart(g, makeRoundedBox(16, 14, 18, 5, M.terracotta), 0, 24, 0);
+  addPart(g, makeRoundedBox(10, 4, 3, 1, M.cream), 0, 26, 9);
+  g.position.set(x, y, z);
+  return g;
+}
+
+function buildWindmill(M: Mats, x: number, y: number, z: number) {
+  const g = new THREE.Group();
+  const rotor = new THREE.Group();
+  for (let i = 0; i < 4; i++) {
+    const blade = makeRoundedBox(6, 26, 2.5, 1, i % 2 === 0 ? M.cream : M.ochre);
+    blade.position.set(0, 14, 0);
+    const arm = new THREE.Group();
+    arm.rotation.z = (i * Math.PI) / 2;
+    arm.add(blade);
+    rotor.add(arm);
+  }
+  addPart(rotor, makeSphere(9, 9, 9, M.terracotta), 0, 0, 2);
+  g.add(rotor);
+  g.position.set(x, y, z);
+  return { holder: g, rotor };
 }
 
 export interface BuiltSceneRecord {
@@ -280,19 +371,175 @@ export function buildSsemScene(sceneId: SsemSceneId): BuiltSceneRecord {
   const stateRefs: SceneStateRefs = {};
 
   if (sceneId === 'assets') {
-    addPart(root, makeRoundedBox(1260, 20, 400, 12, M.cream), 0, -10, 0);
-    const items = [
-      buildStripedGable(M, 'daily', 1),
-      buildArchPavilion(M, 'multiplayer', 1),
-      buildModularBlock(M, 'solo', 1),
-      buildConnectedVillage(M, 'community', 1),
-      buildWhimsicalTower(M, 'studio', 1),
+    // Living Miniature Town Base + Raised Terraces + Connecting Cobble Path
+    addPart(root, makeRoundedBox(1320, 22, 520, 48, M.stone), 0, -11, 10);
+    addPart(root, makeRoundedBox(1220, 6, 440, 38, M.cream), 0, 2, 10);
+    addPart(root, makeCyl(110, 8, M.sage), 0, 5, 65);
+    addPart(root, makeCyl(62, 10, M.ochre), 0, 7, 65);
+    // Raised terraces for Solo & Studio
+    addPart(root, makeRoundedBox(235, 16, 210, 18, M.stone), 0, 8, -22);
+    addPart(root, makeRoundedBox(220, 14, 200, 18, M.stone), 475, 7, -14);
+
+    // Winding stepping stones connecting all 5 pavilions
+    const pathPts: [number, number][] = [
+      [-455, 85], [-380, 95], [-305, 92], [-225, 96], [-150, 82],
+      [-75, 72], [0, 88], [75, 80], [150, 92], [230, 98], [315, 88], [395, 86], [465, 82],
     ];
-    items.forEach((item, idx) => {
-      item.position.set((idx - 2) * 235, 0, 0);
+    pathPts.forEach(([px, pz], idx) => {
+      addPart(root, makeCyl(16, 4, idx % 2 === 0 ? M.cream : M.ochre), px, 5.5, pz);
+    });
+
+    // 5 Pavilions with varied natural orientation, depth & terrace height
+    const bDaily = buildStripedGable(M, 'daily', 1.06);
+    bDaily.position.set(-470, 0, -24);
+    bDaily.rotation.y = 0.14;
+
+    const bMulti = buildArchPavilion(M, 'multiplayer', 1.04);
+    bMulti.position.set(-235, 0, 24);
+    bMulti.rotation.y = -0.1;
+
+    const bSolo = buildModularBlock(M, 'solo', 1.05);
+    bSolo.position.set(0, 16, -22);
+    bSolo.rotation.y = 0.04;
+
+    const bComm = buildConnectedVillage(M, 'community', 1.04);
+    bComm.position.set(240, 0, 24);
+    bComm.rotation.y = -0.12;
+
+    const bStudio = buildWhimsicalTower(M, 'studio', 1.06);
+    bStudio.position.set(475, 14, -14);
+    bStudio.rotation.y = -0.18;
+
+    [bDaily, bMulti, bSolo, bComm, bStudio].forEach((item) => {
       root.add(item);
       interactives.push(item);
     });
+
+    // Miniature town props (trees, bushes, benches, mailbox, windmill)
+    [
+      [-585, 0, -65, 1.05, false],
+      [-355, 0, -90, 0.9, true],
+      [-115, 0, -105, 0.95, false],
+      [125, 0, -95, 1.0, true],
+      [355, 0, -88, 0.88, false],
+      [585, 0, -45, 1.0, true],
+      [-555, 0, 125, 0.8, true],
+      [560, 0, 118, 0.85, false],
+    ].forEach(([tx, ty, tz, s, ochre]) =>
+      root.add(buildTree(M, tx as number, ty as number, tz as number, s as number, Boolean(ochre)))
+    );
+
+    root.add(buildMailbox(M, -385, 4, 72));
+    root.add(buildBench(M, -42, 6, 118, 0.12));
+    root.add(buildBench(M, 42, 6, 118, -0.12));
+
+    const { holder, rotor } = buildWindmill(M, 475, 158, 36);
+    root.add(holder);
+    stateRefs.windmill = rotor;
+
+    // 7 Living Toy Residents (strictly decorative world citizens)
+    const rPostman = buildResident(M, M.cobalt, M.terracotta, 'parcel');
+    rPostman.group.position.set(-450, 4, 78);
+    root.add(rPostman.group);
+
+    const rWaverA = buildResident(M, M.terracotta, M.cobalt, 'none');
+    rWaverA.group.position.set(-255, 4, 118);
+    rWaverA.group.rotation.y = 0.6;
+    root.add(rWaverA.group);
+
+    const rWaverB = buildResident(M, M.sage, M.ochre, 'none');
+    rWaverB.group.position.set(-212, 4, 116);
+    rWaverB.group.rotation.y = -0.6;
+    root.add(rWaverB.group);
+
+    const rTraveler = buildResident(M, M.ochre, M.cobalt, 'backpack');
+    rTraveler.group.position.set(-10, 6, 90);
+    root.add(rTraveler.group);
+
+    const rComm = buildResident(M, M.sage, M.terracotta, 'parcel');
+    rComm.group.position.set(220, 4, 108);
+    root.add(rComm.group);
+
+    const rArtist = buildResident(M, M.cobalt, M.ochre, 'palette');
+    rArtist.group.position.set(420, 4, 86);
+    root.add(rArtist.group);
+
+    const rSitter = buildResident(M, M.terracotta, M.sage, 'none');
+    rSitter.group.position.set(-42, 12, 120);
+    root.add(rSitter.group);
+
+    stateRefs.residents = [
+      {
+        ...rPostman,
+        waypoints: [[-390, 4, 78], [-465, 4, 62], [-435, 4, 96]],
+        wpIdx: 0,
+        speed: 24,
+        phase: 0.2,
+        idleUntil: 0,
+        mode: 'walk',
+        nearPavilion: 'daily',
+      },
+      {
+        ...rWaverA,
+        waypoints: [[-255, 4, 118]],
+        wpIdx: 0,
+        speed: 0,
+        phase: 0.5,
+        idleUntil: 0,
+        mode: 'wave',
+        nearPavilion: 'multiplayer',
+      },
+      {
+        ...rWaverB,
+        waypoints: [[-212, 4, 116]],
+        wpIdx: 0,
+        speed: 0,
+        phase: 2.1,
+        idleUntil: 0,
+        mode: 'wave',
+        nearPavilion: 'multiplayer',
+      },
+      {
+        ...rTraveler,
+        waypoints: [[-130, 5, 84], [0, 6, 88], [130, 5, 88]],
+        wpIdx: 1,
+        speed: 26,
+        phase: 1.4,
+        idleUntil: 0,
+        mode: 'walk',
+        nearPavilion: 'solo',
+      },
+      {
+        ...rComm,
+        waypoints: [[180, 4, 104], [275, 4, 106], [235, 4, 128]],
+        wpIdx: 1,
+        speed: 22,
+        phase: 3.1,
+        idleUntil: 0,
+        mode: 'walk',
+        nearPavilion: 'community',
+      },
+      {
+        ...rArtist,
+        waypoints: [[390, 4, 86], [465, 4, 86]],
+        wpIdx: 1,
+        speed: 20,
+        phase: 4.0,
+        idleUntil: 0,
+        mode: 'walk',
+        nearPavilion: 'studio',
+      },
+      {
+        ...rSitter,
+        waypoints: [[-42, 12, 120]],
+        wpIdx: 0,
+        speed: 0,
+        phase: 0.9,
+        idleUntil: 0,
+        mode: 'sit',
+        nearPavilion: 'solo',
+      },
+    ];
   } else if (sceneId === 'courtyard') {
     addPart(root, makeCyl(540, 32, M.stone), 0, -16, 0);
     addPart(root, makeCyl(215, 24, M.sage), -230, 12, -125);

@@ -222,12 +222,32 @@
   animation: igScreenEnter 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+.ig-blueprint-perspective {
+  perspective: 960px;
+}
+.ig-blueprint-unfold {
+  transform-origin: center top;
+  transform: rotateX(-64deg) scale(0.74);
+  opacity: 0;
+  transition:
+    transform 480ms cubic-bezier(0.2, 0.85, 0.25, 1),
+    opacity 260ms ease-out;
+}
+.ig-blueprint-unfold.is-open {
+  transform: rotateX(0deg) scale(1);
+  opacity: 1;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pawn-bob,
   .sculpture-float,
   .lens-highlight,
-  .ig-screen-enter {
+  .ig-screen-enter,
+  .ig-blueprint-unfold {
     animation: none;
+    transition: none;
+    transform: none;
+    opacity: 1;
   }
   .pavilion-node,
   .house-node,

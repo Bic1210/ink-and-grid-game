@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { ArchitecturalHeader } from '../components/ArchitecturalHeader';
+import { VoxelSculptureStage } from '../components/VoxelSculptureStage';
 import { FolioResult, PlayerId, ScreenId } from '../types/game';
 import { soundFX } from '../utils/audio';
 
@@ -20,6 +21,7 @@ export const ExhibitionFolioScreen: React.FC<ExhibitionFolioScreenProps> = ({
   const size = puzzle.size;
   const [coordText, setCoordText] = useState(`${size} × ${size}`);
   const [shareCopied, setShareCopied] = useState(false);
+  const [viewMode, setViewMode] = useState<'3d' | '2d'>('3d');
 
   const playerNames: Record<PlayerId, string> = {
     1: 'ARIA',
@@ -89,29 +91,54 @@ export const ExhibitionFolioScreen: React.FC<ExhibitionFolioScreenProps> = ({
         <section className="w-full border-x-0 xl:border-2 border-ink-charcoal bg-light-surface-container-lowest shadow-[6px_6px_0px_0px_#1E1B15] grid grid-cols-1 lg:grid-cols-12">
           {/* Left 6 Columns: Mustard / Sage Specimen Mount */}
           <div className="lg:col-span-6 bg-light-mustard-container border-b-2 lg:border-b-0 lg:border-r-2 border-ink-charcoal p-gutter-lg md:p-gutter-xl flex flex-col justify-between gap-gutter-lg">
-            <div className="flex items-center justify-between gap-gutter-sm">
+            <div className="flex items-center justify-between gap-gutter-sm flex-wrap">
               <span className="bg-light-surface-container-lowest border-2 border-ink-charcoal px-gutter-md py-gutter-xs font-mono text-mono-sm uppercase text-ink-charcoal">
-                PLATE I — ARCHITECTURAL SPECIMEN
+                {viewMode === '3d' ? '3D PUZZLE SCULPTURE' : '2D INK BLUEPRINT'}
               </span>
-              <span className="font-mono text-mono-sm text-ink-charcoal bg-light-surface-container-lowest border-2 border-ink-charcoal px-gutter-sm py-gutter-xs tabular-nums">
-                {coordText}
-              </span>
+              <div className="flex items-center gap-1 bg-light-surface-container-lowest border-2 border-ink-charcoal p-0.5 rounded-lg">
+                <button
+                  type="button"
+                  onClick={() => setViewMode('3d')}
+                  className={`px-2.5 py-1 rounded font-mono text-[10px] uppercase cursor-pointer ${
+                    viewMode === '3d' ? 'bg-cobalt-blue text-light-on-primary' : 'text-ink-charcoal'
+                  }`}
+                >
+                  3D Sculpture
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode('2d')}
+                  className={`px-2.5 py-1 rounded font-mono text-[10px] uppercase cursor-pointer ${
+                    viewMode === '2d' ? 'bg-cobalt-blue text-light-on-primary' : 'text-ink-charcoal'
+                  }`}
+                >
+                  2D Grid ({coordText})
+                </button>
+              </div>
             </div>
 
-            {/* Framed Completed Artwork */}
+            {/* Framed Completed Artwork: 3D Puzzle Sculpture OR 2D Grid */}
             <div className="relative mx-auto w-full max-w-[400px]">
               <div className="bg-sage-green p-gutter-md border-2 border-ink-charcoal shadow-[4px_4px_0px_0px_#1E1B15]">
                 <div className="bg-light-surface-container-lowest border-2 border-ink-charcoal p-1">
-                  <div
-                    role="img"
-                    aria-label={`Completed ${size} by ${size} ${puzzle.title} nonogram artwork`}
-                    className="grid w-full bg-light-surface"
-                    style={{
-                      gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))`,
-                      gridTemplateRows: `repeat(${size}, minmax(0, 1fr))`,
-                    }}
-                    onMouseLeave={() => setCoordText(`${size} × ${size}`)}
-                  >
+                  {viewMode === '3d' ? (
+                    <VoxelSculptureStage
+                      solution={puzzle.solution}
+                      finalBoard={finalBoard}
+                      isCoop={isCoop}
+                      owners={owners}
+                    />
+                  ) : (
+                    <div
+                      role="img"
+                      aria-label={`Completed ${size} by ${size} ${puzzle.title} nonogram artwork`}
+                      className="grid w-full bg-light-surface"
+                      style={{
+                        gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))`,
+                        gridTemplateRows: `repeat(${size}, minmax(0, 1fr))`,
+                      }}
+                      onMouseLeave={() => setCoordText(`${size} × ${size}`)}
+                    >
                     {puzzle.solution.map((row, rIdx) =>
                       row.map((_, cIdx) => {
                         const rLabel = String(rIdx + 1).padStart(2, '0');
@@ -133,6 +160,7 @@ export const ExhibitionFolioScreen: React.FC<ExhibitionFolioScreenProps> = ({
                       })
                     )}
                   </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -141,26 +169,26 @@ export const ExhibitionFolioScreen: React.FC<ExhibitionFolioScreenProps> = ({
             <div className="pt-gutter-md border-t-2 border-ink-charcoal flex flex-wrap items-center justify-between gap-gutter-sm">
               <div className="bg-light-surface-container-lowest border-2 border-ink-charcoal px-gutter-md py-gutter-xs">
                 <p className="font-mono text-mono-sm uppercase text-ink-charcoal">
-                  NO.04 // {puzzle.title.toUpperCase()}
+                  GENERATED FROM SOLVED GRID // {puzzle.title.toUpperCase()}
                 </p>
               </div>
               {isCoop ? (
                 <div className="flex flex-wrap items-center gap-gutter-xs font-mono text-mono-sm uppercase">
                   <span className="inline-flex items-center gap-1 bg-light-surface-container-lowest border border-ink-charcoal px-2 py-1 text-ink-charcoal">
                     <span className="w-2.5 h-2.5 bg-player-1 inline-block border border-ink-charcoal" />
-                    ARIA
+                    P1
                   </span>
                   <span className="inline-flex items-center gap-1 bg-light-surface-container-lowest border border-ink-charcoal px-2 py-1 text-ink-charcoal">
                     <span className="w-2.5 h-2.5 bg-player-2 inline-block border border-ink-charcoal" />
-                    KAI
+                    P2
                   </span>
                   <span className="inline-flex items-center gap-1 bg-light-surface-container-lowest border border-ink-charcoal px-2 py-1 text-ink-charcoal">
                     <span className="w-2.5 h-2.5 bg-player-3 inline-block border border-ink-charcoal" />
-                    MINA
+                    P3
                   </span>
                   <span className="inline-flex items-center gap-1 bg-light-surface-container-lowest border border-ink-charcoal px-2 py-1 text-ink-charcoal">
                     <span className="w-2.5 h-2.5 bg-player-4 inline-block border border-ink-charcoal" />
-                    LEO
+                    P4
                   </span>
                 </div>
               ) : (

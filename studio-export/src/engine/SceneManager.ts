@@ -49,6 +49,7 @@ class UnifiedSceneManager {
   private qualityListeners = new Set<(tier: QualityTier) => void>();
   private contextLost = false;
   private rafId = 0;
+  private focusRafId = 0;
   private clock = 0;
   private activeUntilMs = 0;
   private slowFrames = 0;
@@ -146,6 +147,12 @@ class UnifiedSceneManager {
     this.renderer.shadowMap.enabled = this.qualityTier !== 'performance';
     this.dirLight.castShadow = this.qualityTier !== 'performance';
     this.renderer.setSize(this.width, this.height);
+    if (this.activeRecord?.stateRefs.residents) {
+      const maxRes = this.qualityTier === 'performance' ? 3 : this.activeRecord.stateRefs.residents.length;
+      this.activeRecord.stateRefs.residents.forEach((res, idx) => {
+        res.group.visible = idx < maxRes;
+      });
+    }
     this.syncPerfGlobal();
   }
 
@@ -254,11 +261,64 @@ class UnifiedSceneManager {
 
   release(token: number) {
     if (token !== this.activeToken) return;
+    if (this.focusRafId) {
+      cancelAnimationFrame(this.focusRafId);
+      this.focusRafId = 0;
+    }
+    this.camera.zoom = 1;
+    this.camera.updateProjectionMatrix();
     this.resizeObserver?.disconnect();
     this.resizeObserver = null;
     this.stopLoop();
     this.activeContainer = null;
     this.callbacks = {};
+  }
+
+  /**
+   * Spatial Camera Focus & Entrance Transition (Phase 8):
+   * Smoothly eases camera target + zoom toward the clicked building, then invokes onDone.
+   */
+  focusAndEnter(targetName: string, onDone: () => void) {
+    if (this.focusRafId) {
+      cancelAnimationFrame(this.focusRafId);
+      this.focusRafId = 0;
+    }
+    const reduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const obj = this.activeRecord?.interactives.find((o) => o.name === targetName);
+    if (!obj || !this.controls || reduced || this.qualityTier === 'fallback' || this.qualityTier === 'performance') {
+      onDone();
+      return;
+    }
+
+    const startTarget = this.controls.target.clone();
+    const endTarget = obj.position.clone();
+    endTarget.y += 55;
+    const startZoom = this.camera.zoom;
+    const endZoom = 1.42;
+    const baseScale = obj.userData.baseScale || obj.scale.x || 1;
+    const startTime = performance.now();
+    const duration = 260;
+
+    const step = (now: number) => {
+      const t = Math.min(1, (now - startTime) / duration);
+      const ease = 1 - Math.pow(1 - t, 3);
+      this.controls?.target.lerpVectors(startTarget, endTarget, ease);
+      this.camera.zoom = startZoom + (endZoom - startZoom) * ease;
+      this.camera.updateProjectionMatrix();
+      const bounce = 1 + Math.sin(t * Math.PI) * 0.1;
+      obj.scale.setScalar(baseScale * bounce);
+      this.renderOnce();
+      if (t < 1) {
+        this.focusRafId = requestAnimationFrame(step);
+      } else {
+        this.focusRafId = 0;
+        obj.scale.setScalar(baseScale);
+        onDone();
+      }
+    };
+    this.focusRafId = requestAnimationFrame(step);
   }
 
   setLobbyVisibleFigures(names: string[] | null) {
@@ -272,6 +332,13 @@ class UnifiedSceneManager {
   setHighlight(name: string | null) {
     this.selectedName = name;
     this.applyScaleStates();
+    if (this.activeRecord?.sceneId === 'assets' && this.width < 640 && name && this.controls) {
+      const obj = this.activeRecord.interactives.find((o) => o.name === name);
+      if (obj) {
+        this.controls.target.set(obj.position.x, obj.position.y + 70, obj.position.z);
+        this.controls.update();
+      }
+    }
     this.wakeFor(250);
   }
 
@@ -312,10 +379,22 @@ class UnifiedSceneManager {
     const { size } = this.activeRecord;
 
     // Adaptive Scene Composition based on container aspect & bounding box
-    const mobileBoost = this.width < 460 ? 1.08 : 1.0;
+    const isMobileTown = this.activeRecord.sceneId === 'assets' && this.width < 640;
     const fitH = (size.y * 0.78) / cfg.paddingRatio;
     const fitW = (size.x * 0.62) / (Math.max(aspect, 0.5) * cfg.paddingRatio);
-    const frustum = Math.max(cfg.baseFrustum, fitH, fitW) * mobileBoost;
+    const frustum = isMobileTown
+      ? Math.max(205, size.y * 0.92)
+      : Math.max(cfg.baseFrustum, fitH, fitW);
+
+    if (isMobileTown && this.controls) {
+      const targetObj =
+        this.activeRecord.interactives.find((o) => o.name === (this.selectedName || 'daily')) ||
+        this.activeRecord.interactives[0];
+      if (targetObj) {
+        this.controls.target.set(targetObj.position.x, targetObj.position.y + 70, targetObj.position.z);
+        this.controls.update();
+      }
+    }
 
     this.camera.left = -frustum * aspect;
     this.camera.right = frustum * aspect;
@@ -439,6 +518,79 @@ class UnifiedSceneManager {
       pawn.position.x += (pawnTarget.x - pawn.position.x) * 0.12;
       pawn.position.z += (pawnTarget.z - pawn.position.z) * 0.12;
       pawn.position.y = Math.abs(Math.sin(this.clock)) * 4;
+    }
+
+    // Living Toy World animations (Windmill + Toy Residents)
+    if (this.activeRecord?.stateRefs.windmill && !reduced) {
+      const dtSec = Math.min(dt / 1000, 0.05);
+      this.activeRecord.stateRefs.windmill.rotation.z += dtSec * 0.7;
+    }
+
+    if (this.activeRecord?.stateRefs.residents && !reduced) {
+      const dtSec = Math.min(dt / 1000, 0.05);
+      const maxRes = this.qualityTier === 'performance' ? 3 : this.activeRecord.stateRefs.residents.length;
+      const hoveredName = this.hovered?.name || this.selectedName;
+
+      this.activeRecord.stateRefs.residents.forEach((res, idx) => {
+        res.group.visible = idx < maxRes;
+        if (!res.group.visible) return;
+        res.phase += dtSec * (res.mode === 'walk' ? 6.5 : 3.0);
+
+        const excited = Boolean(hoveredName && res.nearPavilion === hoveredName);
+        if (res.mode === 'sit') {
+          res.head.rotation.y = Math.sin(res.phase * 0.5) * 0.35;
+          res.rightArm.position.y = excited ? 22 + Math.sin(res.phase * 3) * 3 : 15;
+          return;
+        }
+
+        if (res.mode === 'wave' || excited) {
+          res.rightArm.position.y = 22 + Math.sin(res.phase * 2.5) * 3.5;
+          res.head.rotation.y = Math.sin(res.phase * 0.8) * 0.28;
+          res.group.position.y = (res.waypoints[0]?.[1] ?? 4) + Math.abs(Math.sin(res.phase * 1.4)) * (excited ? 4 : 1.5);
+          if (res.mode === 'wave') return;
+        } else {
+          res.rightArm.position.y = 15;
+        }
+
+        // Waypoint walk loop
+        if (now < res.idleUntil) {
+          res.head.rotation.y = Math.sin(res.phase * 0.7) * 0.35;
+          res.leftFoot.position.z = 5;
+          res.rightFoot.position.z = 5;
+          return;
+        }
+
+        const targetWp = res.waypoints[res.wpIdx];
+        if (!targetWp) return;
+        const dx = targetWp[0] - res.group.position.x;
+        const dz = targetWp[2] - res.group.position.z;
+        const dist = Math.hypot(dx, dz);
+
+        if (dist < 4) {
+          res.wpIdx = (res.wpIdx + 1) % res.waypoints.length;
+          res.idleUntil = now + 900 + (idx * 350) % 1200;
+          return;
+        }
+
+        const step = Math.min(dist, res.speed * dtSec);
+        res.group.position.x += (dx / dist) * step;
+        res.group.position.z += (dz / dist) * step;
+        res.group.position.y = targetWp[1] + Math.abs(Math.sin(res.phase)) * 2.2;
+
+        // Smooth facing toward travel direction
+        const desiredYaw = Math.atan2(dx, dz);
+        let diff = desiredYaw - res.group.rotation.y;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        res.group.rotation.y += diff * Math.min(1, dtSec * 8);
+
+        // Chubby stride animation
+        const swing = Math.sin(res.phase) * 4;
+        res.leftFoot.position.z = 5 + swing;
+        res.rightFoot.position.z = 5 - swing;
+        res.leftArm.position.z = 3 - swing * 0.6;
+        if (!excited) res.rightArm.position.z = 3 + swing * 0.6;
+      });
     }
 
     this.renderOnce();

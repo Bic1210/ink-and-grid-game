@@ -85,8 +85,12 @@ export const GameplayScreen: React.FC<GameplayScreenProps> = ({
   const [mistakes, setMistakes] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const [portalPreviewOverride, setPortalPreviewOverride] = useState(false);
+  const [unfolded, setUnfolded] = useState(() => Boolean(savedBoard));
   const dragTargetStateRef = useRef<CellState | null>(null);
   const completedRef = useRef(false);
+  const elapsedRef = useRef(0);
+  const onCompleteRef = useRef(onComplete);
+  onCompleteRef.current = onComplete;
 
   const [localPlayerId] = useState(() => getLocalPlayerId());
   const [roomPlayers, setRoomPlayers] = useState<RemotePlayer[]>([]);
@@ -103,10 +107,20 @@ export const GameplayScreen: React.FC<GameplayScreenProps> = ({
   // Show the Portal Transition inward-swinging terracotta doors when >= 90% in Co-op mode (or preview toggled)
   const isPortalTransition = isCoop && (progressPct >= 90 || portalPreviewOverride);
 
+  // Unfold folded architectural drawing shortly after mount (instant on Resume / reduced-motion)
+  useEffect(() => {
+    if (unfolded) return;
+    const t = window.setTimeout(() => setUnfolded(true), 45);
+    return () => window.clearTimeout(t);
+  }, [unfolded]);
+
   // Elapsed timer
   useEffect(() => {
     const id = window.setInterval(() => {
-      setElapsedSeconds((s) => s + 1);
+      setElapsedSeconds((s) => {
+        elapsedRef.current = s + 1;
+        return s + 1;
+      });
     }, 1000);
     return () => window.clearInterval(id);
   }, []);
@@ -182,30 +196,32 @@ export const GameplayScreen: React.FC<GameplayScreenProps> = ({
     return () => window.removeEventListener('pointerup', stopDrag);
   }, []);
 
-  // Save progress & check victory
+  // Save progress
   useEffect(() => {
     onSaveProgress(puzzle.id, board, progressPct);
+  }, [board, progressPct, puzzle.id, onSaveProgress]);
 
+  // Check victory independently of timer ticks so elapsedSeconds never cancels victory timeout
+  useEffect(() => {
     if (!completedRef.current && isBoardSolved(board, puzzle.solution)) {
       completedRef.current = true;
       soundFX.playVictory();
       const totalCells = size * size;
       const accuracy = Math.max(75, Math.round(((totalCells - mistakes) / totalCells) * 100));
 
-      const timer = window.setTimeout(() => {
-        onComplete({
+      window.setTimeout(() => {
+        onCompleteRef.current({
           puzzle,
-          elapsedSeconds,
+          elapsedSeconds: elapsedRef.current,
           accuracy,
           isCoop,
           owners,
           finalBoard: board,
           exhibitNumber: puzzle.codeLabel || '482',
         });
-      }, 450);
-      return () => window.clearTimeout(timer);
+      }, 420);
     }
-  }, [board, progressPct, puzzle, size, mistakes, elapsedSeconds, isCoop, owners, onSaveProgress, onComplete]);
+  }, [board, puzzle, size, mistakes, isCoop, owners]);
 
   const applyCellChange = (r: number, c: number, forcedTarget?: CellState) => {
     setBoard((prevBoard) => {
@@ -521,14 +537,20 @@ export const GameplayScreen: React.FC<GameplayScreenProps> = ({
         ) : (
           <div className="flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-full bg-light-surface-container-lowest border-2 border-player-1 shadow-[2px_2px_0px_0px_#0B57C2]">
             <span className="w-3 h-3 rounded-full bg-player-1" />
-            <span className="font-body text-label-sm text-ink-charcoal">Aria · Solo</span>
+            <span className="font-body text-label-sm text-ink-charcoal capitalize">
+              {puzzle.origin} Play
+            </span>
           </div>
         )}
       </header>
 
-      {/* Hero: Nonogram Board inside Rounded Architectural Mat */}
-      <main className="relative z-10 flex-1 flex items-center justify-center py-gutter-sm overflow-x-auto">
-        <div className="bg-light-mustard-container p-gutter-sm sm:p-gutter-md rounded-xl border-2 border-ink-charcoal shadow-[8px_8px_0px_0px_#1E1B15]">
+      {/* Hero: Nonogram Board inside Rounded Architectural Mat (Unfolds on Entry) */}
+      <main className="relative z-10 flex-1 flex items-center justify-center py-gutter-sm overflow-x-auto ig-blueprint-perspective">
+        <div
+          className={`ig-blueprint-unfold ${
+            unfolded ? 'is-open' : ''
+          } bg-light-mustard-container p-gutter-sm sm:p-gutter-md rounded-xl border-2 border-ink-charcoal shadow-[8px_8px_0px_0px_#1E1B15]`}
+        >
           <div className="bg-light-surface-container-lowest p-gutter-sm sm:p-gutter-md rounded-lg border-2 border-ink-charcoal">
             <div
               className="grid rounded-md overflow-hidden select-none"
