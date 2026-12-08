@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>INK &amp; GRID — Multiplayer Co-Op Lobby</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&amp;family=Public+Sans:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#1844B8",
+            "background-light": "#f6f6f8",
+            "background-dark": "#111521",
+          },
+          fontFamily: {
+            "display": ["Public Sans"]
+          },
+          borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
+        },
+      },
+    }
+  </script>
+<style>
+    :root {
+      --paper-stone: #EAE4D9;
+      --paper-folio: #FAF7F2;
+      --ink-black: #141414;
+      --cobalt: #1844B8;
+      --terracotta: #D85A32;
+      --ochre: #E5B942;
+      --sage: #5C8D76;
+    }
+
+    body {
+      background-color: var(--paper-stone);
+      color: var(--ink-black);
+      font-family: 'Public Sans', sans-serif;
+    }
+
+    .font-mono-editorial {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .ink-border {
+      border: 2px solid var(--ink-black);
+    }
+
+    .ink-divider {
+      border-bottom: 2px solid var(--ink-black);
+    }
+
+    .sharp-4 {
+      border-radius: 4px;
+    }
+
+    .tactile-btn {
+      transition: transform 120ms ease, background-color 150ms ease, color 150ms ease;
+    }
+
+    .tactile-btn:active {
+      transform: translate(2px, 2px);
+    }
+  </style>
+</head>
+<body class="min-h-screen w-full flex items-center justify-center p-6 md:p-10 lg:p-14 selection:bg-primary selection:text-white">
+<main class="w-full max-w-[1440px] flex flex-col lg:flex-row gap-6 lg:gap-8 items-stretch lg:h-[calc(100vh-7rem)] min-h-[640px]">
+<!-- LEFT 58% COLUMN: Framed 3D Stage Container -->
+<section class="w-full lg:w-[58%] flex flex-col justify-between ink-border sharp-4 relative overflow-hidden" id="spline-3d-stage" style="background-color: #EAE4D9;">
+<!-- Subtle Corner Registration Marks -->
+<div class="flex justify-between items-center px-5 pt-4 pointer-events-none select-none">
+<span class="font-mono-editorial text-[11px] tracking-widest uppercase opacity-60">FIG. 01 // ISOMETRIC TABLE STAGE</span>
+<span class="font-mono-editorial text-[11px] tracking-widest uppercase opacity-60">+ 37.5665° N</span>
+</div>
+<!-- Editorial Architectural Illustration / SVG Scene -->
+<div class="flex-1 flex items-center justify-center p-4 md:p-8">
+<svg aria-label="Isometric blueprint nonogram table with 4 geometric designer-toy architects" class="w-full h-full max-h-[480px]" fill="none" role="img" viewbox="0 0 680 480" xmlns="http://www.w3.org/2000/svg">
+<!-- Subtle Drafting Grid Background -->
+<g opacity="0.14" stroke="#141414" stroke-width="1">
+<line stroke-dasharray="4 4" x1="80" x2="600" y1="240" y2="240"></line>
+<line stroke-dasharray="4 4" x1="340" x2="340" y1="40" y2="440"></line>
+<ellipse cx="340" cy="255" rx="220" ry="110" stroke-dasharray="6 6"></ellipse>
+</g>
+<!-- P3: OCHRE (#E5B942) - Top-Left Seat (Open / Waiting) -->
+<g opacity="0.45" transform="translate(185, 118)">
+<!-- Shadow -->
+<ellipse cx="32" cy="72" fill="#141414" opacity="0.15" rx="26" ry="10"></ellipse>
+<!-- Chubby Geometric Body -->
+<rect fill="#E5B942" height="42" rx="14" stroke="#141414" stroke-dasharray="5 3" stroke-width="2.5" width="44" x="10" y="26"></rect>
+<!-- Head -->
+<circle cx="32" cy="18" fill="#E5B942" r="16" stroke="#141414" stroke-dasharray="5 3" stroke-width="2.5"></circle>
+<!-- Minimalist Eyes -->
+<circle cx="27" cy="17" fill="#141414" r="2"></circle>
+<circle cx="37" cy="17" fill="#141414" r="2"></circle>
+</g>
+<!-- P4: SAGE (#5C8D76) - Top-Right Seat (Open / Waiting) -->
+<g opacity="0.45" transform="translate(432, 118)">
+<ellipse cx="32" cy="72" fill="#141414" opacity="0.15" rx="26" ry="10"></ellipse>
+<rect fill="#5C8D76" height="42" rx="14" stroke="#141414" stroke-dasharray="5 3" stroke-width="2.5" width="44" x="10" y="26"></rect>
+<circle cx="32" cy="18" fill="#5C8D76" r="16" stroke="#141414" stroke-dasharray="5 3" stroke-width="2.5"></circle>
+<circle cx="27" cy="17" fill="#141414" r="2"></circle>
+<circle cx="37" cy="17" fill="#141414" r="2"></circle>
+</g>
+<!-- SHARED ISOMETRIC BLUEPRINT NONOGRAM TABLE -->
+<g transform="translate(340, 245)">
+<!-- Table Cast Shadow -->
+<polygon fill="#141414" opacity="0.12" points="0,98 185,12 0,-74 -185,12" transform="translate(0, 24)"></polygon>
+<!-- Table Legs -->
+<path d="M-155 18 L-155 82 M155 18 L155 82 M0 92 L0 128" stroke="#141414" stroke-linecap="square" stroke-width="3"></path>
+<!-- Table Thick Isometric Slab -->
+<polygon fill="#D5CEC0" points="-180,0 0,88 180,0 180,18 0,106 -180,18" stroke="#141414" stroke-linejoin="round" stroke-width="2.5"></polygon>
+<!-- Table Top Surface -->
+<polygon fill="#FAF7F2" points="0,-88 180,0 0,88 -180,0" stroke="#141414" stroke-linejoin="round" stroke-width="2.5"></polygon>
+<!-- Isometric Nonogram Grid Lines (6x6 representation) -->
+<g opacity="0.35" stroke="#141414" stroke-width="1.2">
+<!-- Lines parallel to top-right edge -->
+<line x1="-150" x2="30" y1="-14.6" y2="73.3"></line>
+<line x1="-120" x2="60" y1="-29.3" y2="58.6"></line>
+<line x1="-90" x2="90" y1="-44" y2="44"></line>
+<line x1="-60" x2="120" y1="-58.6" y2="29.3"></line>
+<line x1="-30" x2="150" y1="-73.3" y2="14.6"></line>
+<!-- Lines parallel to top-left edge -->
+<line x1="-150" x2="30" y1="14.6" y2="-73.3"></line>
+<line x1="-120" x2="60" y1="29.3" y2="-58.6"></line>
+<line x1="-90" x2="90" y1="44" y2="-44"></line>
+<line x1="-60" x2="120" y1="58.6" y2="-29.3"></line>
+<line x1="-30" x2="150" y1="73.3" y2="-14.6"></line>
+</g>
+<!-- Active Nonogram Blueprint Cells (Cobalt & Terracotta) -->
+<polygon fill="#1844B8" points="0,-58.6 30,-44 0,-29.3 -30,-44" stroke="#141414" stroke-width="1.5"></polygon>
+<polygon fill="#1844B8" points="30,-44 60,-29.3 30,-14.6 0,-29.3" stroke="#141414" stroke-width="1.5"></polygon>
+<polygon fill="#D85A32" points="-30,-44 0,-29.3 -30,-14.6 -60,-29.3" stroke="#141414" stroke-width="1.5"></polygon>
+<polygon fill="#D85A32" points="0,-29.3 30,-14.6 0,0 -30,-14.6" stroke="#141414" stroke-width="1.5"></polygon>
+<polygon fill="#1844B8" points="-60,0 -30,14.6 -60,29.3 -90,14.6" stroke="#141414" stroke-width="1.5"></polygon>
+<polygon fill="#D85A32" points="30,14.6 60,29.3 30,44 0,29.3" stroke="#141414" stroke-width="1.5"></polygon>
+</g>
+<!-- P1: COBALT (#1844B8) - Bottom-Left Seat (READY) -->
+<g transform="translate(152, 265)">
+<ellipse cx="36" cy="84" fill="#141414" opacity="0.2" rx="30" ry="11"></ellipse>
+<!-- Chubby Geometric Body -->
+<rect fill="#1844B8" height="50" rx="16" stroke="#141414" stroke-width="2.5" width="52" x="10" y="28"></rect>
+<!-- Head -->
+<circle cx="36" cy="18" fill="#1844B8" r="18" stroke="#141414" stroke-width="2.5"></circle>
+<!-- Eyes -->
+<circle cx="30" cy="17" fill="#FAF7F2" r="2.5"></circle>
+<circle cx="42" cy="17" fill="#FAF7F2" r="2.5"></circle>
+<!-- P1 Badge -->
+<rect fill="#FAF7F2" height="14" rx="2" stroke="#141414" stroke-width="1.5" width="24" x="24" y="42"></rect>
+<text fill="#141414" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" text-anchor="middle" x="36" y="52">P1</text>
+</g>
+<!-- P2: TERRACOTTA (#D85A32) - Bottom-Right Seat (READY) -->
+<g transform="translate(456, 265)">
+<ellipse cx="36" cy="84" fill="#141414" opacity="0.2" rx="30" ry="11"></ellipse>
+<rect fill="#D85A32" height="50" rx="16" stroke="#141414" stroke-width="2.5" width="52" x="10" y="28"></rect>
+<circle cx="36" cy="18" fill="#D85A32" r="18" stroke="#141414" stroke-width="2.5"></circle>
+<circle cx="30" cy="17" fill="#FAF7F2" r="2.5"></circle>
+<circle cx="42" cy="17" fill="#FAF7F2" r="2.5"></circle>
+<!-- P2 Badge -->
+<rect fill="#FAF7F2" height="14" rx="2" stroke="#141414" stroke-width="1.5" width="24" x="24" y="42"></rect>
+<text fill="#141414" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" text-anchor="middle" x="36" y="52">P2</text>
+</g>
+</svg>
+</div>
+<!-- Bottom Monospace Caption -->
+<div class="px-5 py-3.5 ink-border border-x-0 border-b-0 flex items-center justify-between" style="background-color: #EAE4D9;">
+<p class="font-mono-editorial text-xs md:text-sm font-medium tracking-wider uppercase">
+          ROOM COOP-04 // 2 OF 4 ARCHITECTS SEATED
+        </p>
+<span class="font-mono-editorial text-xs tracking-widest opacity-60 hidden sm:inline">LIVE STAGE</span>
+</div>
+</section>
+<!-- RIGHT 42% COLUMN: Editorial Folio Panel -->
+<aside class="w-full lg:w-[42%] flex flex-col justify-between ink-border sharp-4 overflow-hidden" style="background-color: #FAF7F2;">
+<div>
+<!-- Room Code Stamp Section -->
+<div class="p-6 md:p-7 ink-divider flex flex-wrap items-center justify-between gap-4">
+<div>
+<span class="block font-mono-editorial text-[11px] uppercase tracking-widest opacity-60 mb-1">
+              LOBBY STAMP
+            </span>
+<h1 class="font-display text-4xl md:text-5xl font-black tracking-tighter leading-none">
+              COOP-04
+            </h1>
+</div>
+<button class="tactile-btn ink-border sharp-4 px-4 py-2.5 font-mono-editorial text-xs font-bold tracking-wider uppercase bg-[#FAF7F2] hover:bg-[#141414] hover:text-[#FAF7F2] cursor-pointer" id="copy-invite-btn" type="button">
+            COPY INVITE LINK
+          </button>
+</div>
+<!-- Blueprint Title Section -->
+<div class="px-6 md:px-7 py-5 ink-divider">
+<span class="block font-mono-editorial text-[11px] uppercase tracking-widest opacity-60 mb-1.5">
+            BLUEPRINT INDEX // BP-04A
+          </span>
+<h2 class="font-display text-xl md:text-2xl font-extrabold tracking-tight uppercase">
+            TWIN GABLE PAVILION — 15x15
+          </h2>
+</div>
+<!-- 4 Numbered Architect Slots -->
+<div class="divide-y-2 divide-[#141414]">
+<!-- Slot 01 -->
+<div class="px-6 md:px-7 py-4 flex items-center justify-between gap-3">
+<div class="flex items-center gap-3.5 min-w-0">
+<span class="w-4 h-4 shrink-0 ink-border" style="background-color: #1844B8;"></span>
+<span class="font-mono-editorial text-sm font-bold tracking-tight truncate">
+                01 u/ink_architect [COBALT] READY
+              </span>
+</div>
+</div>
+<!-- Slot 02 -->
+<div class="px-6 md:px-7 py-4 flex items-center justify-between gap-3">
+<div class="flex items-center gap-3.5 min-w-0">
+<span class="w-4 h-4 shrink-0 ink-border" style="background-color: #D85A32;"></span>
+<span class="font-mono-editorial text-sm font-bold tracking-tight truncate">
+                02 u/grid_mason [TERRACOTTA] READY
+              </span>
+</div>
+</div>
+<!-- Slot 03 -->
+<div class="px-6 md:px-7 py-4 flex items-center justify-between gap-3 opacity-50">
+<div class="flex items-center gap-3.5 min-w-0">
+<span class="w-4 h-4 shrink-0 border-2 border-dashed border-[#141414]"></span>
+<span class="font-mono-editorial text-sm font-medium tracking-tight">
+                03 OPEN SEAT
+              </span>
+</div>
+</div>
+<!-- Slot 04 -->
+<div class="px-6 md:px-7 py-4 flex items-center justify-between gap-3 opacity-50 ink-divider">
+<div class="flex items-center gap-3.5 min-w-0">
+<span class="w-4 h-4 shrink-0 border-2 border-dashed border-[#141414]"></span>
+<span class="font-mono-editorial text-sm font-medium tracking-tight">
+                04 OPEN SEAT
+              </span>
+</div>
+</div>
+</div>
+</div>
+<!-- Bottom Primary Action -->
+<div class="p-6 md:p-7">
+<button class="tactile-btn w-full ink-border sharp-4 py-4 px-6 font-display text-base md:text-lg font-black tracking-wider uppercase text-[#FAF7F2] hover:brightness-95 cursor-pointer flex items-center justify-center gap-2" id="enter-board-btn" style="background-color: #D85A32;" type="button">
+<span>ENTER SHARED BOARD</span>
+<span class="material-symbols-outlined text-xl" data-icon="arrow_forward">arrow_forward</span>
+</button>
+</div>
+</aside>
+</main>
+<script>
+    (function () {
+      const copyBtn = document.getElementById('copy-invite-btn');
+      if (copyBtn) {
+        copyBtn.addEventListener('click', function () {
+          const originalText = 'COPY INVITE LINK';
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(window.location.href).catch(() => {});
+          }
+          copyBtn.textContent = 'LINK COPIED';
+          setTimeout(() => {
+            copyBtn.textContent = originalText;
+          }, 1600);
+        });
+      }
+    })();
+  </script>
+</body></html>

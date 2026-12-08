@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>INK &amp; GRID — Spline 3D + Stitch Exported Hub</title>
+  <style>
+    :root { --bg: #EAE4D9; --paper: #FAF7F2; --ink: #141414; --cobalt: #1844B8; --terracotta: #D85A32; --ochre: #DFC662; --sage: #6F9D95; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Space Grotesk', system-ui, sans-serif; background: var(--bg); color: var(--ink); padding: 32px; }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    header { border: 2px solid var(--ink); background: var(--paper); padding: 24px; border-radius: 4px; margin-bottom: 24px; }
+    h1 { font-size: 2rem; letter-spacing: -0.04em; }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.82rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .card { border: 2px solid var(--ink); background: var(--paper); padding: 20px; border-radius: 4px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+    .tag { display: inline-block; border: 2px solid var(--ink); padding: 2px 8px; font-weight: 700; font-size: 0.72rem; border-radius: 4px; }
+    a.btn { display: inline-block; text-decoration: none; border: 2px solid var(--ink); background: var(--cobalt); color: #fff; padding: 10px 14px; font-weight: 700; border-radius: 4px; text-align: center; }
+    a.btn.alt { background: var(--terracotta); }
+    a.btn.light { background: var(--paper); color: var(--ink); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="mono" style="margin-bottom:8px;">INK &amp; GRID // SPLINE 3D + STITCH AUTOMATED PIPELINE</div>
+      <h1>SSEM FESTA 3D ARCHITECTURAL WORLDS</h1>
+    </header>
+    <div class="grid">
+      <div class="card">
+        <div>
+          <span class="tag" style="background: var(--ochre);">PROMPT 01 // ASSET LIBRARY</span>
+          <h2 style="margin:10px 0 6px;">5 Architectural Designer Toys</h2>
+          <p class="mono">Striped Gable · Arch Pavilion · Modular Block · Connected Village · Whimsical Tower</p>
+        </div>
+        <a class="btn" href="./solo-journey-live.html">OPEN LIVE PAGE</a>
+      </div>
+      <div class="card">
+        <div>
+          <span class="tag" style="background: var(--sage); color:#fff;">PROMPT 02 // SOLO JOURNEY</span>
+          <h2 style="margin:10px 0 6px;">3D Courtyard Map</h2>
+          <p class="mono">Orthographic island, winding path, Chapter_01..Chapter_05</p>
+        </div>
+        <a class="btn" href="./solo-journey-courtyard-live.html">OPEN LIVE PAGE</a>
+      </div>
+      <div class="card">
+        <div>
+          <span class="tag" style="background: var(--terracotta); color:#fff;">PROMPT 03 // DAILY PUZZLE</span>
+          <h2 style="margin:10px 0 6px;">Mystery Collectible Dispenser</h2>
+          <p class="mono">Capsule dome, turn dial, delivery hatch, replaceable collectible slot</p>
+        </div>
+        <a class="btn alt" href="./daily-puzzle-live.html">OPEN LIVE PAGE</a>
+      </div>
+      <div class="card">
+        <div>
+          <span class="tag" style="background: var(--cobalt); color:#fff;">PROMPT 04 // COMMUNITY WORLD</span>
+          <h2 style="margin:10px 0 6px;">Living Exhibition Village</h2>
+          <p class="mono">4 exhibition pavilions around central plaza + expandable plots</p>
+        </div>
+        <a class="btn" href="./community-world-live.html">OPEN LIVE PAGE</a>
+      </div>
+      <div class="card">
+        <div>
+          <span class="tag" style="background: var(--paper);">MULTIPLAYER // CO-OP LOBBY</span>
+          <h2 style="margin:10px 0 6px;">4-Player Architectural Table</h2>
+          <p class="mono">4 geometric character toys seated around shared blueprint table</p>
+        </div>
+        <a class="btn alt" href="./multiplayer-lobby-live.html">OPEN LIVE PAGE</a>
+      </div>
+      <div class="card">
+        <div>
+          <span class="tag" style="background: #141414; color:#fff;">DEVVIT RUNTIME // OPTION B+C</span>
+          <h2 style="margin:10px 0 6px;">Local .GLB + Three.js Bridge</h2>
+          <p class="mono">Offline GLB inspector, raycasting, orthographic camera &amp; fallback</p>
+        </div>
+        <a class="btn light" href="../3d-sandbox/index.html">OPEN THREE.JS SANDBOX</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

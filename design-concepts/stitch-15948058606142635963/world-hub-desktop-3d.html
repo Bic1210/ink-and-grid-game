@@ -1,0 +1,330 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>INK &amp; GRID — World Hub</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="17882ec4fc72552a===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'cobalt-blue': '#0B57C2',
+        'terracotta-orange': '#D95932',
+        'sage-green': '#4E8C6F',
+        'mustard-yellow': '#F0B429',
+        'warm-ivory': '#F6F1E7',
+        'ink-charcoal': '#1E1B15',
+        'player-1': '#0B57C2',
+        'player-2': '#D95932',
+        'player-3': '#2A694F',
+        'player-4': '#BA8800',
+        'light-primary': '#004096',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0B57C2',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#A93712',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFDBD1',
+        'light-on-secondary-container': '#671800',
+        'light-tertiary': '#064F36',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#BEFFDC',
+        'light-on-tertiary-container': '#003825',
+        'light-mustard': '#7B5900',
+        'light-on-mustard': '#FFFFFF',
+        'light-mustard-container': '#FFDEA4',
+        'light-on-mustard-container': '#261900',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FFF9EE',
+        'light-on-background': '#1E1B15',
+        'light-surface': '#FFF9EE',
+        'light-surface-dim': '#DFD9CE',
+        'light-surface-bright': '#FFF9EE',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F9F3E8',
+        'light-surface-container': '#F3EDE2',
+        'light-surface-container-high': '#EEE7DC',
+        'light-surface-container-highest': '#E8E2D7',
+        'light-on-surface': '#1E1B15',
+        'light-surface-variant': '#DFE2F2',
+        'light-on-surface-variant': '#424653',
+        'light-outline': '#737784',
+        'light-outline-variant': '#C2C6D5',
+        'light-inverse-surface': '#333029',
+        'light-inverse-on-surface': '#F6F0E5',
+        'light-inverse-primary': '#AFC6FF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Playfair Display"', 'sans-serif'],
+        'headline': ['"Playfair Display"', 'sans-serif'],
+        'title': ['"Raleway"', 'sans-serif'],
+        'body': ['"Raleway"', 'sans-serif'],
+        'label': ['"Raleway"', 'sans-serif'],
+        'clue': ['"Red Hat Mono"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '60px', letterSpacing: '-1.0px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.4px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.6px', fontWeight: '700' }],
+        'clue-num': ['13px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '700' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&amp;family=Raleway:wght@500;600;700&amp;family=Red+Hat+Mono:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    .pavilion-node {
+      cursor: pointer;
+      transition: transform 160ms cubic-bezier(0.2, 0, 0, 1);
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .pavilion-node:hover {
+      transform: translateY(-6px);
+    }
+    .pavilion-node.is-active .pavilion-ring {
+      stroke: #F0B429;
+      stroke-width: 4;
+    }
+  </style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.170.0/build/three.module.js"
+  }
+}
+</script>
+</head>
+<body class="bg-cobalt-blue text-light-on-primary font-body antialiased selection:bg-mustard-yellow selection:text-ink-charcoal">
+  <div class="relative min-h-screen w-full overflow-hidden flex flex-col justify-between bg-cobalt-blue">
+
+    <!-- SSEM FESTA Curved Sage Architectural Ground Horizon -->
+    <div class="pointer-events-none absolute inset-x-0 bottom-0 h-[56%] overflow-hidden" aria-hidden="true">
+      <svg viewBox="0 0 1440 520" preserveAspectRatio="none" class="w-full h-full">
+        <path d="M0,120 Q720,-40 1440,120 L1440,520 L0,520 Z" fill="#C8E2D4"></path>
+        <path d="M0,210 Q720,80 1440,210 L1440,520 L0,520 Z" fill="#4E8C6F" opacity="0.22"></path>
+      </svg>
+    </div>
+
+    <!-- Minimal Floating Top Bar (Game HUD, not a web navbar) -->
+    <header class="relative z-20 flex items-center justify-between px-gutter-xl pt-gutter-lg">
+      <div class="flex items-center gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm bg-warm-ivory text-ink-charcoal px-gutter-md py-gutter-sm rounded border-2 border-ink-charcoal shadow-[3px_3px_0px_0px_#1E1B15]">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="2" y="2" width="9" height="9" fill="#0B57C2" stroke="#1E1B15" stroke-width="2"></rect>
+            <rect x="13" y="2" width="9" height="9" fill="#F0B429" stroke="#1E1B15" stroke-width="2"></rect>
+            <rect x="2" y="13" width="9" height="9" fill="#D95932" stroke="#1E1B15" stroke-width="2"></rect>
+            <rect x="13" y="13" width="9" height="9" fill="#1E1B15" stroke="#1E1B15" stroke-width="2"></rect>
+          </svg>
+          <span data-design-text-token="title-md" class="font-headline text-title-md tracking-tight">INK &amp; GRID</span>
+        </div>
+        <div class="hidden sm:flex items-center gap-gutter-xs bg-light-primary text-light-on-primary px-gutter-md py-gutter-xs rounded-full border-2 border-ink-charcoal">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">EXHIBITION 04 · SPATIAL HUB</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm bg-warm-ivory text-ink-charcoal px-gutter-md py-gutter-xs rounded-full border-2 border-ink-charcoal shadow-[2px_2px_0px_0px_#1E1B15]">
+          <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Online" class="inline-block w-3 h-3 rounded-full bg-player-1 border-2 border-ink-charcoal"></span>
+          <span data-design-text-token="label-lg" class="font-body text-label-lg">Aria</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">LV.14</span>
+        </div>
+
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle ambient audio" class="inline-flex items-center justify-center w-11 h-11 rounded bg-light-surface-container-lowest text-ink-charcoal border-2 border-ink-charcoal shadow-[2px_2px_0px_0px_#1E1B15] hover:bg-light-surface-container transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">volume_up</span>
+        </button>
+
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Open game settings" class="inline-flex items-center justify-center w-11 h-11 rounded bg-light-surface-container-lowest text-ink-charcoal border-2 border-ink-charcoal shadow-[2px_2px_0px_0px_#1E1B15] hover:bg-light-surface-container transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">tune</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Expressive Environmental Title Integrated into the Sky -->
+    <div class="relative z-10 px-gutter-xl pt-gutter-md pointer-events-none">
+      <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg" class="font-display text-display-lg text-light-on-primary tracking-tight drop-shadow-[3px_3px_0px_#1E1B15]">
+        The Logic Courtyard
+      </h1>
+      <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-primary mt-gutter-xs max-w-md">
+        Select an architectural pavilion to enter a puzzle space.
+      </p>
+    </div>
+
+    <!-- Main Interactive Spatial World Stage (5 Modular Geometric Structures) -->
+    <main class="relative z-10 flex-1 flex items-center justify-center px-gutter-xl py-gutter-md">
+      <div class="relative w-full max-w-[1280px] h-[540px]">
+        <div id="three-stage" style="width:100%;height:100%;min-height:480px;overflow:visible;"></div>
+      </div>
+    </main>
+
+    <!-- Bottom Gallery Placard & Primary Action -->
+    <footer class="relative z-20 flex items-end justify-between px-gutter-xl pb-gutter-lg gap-gutter-lg">
+      <!-- Quick Mode Selector Pills -->
+      <div class="flex flex-wrap items-center gap-gutter-sm bg-warm-ivory p-gutter-xs rounded-md border-2 border-ink-charcoal shadow-[3px_3px_0px_0px_#1E1B15]">
+        <button type="button" data-mode-pill="daily" class="px-gutter-md py-gutter-xs rounded bg-light-primary text-light-on-primary font-body text-label-lg transition-colors duration-state-change">Daily</button>
+        <button type="button" data-mode-pill="multiplayer" class="px-gutter-md py-gutter-xs rounded text-ink-charcoal hover:bg-light-surface-container font-body text-label-lg transition-colors duration-state-change">Multiplayer</button>
+        <button type="button" data-mode-pill="solo" class="px-gutter-md py-gutter-xs rounded text-ink-charcoal hover:bg-light-surface-container font-body text-label-lg transition-colors duration-state-change">Solo</button>
+        <button type="button" data-mode-pill="community" class="px-gutter-md py-gutter-xs rounded text-ink-charcoal hover:bg-light-surface-container font-body text-label-lg transition-colors duration-state-change">Community</button>
+        <button type="button" data-mode-pill="studio" class="px-gutter-md py-gutter-xs rounded text-ink-charcoal hover:bg-light-surface-container font-body text-label-lg transition-colors duration-state-change">Studio</button>
+      </div>
+
+      <!-- Selected Pavilion Placard -->
+      <article id="pavilion-placard" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-warm-ivory text-ink-charcoal border-2 border-ink-charcoal rounded-md p-gutter-md shadow-[4px_4px_0px_0px_#1E1B15] w-[420px] flex items-center justify-between gap-gutter-md">
+        <div>
+          <div class="flex items-center gap-gutter-sm mb-gutter-xs">
+            <span id="placard-tag" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary uppercase">PAVILION 01 · 15×15</span>
+            <span id="placard-meta" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">RESETS 04:12</span>
+          </div>
+          <h2 id="placard-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-ink-charcoal">Daily Puzzle</h2>
+          <p id="placard-desc" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Today&#39;s curated architectural cipher.</p>
+        </div>
+
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="shrink-0 inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary border-2 border-ink-charcoal shadow-[3px_3px_0px_0px_#1E1B15] hover:-translate-y-0.5 active:translate-y-0 transition-transform duration-state-change ease-state-change">
+          <span data-design-text-token="label-lg" class="font-body text-label-lg">Enter</span>
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+        </button>
+      </article>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const MODES = {
+        daily: {
+          tag: 'PAVILION 01 · 15×15',
+          meta: 'RESETS 04:12',
+          title: 'Daily Puzzle',
+          desc: "Today's curated architectural cipher."
+        },
+        multiplayer: {
+          tag: 'PAVILION 02 · CO-OP',
+          meta: '4 ROOMS LIVE',
+          title: 'Multiplayer',
+          desc: 'Solve a 15×15 grid together in real time.'
+        },
+        solo: {
+          tag: 'PAVILION 03 · CAMPAIGN',
+          meta: '14 / 24 SOLVED',
+          title: 'Solo Journey',
+          desc: 'Ascend the terraced logic towers.'
+        },
+        community: {
+          tag: 'PAVILION 04 · ARCHIVE',
+          meta: '1,240+ GRIDS',
+          title: 'Community World',
+          desc: 'Explore puzzles sculpted by players.'
+        },
+        studio: {
+          tag: 'PAVILION 05 · EDITOR',
+          meta: 'DRAFTING MODE',
+          title: "Architect's Studio",
+          desc: 'Design and verify your own Nonogram.'
+        }
+      };
+
+      const nodes = document.querySelectorAll('.pavilion-node');
+      const pills = document.querySelectorAll('[data-mode-pill]');
+      const tagEl = document.getElementById('placard-tag');
+      const metaEl = document.getElementById('placard-meta');
+      const titleEl = document.getElementById('placard-title');
+      const descEl = document.getElementById('placard-desc');
+
+      function selectMode(modeKey) {
+        const data = MODES[modeKey];
+        if (!data) return;
+        tagEl.textContent = data.tag;
+        metaEl.textContent = data.meta;
+        titleEl.textContent = data.title;
+        descEl.textContent = data.desc;
+
+        nodes.forEach((n) => {
+          n.classList.toggle('is-active', n.dataset.mode === modeKey);
+        });
+        pills.forEach((p) => {
+          const active = p.dataset.modePill === modeKey;
+          p.className = active
+            ? 'px-gutter-md py-gutter-xs rounded bg-light-primary text-light-on-primary font-body text-label-lg transition-colors duration-state-change'
+            : 'px-gutter-md py-gutter-xs rounded text-ink-charcoal hover:bg-light-surface-container font-body text-label-lg transition-colors duration-state-change';
+        });
+      }
+
+      nodes.forEach((n) => {
+        n.addEventListener('click', () => selectMode(n.dataset.mode));
+        n.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            selectMode(n.dataset.mode);
+          }
+        });
+      });
+
+      pills.forEach((p) => {
+        p.addEventListener('click', () => selectMode(p.dataset.modePill));
+      });
+    })();
+  </script>
+
+
+<script type="module">
+  import { mountSsemStage } from '../stitch-exported/ssem-3d-scenes.js';
+  const el = document.getElementById('three-stage');
+  if (el) {
+    mountSsemStage(el, 'assets', {
+      transparent: true,
+      fallbackImage: '../stitch-exported/courtyard-fallback.jpg'
+    });
+  }
+</script>
+</body></html>

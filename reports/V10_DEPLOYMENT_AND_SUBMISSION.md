@@ -10,19 +10,14 @@
 | Exact Nonogram DP Solver & Uniqueness Verifier (`UNIQUE`/`MULTIPLE`/`UNSAT`/`TIMEOUT`) | **IMPLEMENTED & TESTED LOCALLY** | `tests/test-v10-solver.ts` passed (`0` failures) + Web Worker `solver.worker.ts` |
 | Logic Lens 2.0 (Clue + Board DP deductions, Apply/Dismiss, zero answer peeking) | **IMPLEMENTED & TESTED LOCALLY** | `reports/v10-logic-lens-2.png` (`ROW 4 OVERLAP (10 CELLS)`) |
 | 2–4 Player Co-op Regression & WebGL Fallback | **IMPLEMENTED & TESTED LOCALLY** | Room `IGPHL6` synced (`synced: true`), WebGL-blocked `#/world-hub` rendered cleanly |
-| **Live Reddit Upload, Subreddit Install, Interactive Post & Reddit Web/Mobile Test** | **BLOCKED BY AUTHORIZATION** | `npx devvit whoami` (`@devvit/cli/0.15.7`) -> `Error: Not currently logged in. Try devvit login first` |
+| **Live Reddit Upload, Subreddit Install, Interactive Post & Reddit Web/Mobile Test** | **UPLOADED — PLAYTEST PENDING** | `npm run upload` succeeded as `u/bickypicky`; app live at https://developers.reddit.com/apps/picky-bicky and auto-installed to playtest sub `r/picky_bicky_dev` (private) |
 
-## 2. Exact Steps for User to Unblock Live Reddit Deployment
-Run these commands in an interactive terminal where you can complete the Reddit OAuth browser flow:
-```powershell
-cd "C:\Users\aybk0\Documents\ChatGPT\做小玩具\nonogram-daily-studio\reddit-devvit"
-npx devvit login
-npm run upload
-npx devvit playtest <your-public-test-subreddit>
-```
-Once uploaded and installed on your test subreddit:
-1. Open the subreddit moderator menu -> **Create INK & GRID Daily Post** (`/internal/menu/post-create`).
-2. Copy the resulting **App Listing URL**, **Test Subreddit URL**, and **Public Reddit Demo Post URL** into Section 3 below before submitting on Devpost.
+## 2. Remaining Live Playtest Steps (login & upload DONE 2026-12-08)
+`npx devvit whoami` -> `Logged in as u/bickypicky`; `npm run upload` succeeded and auto-installed the app to the auto-created playtest subreddit `r/picky_bicky_dev`. Remaining steps, in a browser logged in as `u/bickypicky`:
+1. Open https://www.reddit.com/r/picky_bicky_dev — check whether the install trigger already created the "INK & GRID — Daily Co-op Nonogram" post; if not, use the moderator menu -> **Create INK & GRID Daily Post** (`/internal/menu/post-create`).
+2. Open the post, playtest on Reddit web (and mobile WebView), verify the daily puzzle, Logic Lens 2.0, co-op rooms, and the `COMMUNITY SOLVED` counter all work live.
+3. (Recommended for judging) In subreddit settings, switch `r/picky_bicky_dev` from private to public, or create a public test sub and `npx devvit playtest <your-public-test-subreddit>`.
+4. Copy the **Public Reddit Demo Post URL** into Section 3 below before submitting on Devpost.
 
 ---
 
@@ -30,9 +25,10 @@ Once uploaded and installed on your test subreddit:
 
 - **Project Name**: INK & GRID
 - **Tagline**: A living 3D designer-toy town where every daily Nonogram solved becomes a collectible sculpture — solo or live co-op on Reddit.
-- **App Listing URL**: *(Pending `npx devvit login` + `npm run upload`)*
-- **Public Reddit Demo Post URL**: *(Pending `npx devvit playtest` / moderator post-create)*
-- **Test Subreddit URL**: *(Pending user test subreddit)*
+- **App Listing URL**: https://developers.reddit.com/apps/picky-bicky
+- **Public Reddit Demo Post URL**: https://www.reddit.com/r/picky_bicky_dev/comments/1yfux8p/ink_grid_daily_coop_nonogram/
+- **Test Subreddit URL**: https://www.reddit.com/r/picky_bicky_dev *(public since 2026-12-09 after Reddit's settings review; <200 members)*
+- **Backup Test Subreddit** (app also installed, post auto-created): https://www.reddit.com/r/InkGridDaily/ — post: https://www.reddit.com/r/InkGridDaily/comments/1yg3vsi/ink_grid_daily_coop_nonogram/
 
 ### Inspiration
 Most web Nonograms are flat black-and-white spreadsheets. We wanted solving a logic puzzle to feel like opening a blind-box toy capsule in a sunlit miniature town: each pavilion opens a mode, tiny toy citizens stroll past doorways, and finishing a grid extrudes your solved pixels into a rotatable 3D collectible.
@@ -58,7 +54,7 @@ Most web Nonograms are flat black-and-white spreadsheets. We wanted solving a lo
 - **Single-Renderer 3D Lifecycle**: `UnifiedSceneManager` reuses one WebGL context across Hub, Daily Atelier, Solo Toy Town, and Co-op Lobby while cleanly disposing `VoxelSculptureStage` on exit.
 
 ### What's Next
-- Complete `devvit login` + `npm run upload` to publish the Interactive Post on Reddit, run multi-user Reddit mobile WebView playtests, and expand the daily bank to 365 days.
+- Run the live Reddit playtest on `r/picky_bicky_dev` (web + mobile WebView), expand the daily bank to 365 days, and grow the community leaderboard.
 
 ### Third-Party Assets & Licenses
 - **Code & 3D Models**: 100% original procedural Three.js geometry and TypeScript code under **MIT License** (`LICENSE`).

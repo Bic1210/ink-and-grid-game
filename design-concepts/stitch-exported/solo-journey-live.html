@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>INK &amp; GRID — Solo Journey 3D World</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&amp;family=Public+Sans:wght@400;600;700;800&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#1844B8",
+            "background-light": "#f6f6f8",
+            "background-dark": "#111521",
+          },
+          fontFamily: {
+            "display": ["Public Sans"]
+          },
+          borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
+        },
+      },
+    }
+  </script>
+<style>
+    :root {
+      --paper: #EAE4D9;
+      --ink: #141414;
+      --cobalt: #1844B8;
+      --terracotta: #D85A32;
+      --ochre: #E2C044;
+      --sage: #6A9B8E;
+    }
+
+    body {
+      background-color: var(--paper);
+      color: var(--ink);
+      font-family: "Public Sans", sans-serif;
+    }
+
+    .font-masthead {
+      font-family: "Space Grotesk", sans-serif;
+    }
+
+    .font-mono-tech {
+      font-family: "JetBrains Mono", monospace;
+    }
+
+    .ink-border {
+      border: 2px solid #141414;
+    }
+
+    .sharp-4 {
+      border-radius: 4px;
+    }
+
+    .toy-building {
+      transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), filter 180ms ease;
+      cursor: pointer;
+    }
+
+    .toy-building:hover {
+      transform: translateY(-6px);
+    }
+
+    .toy-building.is-selected {
+      transform: translateY(-8px);
+      filter: drop-shadow(0 6px 0 #141414);
+    }
+
+    .chapter-btn {
+      transition: background-color 150ms ease, color 150ms ease, transform 150ms ease;
+    }
+
+    .chapter-btn:active {
+      transform: scale(0.98);
+    }
+  </style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.170.0/build/three.module.js"
+  }
+}
+</script>
+</head>
+<body class="min-h-screen w-full overflow-x-hidden flex flex-col justify-between p-4 md:p-6 select-none">
+<!-- 1. TOP-LEFT FLOATING EDITORIAL MASTHEAD (NO FULL-WIDTH BAR) -->
+<header class="w-full flex items-start justify-between pointer-events-none z-20">
+<div class="pointer-events-auto inline-flex flex-col gap-1.5 bg-[#EAE4D9] ink-border sharp-4 px-4 py-3">
+<div class="flex items-center gap-3">
+<h1 class="font-masthead text-2xl md:text-3xl font-bold tracking-tight leading-none text-[#141414]">
+          INK &amp; GRID
+        </h1>
+<span class="font-mono-tech text-[11px] font-bold tracking-widest px-2 py-0.5 ink-border sharp-4 bg-[#E2C044] text-[#141414]">
+          COOP-04
+        </span>
+</div>
+<p class="font-mono-tech text-[11px] md:text-xs tracking-widest text-[#141414]/80">
+        SOLO JOURNEY // 3D ARCHITECTURAL WORLD
+      </p>
+</div>
+</header>
+<!-- 2. CENTER 70% VIEWPORT: UNOBSTRUCTED FRAMED 3D STAGE CONTAINER -->
+<main class="flex-1 flex items-center justify-center my-4 md:my-5">
+<section aria-label="Interactive Spline 3D Architectural Stage" class="relative w-full max-w-7xl h-[675px] min-h-[420px] bg-[#EAE4D9] ink-border sharp-4 flex flex-col justify-between p-5 md:p-8 overflow-hidden" id="spline-3d-stage">
+<!-- Subtle architectural grid registration marks -->
+<div class="flex items-center justify-between font-mono-tech text-[10px] tracking-widest text-[#141414]/50">
+<span>STAGE // 01–05</span>
+<span>EXHIBITION SCALE 1:24</span>
+</div>
+<!-- LIVE SPLINE 3D STAGE (Auto-wired from Spline MCP publish URL) -->
+<div class="relative flex-1 w-full my-2 ink-border sharp-4 overflow-hidden bg-[#EAE4D9]">
+  <div id="three-stage" class="w-full h-full min-h-[420px]"></div>
+</div>
+<!-- Subtle JetBrains Mono caption at bottom-left -->
+<div class="flex items-center justify-between pt-2 border-t border-[#141414]/20">
+<p class="font-mono-tech text-[11px] md:text-xs tracking-wider text-[#141414]/75">
+          SPLINE 3D STAGE // CLICK A BUILDING TO ENTER CHAPTER
+        </p>
+<span class="hidden sm:inline-block font-mono-tech text-[11px] font-bold tracking-wider text-[#1844B8]" id="stage-active-label">
+          SELECTED: 01 STRIPED GABLE
+        </span>
+</div>
+</section>
+</main>
+<!-- 3. BOTTOM PERIPHERAL CHAPTER SELECTOR DOCK -->
+<footer class="w-full max-w-7xl mx-auto flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+<nav aria-label="Chapter Selector" class="grid grid-cols-2 sm:grid-cols-3 lg:flex lg:flex-wrap items-center gap-2.5">
+<button class="chapter-btn ink-border sharp-4 px-3.5 py-2.5 font-mono-tech text-xs font-bold tracking-wider bg-[#141414] text-[#EAE4D9] text-left" data-chapter="0" type="button">
+        01 STRIPED GABLE
+      </button>
+<button class="chapter-btn ink-border sharp-4 px-3.5 py-2.5 font-mono-tech text-xs font-bold tracking-wider bg-[#EAE4D9] text-[#141414] hover:bg-[#E2C044]/40 text-left" data-chapter="1" type="button">
+        02 ARCH PAVILION
+      </button>
+<button class="chapter-btn ink-border sharp-4 px-3.5 py-2.5 font-mono-tech text-xs font-bold tracking-wider bg-[#EAE4D9] text-[#141414] hover:bg-[#E2C044]/40 text-left" data-chapter="2" type="button">
+        03 MODULAR BLOCK
+      </button>
+<button class="chapter-btn ink-border sharp-4 px-3.5 py-2.5 font-mono-tech text-xs font-bold tracking-wider bg-[#EAE4D9] text-[#141414] hover:bg-[#E2C044]/40 text-left" data-chapter="3" type="button">
+        04 MINI VILLAGE
+      </button>
+<button class="chapter-btn ink-border sharp-4 px-3.5 py-2.5 font-mono-tech text-xs font-bold tracking-wider bg-[#EAE4D9] text-[#141414] hover:bg-[#E2C044]/40 text-left" data-chapter="4" type="button">
+        05 OBSERVATORY TOWER
+      </button>
+</nav>
+<button class="ink-border sharp-4 bg-primary text-[#EAE4D9] px-6 py-2.5 font-mono-tech text-xs md:text-sm font-bold tracking-widest flex items-center justify-center gap-2 hover:opacity-95 active:scale-[0.98] transition-transform shrink-0" id="enter-chapter-btn" type="button">
+<span>ENTER CHAPTER</span>
+<span class="material-symbols-outlined text-base" data-icon="arrow_forward">arrow_forward</span>
+</button>
+</footer>
+<script>
+    (function () {
+      const chapters = [
+        "01 STRIPED GABLE",
+        "02 ARCH PAVILION",
+        "03 MODULAR BLOCK",
+        "04 MINI VILLAGE",
+        "05 OBSERVATORY TOWER"
+      ];
+
+      const buildings = document.querySelectorAll(".toy-building");
+      const chapterBtns = document.querySelectorAll(".chapter-btn");
+      const activeLabel = document.getElementById("stage-active-label");
+      const enterBtn = document.getElementById("enter-chapter-btn");
+      let currentIndex = 0;
+
+      function selectChapter(index) {
+        currentIndex = index;
+
+        buildings.forEach((b, i) => {
+          b.classList.toggle("is-selected", i === index);
+        });
+
+        chapterBtns.forEach((btn, i) => {
+          if (i === index) {
+            btn.classList.remove("bg-[#EAE4D9]", "text-[#141414]", "hover:bg-[#E2C044]/40");
+            btn.classList.add("bg-[#141414]", "text-[#EAE4D9]");
+          } else {
+            btn.classList.remove("bg-[#141414]", "text-[#EAE4D9]");
+            btn.classList.add("bg-[#EAE4D9]", "text-[#141414]", "hover:bg-[#E2C044]/40");
+          }
+        });
+
+        if (activeLabel) {
+          activeLabel.textContent = "SELECTED: " + chapters[index];
+        }
+      }
+
+      buildings.forEach((b) => {
+        b.addEventListener("click", () => {
+          selectChapter(Number(b.dataset.chapter));
+        });
+      });
+
+      chapterBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectChapter(Number(btn.dataset.chapter));
+        });
+      });
+
+      enterBtn.addEventListener("click", () => {
+        enterBtn.dataset.activeChapter = chapters[currentIndex];
+      });
+    })();
+  </script>
+<script type="module">
+  import { mountSsemStage } from './ssem-3d-scenes.js';
+  const el = document.getElementById('three-stage');
+  if (el) {
+    mountSsemStage(el, 'assets', {
+      fallbackImage: '../3d-sandbox/fallback-assets.jpg',
+      onSelect(name) {
+        const lbl = document.getElementById('stage-active-label');
+        if (lbl) lbl.textContent = 'SELECTED: ' + name.toUpperCase();
+      }
+    });
+  }
+</script>
+</body></html>

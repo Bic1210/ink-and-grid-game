@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>INK &amp; GRID — Daily Puzzle Mystery Dispenser</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&amp;family=Public+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#1844B8",
+            "background-light": "#f6f6f8",
+            "background-dark": "#111521",
+          },
+          fontFamily: {
+            "display": ["Public Sans"]
+          },
+          borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
+        },
+      },
+    }
+  </script>
+<style>
+    :root {
+      --paper-stone: #EAE4D9;
+      --paper-cream: #FAF7F2;
+      --ink-black: #141414;
+      --cobalt: #1844B8;
+      --terracotta: #D85A32;
+      --ochre: #E5A93C;
+    }
+
+    body {
+      background-color: var(--paper-stone);
+      color: var(--ink-black);
+      font-family: 'Public Sans', sans-serif;
+    }
+
+    .font-grotesk {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    .font-mono-tabular {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ink-border {
+      border: 2px solid var(--ink-black);
+      border-radius: 4px;
+    }
+
+    .ink-shadow {
+      box-shadow: 4px 4px 0px var(--ink-black);
+    }
+
+    .ink-shadow-sm {
+      box-shadow: 2px 2px 0px var(--ink-black);
+    }
+
+    .btn-tactile {
+      transition: transform 120ms ease, box-shadow 120ms ease;
+    }
+
+    .btn-tactile:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 5px 5px 0px var(--ink-black);
+    }
+
+    .btn-tactile:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px var(--ink-black);
+    }
+
+    @keyframes crankSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    @keyframes capsuleJiggle {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      25% { transform: translate(-2px, -3px) rotate(-4deg); }
+      50% { transform: translate(2px, 1px) rotate(4deg); }
+      75% { transform: translate(-1px, 2px) rotate(-2deg); }
+    }
+
+    @keyframes capsuleDrop {
+      0% { transform: translateY(-28px) scale(0.85); opacity: 0; }
+      60% { transform: translateY(3px) scale(1.02); opacity: 1; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    .animate-crank {
+      animation: crankSpin 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .animate-jiggle {
+      animation: capsuleJiggle 0.45s ease-in-out 2;
+    }
+
+    .animate-drop {
+      animation: capsuleDrop 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen w-full flex items-center justify-center p-5 md:p-8 lg:p-10 selection:bg-[#1844B8] selection:text-[#FAF7F2]">
+<!-- Asymmetric 2-Column Exhibition Spread -->
+<main class="w-full max-w-[1380px] lg:h-[calc(100vh-5rem)] min-h-[640px] flex flex-col lg:flex-row gap-6 lg:gap-8">
+<!-- LEFT 58% VIEWPORT: Framed 3D Stage Container -->
+<section aria-label="Interactive 3D Capsule Dispenser Stage" class="w-full lg:w-[58%] min-h-[440px] lg:h-full bg-[#EAE4D9] ink-border relative flex flex-col justify-between overflow-hidden p-5 md:p-7" id="spline-3d-stage">
+<!-- Subtle Architectural Grid Backdrop -->
+<div class="absolute inset-0 pointer-events-none opacity-[0.18]" style="background-image: linear-gradient(to right, #141414 1px, transparent 1px), linear-gradient(to bottom, #141414 1px, transparent 1px); background-size: 36px 36px;"></div>
+<!-- Stage Top Metadata -->
+<div class="relative z-10 flex items-center justify-between">
+<div class="bg-[#FAF7F2] ink-border px-2.5 py-1 font-mono-tabular text-[11px] font-bold tracking-wider uppercase">
+          STAGE 01 // CAPSULE DISPENSER
+        </div>
+<div class="font-mono-tabular text-[11px] font-medium tracking-wider uppercase text-[#141414]/75">
+          INK &amp; GRID EDITION
+        </div>
+</div>
+<!-- Centerpiece: Chubby Cobalt & Cream Architectural Capsule Dispenser -->
+<div class="relative z-10 flex-1 flex items-center justify-center my-4">
+<div class="relative w-[290px] sm:w-[330px] flex flex-col items-center select-none">
+<!-- Top Cap -->
+<div class="w-24 h-4 bg-[#1844B8] ink-border -mb-[2px] z-20"></div>
+<!-- Clear Dome with Mystery Capsules -->
+<div class="w-[240px] sm:w-[268px] h-[195px] bg-[#FAF7F2]/65 ink-border relative overflow-hidden flex items-end justify-center z-10" style="border-top-left-radius: 120px; border-top-right-radius: 120px;">
+<!-- Glass Reflection Highlight -->
+<div class="absolute top-5 left-6 w-4 h-20 bg-[#FAF7F2]/80 -rotate-12 pointer-events-none" style="border-radius: 2px;"></div>
+<!-- Mystery Capsules Cluster -->
+<div class="relative w-full h-full flex items-end justify-center pb-2" id="capsule-cluster">
+<!-- Back Row -->
+<div class="absolute bottom-14 left-8 w-12 h-12 rounded-full ink-border bg-[#E5A93C] overflow-hidden">
+<div class="w-full h-1/2 bg-[#FAF7F2] border-b-2 border-[#141414]"></div>
+</div>
+<div class="absolute bottom-16 right-9 w-12 h-12 rounded-full ink-border bg-[#1844B8] overflow-hidden rotate-12">
+<div class="w-full h-1/2 bg-[#FAF7F2] border-b-2 border-[#141414]"></div>
+</div>
+<div class="absolute bottom-20 left-24 w-11 h-11 rounded-full ink-border bg-[#D85A32] overflow-hidden -rotate-6">
+<div class="w-full h-1/2 bg-[#FAF7F2] border-b-2 border-[#141414]"></div>
+</div>
+<!-- Middle Row -->
+<div class="absolute bottom-5 left-5 w-14 h-14 rounded-full ink-border bg-[#1844B8] overflow-hidden -rotate-12">
+<div class="w-full h-1/2 bg-[#FAF7F2] border-b-2 border-[#141414]"></div>
+</div>
+<div class="absolute bottom-6 right-5 w-14 h-14 rounded-full ink-border bg-[#D85A32] overflow-hidden rotate-12">
+<div class="w-full h-1/2 bg-[#FAF7F2] border-b-2 border-[#141414]"></div>
+</div>
+<div class="absolute bottom-8 left-[102px] w-14 h-14 rounded-full ink-border bg-[#FAF7F2] overflow-hidden rotate-6">
+<div class="w-full h-1/2 bg-[#E5A93C] border-b-2 border-[#141414]"></div>
+</div>
+<!-- Front Row -->
+<div class="absolute -bottom-1 left-14 w-14 h-14 rounded-full ink-border bg-[#D85A32] overflow-hidden rotate-45">
+<div class="w-full h-1/2 bg-[#FAF7F2] border-b-2 border-[#141414]"></div>
+</div>
+<div class="absolute -bottom-2 right-14 w-14 h-14 rounded-full ink-border bg-[#E5A93C] overflow-hidden -rotate-12">
+<div class="w-full h-1/2 bg-[#1844B8] border-b-2 border-[#141414]"></div>
+</div>
+</div>
+</div>
+<!-- Collar Band (Cream) -->
+<div class="w-[264px] sm:w-[292px] h-7 bg-[#FAF7F2] ink-border -mt-[2px] z-20 flex items-center justify-between px-4">
+<span class="w-2 h-2 bg-[#141414]"></span>
+<span class="font-mono-tabular text-[10px] font-bold tracking-widest uppercase">UNIT // 04</span>
+<span class="w-2 h-2 bg-[#141414]"></span>
+</div>
+<!-- Main Chubby Cobalt Body -->
+<div class="w-[252px] sm:w-[280px] bg-[#1844B8] ink-border -mt-[2px] p-5 flex flex-col items-center gap-4 ink-shadow z-10">
+<!-- Cream Control Plate -->
+<div class="w-full bg-[#FAF7F2] ink-border p-4 flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-mono-tabular text-[10px] font-bold uppercase tracking-wider text-[#141414]/70">TURN DIAL</span>
+<span class="font-grotesk text-sm font-bold uppercase">15x15</span>
+</div>
+<!-- Interactive Terracotta Turn-Dial -->
+<button aria-label="Turn dispenser dial" class="w-16 h-16 rounded-full bg-[#D85A32] ink-border flex items-center justify-center cursor-pointer hover:brightness-105 active:scale-95 transition-transform ink-shadow-sm" id="dispenser-dial" type="button">
+<div class="w-11 h-3 bg-[#FAF7F2] ink-border flex items-center justify-between px-1">
+<span class="w-1.5 h-1.5 bg-[#141414]"></span>
+<span class="w-1.5 h-1.5 bg-[#141414]"></span>
+</div>
+</button>
+</div>
+<!-- Dispense Chute -->
+<div class="w-full flex items-center justify-between gap-3">
+<div class="flex-1 h-16 bg-[#141414] ink-border relative flex items-center justify-center overflow-hidden">
+<div class="w-[90%] h-10 bg-[#262626] border border-[#FAF7F2]/20 flex items-center justify-center">
+<div class="hidden w-8 h-8 rounded-full ink-border bg-[#D85A32] overflow-hidden" id="dropped-capsule">
+<div class="w-full h-1/2 bg-[#FAF7F2] border-b-2 border-[#141414]"></div>
+</div>
+</div>
+</div>
+<div class="w-10 h-16 bg-[#FAF7F2] ink-border flex flex-col items-center justify-center gap-1">
+<span class="w-4 h-0.5 bg-[#141414]"></span>
+<span class="w-4 h-0.5 bg-[#141414]"></span>
+<span class="w-4 h-0.5 bg-[#141414]"></span>
+</div>
+</div>
+</div>
+<!-- Base Pedestal -->
+<div class="w-[276px] sm:w-[304px] h-5 bg-[#FAF7F2] ink-border -mt-[2px] z-0"></div>
+</div>
+</div>
+<!-- Stage Bottom Metadata -->
+<div class="relative z-10 flex items-center justify-between">
+<span class="font-mono-tabular text-[11px] uppercase tracking-wider text-[#141414]/80">
+          CLICK DIAL OR CRANK TO DISPENSE
+        </span>
+<span class="font-mono-tabular text-[11px] font-bold uppercase tracking-wider bg-[#FAF7F2] ink-border px-2 py-0.5" id="stage-status-readout">
+          READY
+        </span>
+</div>
+</section>
+<!-- RIGHT 42% VIEWPORT: Editorial Folio -->
+<aside class="w-full lg:w-[42%] lg:h-full bg-[#FAF7F2] ink-border ink-shadow p-6 md:p-8 flex flex-col justify-between gap-6">
+<!-- Top Editorial Header -->
+<div class="flex flex-col gap-3">
+<div class="flex items-center justify-between border-b-2 border-[#141414] pb-3">
+<span class="font-mono-tabular text-xs font-bold tracking-widest uppercase">
+            DAILY EXHIBIT // 12.07
+          </span>
+<span class="font-mono-tabular text-xs font-medium tracking-wider uppercase text-[#141414]/70">
+            SPECIMEN #042
+          </span>
+</div>
+<h1 class="font-grotesk text-3xl sm:text-4xl font-bold tracking-tight uppercase leading-[1.02] pt-1">
+          MYSTERY BLUEPRINT
+        </h1>
+<!-- Rectangular Sharp-Cornered Status Stamp (No Rounded Pill) -->
+<div class="pt-1">
+<span class="inline-block bg-[#EAE4D9] ink-border px-3 py-1.5 font-mono-tabular text-xs font-bold tracking-wider uppercase" id="status-stamp">
+            SEALED // 15x15 NONOGRAM
+          </span>
+</div>
+</div>
+<!-- Middle Section: Compact Puzzle Clues Preview & Reward Slot -->
+<div class="flex flex-col gap-4 my-auto">
+<div class="bg-[#EAE4D9] ink-border p-4 flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<span class="font-mono-tabular text-[11px] font-bold uppercase tracking-wider">
+              CLUE MATRIX PREVIEW
+            </span>
+<span class="font-mono-tabular text-[11px] uppercase text-[#141414]/75">
+              DIFFICULTY: III
+            </span>
+</div>
+<!-- Mini Nonogram Grid + Clue Numbers -->
+<div class="flex items-center gap-4">
+<div class="grid grid-cols-6 gap-0 bg-[#FAF7F2] ink-border p-1.5 font-mono-tabular text-[10px] leading-none">
+<!-- Top Clues -->
+<div></div>
+<div class="w-5 h-5 flex items-center justify-center font-bold">2</div>
+<div class="w-5 h-5 flex items-center justify-center font-bold">4</div>
+<div class="w-5 h-5 flex items-center justify-center font-bold">1</div>
+<div class="w-5 h-5 flex items-center justify-center font-bold">4</div>
+<div class="w-5 h-5 flex items-center justify-center font-bold">2</div>
+<!-- Row 1 -->
+<div class="w-5 h-5 flex items-center justify-center font-bold">1 1</div>
+<div class="w-5 h-5 border border-[#141414] bg-[#FAF7F2]"></div>
+<div class="w-5 h-5 border border-[#141414] bg-[#1844B8]"></div>
+<div class="w-5 h-5 border border-[#141414] bg-[#FAF7F2]"></div>
+<div class="w-5 h-5 border border-[#141414] bg-[#1844B8]"></div>
+<div class="w-5 h-5 border border-[#141414] bg-[#FAF7F2]"></div>
+<!-- Row 2 -->
+<div class="w-5 h-5 flex items-center justify-center font-bold">5</div>
+<div class="w-5 h-5 border border-[#141414] bg-[#1844B8]"></div>
+<div class="w-5 h-5 border border-[#141414] bg-[#1844B8]"></div>
+<div class="w-5 h-5 border border-[#141414] bg-[#1844B8]"></div>
+<div class="w-5 h-5 border border-[#141414] bg-[#1844B8]"></div>
+<div class="w-5 h-5 border border-[#141414] bg-[#1844B8]"></div>
+<!-- Row 3 -->
+<div class="w-5 h-5 flex items-center justify-center font-bold">3</div>
+<div class="w-5 h-5 border border-[#141414] bg-[#FAF7F2]"></div>
+<div class="w-5 h-5 border border-[#141414] bg-[#1844B8]"></div>
+<div class="w-5 h-5 border border-[#141414] bg-[#1844B8]"></div>
+<div class="w-5 h-5 border border-[#141414] bg-[#1844B8]"></div>
+<div class="w-5 h-5 border border-[#141414] bg-[#FAF7F2]"></div>
+<!-- Row 4 -->
+<div class="w-5 h-5 flex items-center justify-center font-bold">1 1</div>
+<div class="w-5 h-5 border border-[#141414] bg-[#1844B8]"></div>
+<div class="w-5 h-5 border border-[#141414] bg-[#FAF7F2]"></div>
+<div class="w-5 h-5 border border-[#141414] bg-[#FAF7F2]"></div>
+<div class="w-5 h-5 border border-[#141414] bg-[#FAF7F2]"></div>
+<div class="w-5 h-5 border border-[#141414] bg-[#1844B8]"></div>
+</div>
+<!-- Reward Slot -->
+<div class="flex-1 flex flex-col justify-between gap-2 bg-[#FAF7F2] ink-border p-3">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">deployed_code</span>
+<span class="font-mono-tabular text-[10px] font-bold uppercase tracking-wider">REWARD SLOT</span>
+</div>
+<p class="font-mono-tabular text-[11px] leading-snug font-medium uppercase">
+                SOLVE TO UNLOCK TODAY'S ARCHITECTURAL COLLECTIBLE
+              </p>
+</div>
+</div>
+</div>
+</div>
+<!-- Bottom Action Blocks -->
+<div class="flex flex-col gap-3">
+<button class="w-full bg-[#D85A32] text-[#FAF7F2] ink-border ink-shadow btn-tactile py-4 px-5 flex items-center justify-between cursor-pointer" id="crank-btn" type="button">
+<span class="font-grotesk text-base font-bold tracking-wide uppercase">
+            CRANK &amp; SOLVE DAILY
+          </span>
+<span class="material-symbols-outlined text-[22px]">arrow_forward</span>
+</button>
+<button class="w-full bg-[#FAF7F2] text-[#141414] ink-border ink-shadow-sm btn-tactile py-3.5 px-5 flex items-center justify-between cursor-pointer" id="cabinet-btn" type="button">
+<span class="font-mono-tabular text-xs font-bold tracking-wider uppercase">
+            OPEN COLLECTIBLE CABINET
+          </span>
+<span class="material-symbols-outlined text-[20px]">grid_view</span>
+</button>
+</div>
+</aside>
+</main>
+<!-- Collectible Cabinet Modal -->
+<div aria-labelledby="cabinet-title" aria-modal="true" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#141414]/60 p-4" id="cabinet-modal" role="dialog">
+<div class="w-full max-w-lg bg-[#FAF7F2] ink-border ink-shadow p-6 flex flex-col gap-5">
+<div class="flex items-center justify-between border-b-2 border-[#141414] pb-3">
+<div>
+<span class="font-mono-tabular text-[10px] font-bold uppercase tracking-widest text-[#141414]/70">ARCHIVE // SSEM FESTA</span>
+<h2 class="font-grotesk text-2xl font-bold uppercase" id="cabinet-title">COLLECTIBLE CABINET</h2>
+</div>
+<button aria-label="Close cabinet" class="w-9 h-9 bg-[#EAE4D9] ink-border flex items-center justify-center cursor-pointer hover:bg-[#D85A32] hover:text-[#FAF7F2] transition-colors" id="close-cabinet" type="button">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<div class="grid grid-cols-3 gap-3">
+<div class="bg-[#EAE4D9] ink-border p-3 flex flex-col items-center gap-2 text-center">
+<div class="w-10 h-10 bg-[#1844B8] ink-border"></div>
+<span class="font-mono-tabular text-[10px] font-bold uppercase">01 // MONOLITH</span>
+</div>
+<div class="bg-[#EAE4D9] ink-border p-3 flex flex-col items-center gap-2 text-center">
+<div class="w-10 h-10 bg-[#D85A32] ink-border"></div>
+<span class="font-mono-tabular text-[10px] font-bold uppercase">02 // ARCHWAY</span>
+</div>
+<div class="bg-[#FAF7F2] ink-border p-3 flex flex-col items-center justify-center gap-1 text-center opacity-60">
+<span class="material-symbols-outlined text-[22px]">lock</span>
+<span class="font-mono-tabular text-[10px] font-bold uppercase">03 // SEALED</span>
+</div>
+</div>
+</div>
+</div>
+<script>
+    (function () {
+      const dial = document.getElementById('dispenser-dial');
+      const crankBtn = document.getElementById('crank-btn');
+      const cluster = document.getElementById('capsule-cluster');
+      const dropped = document.getElementById('dropped-capsule');
+      const statusStamp = document.getElementById('status-stamp');
+      const stageReadout = document.getElementById('stage-status-readout');
+
+      const cabinetBtn = document.getElementById('cabinet-btn');
+      const cabinetModal = document.getElementById('cabinet-modal');
+      const closeCabinet = document.getElementById('close-cabinet');
+
+      let isCranking = false;
+
+      function triggerDispense() {
+        if (isCranking) return;
+        isCranking = true;
+
+        dial.classList.remove('animate-crank');
+        cluster.classList.remove('animate-jiggle');
+        dropped.classList.add('hidden');
+        dropped.classList.remove('animate-drop');
+
+        void dial.offsetWidth;
+
+        dial.classList.add('animate-crank');
+        cluster.classList.add('animate-jiggle');
+        stageReadout.textContent = 'DISPENSING...';
+        statusStamp.textContent = 'CRANKING // 15x15 NONOGRAM';
+
+        setTimeout(() => {
+          dropped.classList.remove('hidden');
+          dropped.classList.add('animate-drop');
+          stageReadout.textContent = 'CAPSULE READY';
+          statusStamp.textContent = 'UNLOCKED // READY TO SOLVE';
+          isCranking = false;
+        }, 650);
+      }
+
+      dial.addEventListener('click', triggerDispense);
+      crankBtn.addEventListener('click', triggerDispense);
+
+      cabinetBtn.addEventListener('click', () => {
+        cabinetModal.classList.remove('hidden');
+        cabinetModal.classList.add('flex');
+      });
+
+      closeCabinet.addEventListener('click', () => {
+        cabinetModal.classList.add('hidden');
+        cabinetModal.classList.remove('flex');
+      });
+
+      cabinetModal.addEventListener('click', (e) => {
+        if (e.target === cabinetModal) {
+          cabinetModal.classList.add('hidden');
+          cabinetModal.classList.remove('flex');
+        }
+      });
+    })();
+  </script>
+</body></html>

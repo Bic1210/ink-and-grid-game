@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>INK &amp; GRID — Unified Desktop &amp; Mobile 3D Experience</title>
+  <style>
+    :root { --bg: #EAE4D9; --paper: #FAF7F2; --ink: #141414; --cobalt: #1844B8; --terracotta: #D85A32; --ochre: #DFC662; --sage: #6F9D95; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Space Grotesk', system-ui, sans-serif; background: var(--bg); color: var(--ink); padding: 28px; }
+    .wrap { max-width: 1180px; margin: 0 auto; }
+    header { border: 2px solid var(--ink); background: var(--paper); padding: 22px; border-radius: 4px; margin-bottom: 22px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.8rem; }
+    .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+    .panel { border: 2px solid var(--ink); background: var(--paper); padding: 20px; border-radius: 4px; }
+    .panel h2 { margin-bottom: 12px; font-size: 1.25rem; border-bottom: 2px solid var(--ink); padding-bottom: 8px; }
+    .list { display: flex; flex-direction: column; gap: 8px; }
+    a.item { display: flex; justify-content: space-between; align-items: center; text-decoration: none; color: var(--ink); border: 2px solid var(--ink); padding: 10px 12px; border-radius: 4px; font-weight: 600; background: #fff; }
+    a.item:hover { background: var(--cobalt); color: #fff; }
+    .badge { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; padding: 2px 6px; border: 1.5px solid var(--ink); border-radius: 4px; background: var(--ochre); color: var(--ink); }
+    .cta { display: inline-block; text-decoration: none; border: 2px solid var(--ink); background: var(--cobalt); color: #fff; padding: 10px 16px; border-radius: 4px; font-weight: 700; }
+    .cta.alt { background: var(--terracotta); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <div class="mono">INK &amp; GRID // UNIFIED STITCH + THREE.JS 3D</div>
+        <h1>Desktop (11) &amp; Mobile (6) Interconnected Experience</h1>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a class="cta" href="./stitch_ink_grid_interface_design/ink_grid_world_hub_desktop/code.html">LAUNCH DESKTOP HUB</a>
+        <a class="cta alt" href="./stitch_ink_grid_interface_design/ink_grid_the_daily_atelier_mobile/code.html">LAUNCH MOBILE FLOW</a>
+      </div>
+    </header>
+    <div class="cols">
+      <section class="panel">
+        <h2>DESKTOP FLOW (11 PAGES)</h2>
+        <div class="list">
+          <a class="item" href="./stitch_ink_grid_interface_design/ink_grid_world_hub_desktop/code.html"><span>01. World Hub (5 Buildings)</span><span class="badge">3D</span></a>
+          <a class="item" href="./stitch_ink_grid_interface_design/ink_grid_the_daily_atelier_desktop/code.html"><span>02. The Daily Atelier</span><span class="badge">3D</span></a>
+          <a class="item" href="./stitch_ink_grid_interface_design/ink_grid_daily_puzzle_archive_desktop/code.html"><span>03. Daily Puzzle Archive</span><span class="badge">CALENDAR</span></a>
+          <a class="item" href="./stitch_ink_grid_interface_design/ink_grid_solo_journey_chapter_courtyard/code.html"><span>04. Solo Journey Courtyard</span><span class="badge">3D</span></a>
+          <a class="item" href="./stitch_ink_grid_interface_design/ink_grid_solo_journey_whimsical_toy_town/code.html"><span>05. Solo Journey Toy Town</span><span class="badge">3D + PAWN</span></a>
+          <a class="item" href="./stitch_ink_grid_interface_design/ink_grid_multiplayer_room_lobby_desktop/code.html"><span>06. Multiplayer Room Lobby</span><span class="badge">3D</span></a>
+          <a class="item" href="./stitch_ink_grid_interface_design/ink_grid_co_op_nonogram_pavilion_edition/code.html"><span>07. Co-op Nonogram</span><span class="badge">GAME</span></a>
+          <a class="item" href="./stitch_ink_grid_interface_design/ink_grid_co_op_nonogram_portal_transition/code.html"><span>08. Co-op Portal (96%)</span><span class="badge">PORTAL</span></a>
+          <a class="item" href="./stitch_ink_grid_interface_design/ink_grid_exhibition_folio_completed/code.html"><span>09. Exhibition Folio (Completed)</span><span class="badge">REVEAL</span></a>
+          <a class="item" href="./stitch_ink_grid_interface_design/ink_grid_community_world_desktop/code.html"><span>10. Community World</span><span class="badge">GALLERY</span></a>
+          <a class="item" href="./stitch_ink_grid_interface_design/ink_grid_architect_s_studio_desktop/code.html"><span>11. Architect's Studio</span><span class="badge">EDITOR</span></a>
+        </div>
+      </section>
+      <section class="panel">
+        <h2>MOBILE FLOW (6 PAGES)</h2>
+        <div class="list">
+          <a class="item" href="./stitch_ink_grid_interface_design/ink_grid_the_daily_atelier_mobile/code.html"><span>01. Daily Atelier (Mobile)</span><span class="badge">3D</span></a>
+          <a class="item" href="./stitch_ink_grid_interface_design/ink_grid_daily_puzzle_archive_mobile/code.html"><span>02. Daily Archive (Mobile)</span><span class="badge">CALENDAR</span></a>
+          <a class="item" href="./stitch_ink_grid_interface_design/ink_grid_solo_journey_mobile_whimsical_toy_town/code.html"><span>03. Solo Toy Town (Mobile)</span><span class="badge">3D + PAWN</span></a>
+          <a class="item" href="./stitch_ink_grid_interface_design/ink_grid_co_op_nonogram_mobile_pavilion_edition/code.html"><span>04. Co-op Nonogram (Mobile)</span><span class="badge">GAME</span></a>
+          <a class="item" href="./stitch_ink_grid_interface_design/ink_grid_exhibition_folio_mobile/code.html"><span>05. Exhibition Folio (Mobile)</span><span class="badge">REVEAL</span></a>
+          <a class="item" href="./stitch_ink_grid_interface_design/ink_grid_community_world_mobile/code.html"><span>06. Community World (Mobile)</span><span class="badge">GALLERY</span></a>
+        </div>
+      </section>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,404 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>INK &amp; GRID — Daily Puzzle Archive (Desktop)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'cobalt-blue': '#0B57C2',
+        'terracotta-orange': '#D95932',
+        'sage-green': '#4E8C6F',
+        'mustard-yellow': '#F0B429',
+        'warm-ivory': '#F6F1E7',
+        'ink-charcoal': '#1E1B15',
+        'player-1': '#0B57C2',
+        'player-2': '#D95932',
+        'player-3': '#2A694F',
+        'player-4': '#BA8800',
+        'light-primary': '#004096',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0B57C2',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#A93712',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFDBD1',
+        'light-on-secondary-container': '#671800',
+        'light-tertiary': '#064F36',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#BEFFDC',
+        'light-on-tertiary-container': '#003825',
+        'light-mustard': '#7B5900',
+        'light-on-mustard': '#FFFFFF',
+        'light-mustard-container': '#FFDEA4',
+        'light-on-mustard-container': '#261900',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FFF9EE',
+        'light-on-background': '#1E1B15',
+        'light-surface': '#FFF9EE',
+        'light-surface-dim': '#DFD9CE',
+        'light-surface-bright': '#FFF9EE',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F9F3E8',
+        'light-surface-container': '#F3EDE2',
+        'light-surface-container-high': '#EEE7DC',
+        'light-surface-container-highest': '#E8E2D7',
+        'light-on-surface': '#1E1B15',
+        'light-surface-variant': '#DFE2F2',
+        'light-on-surface-variant': '#424653',
+        'light-outline': '#737784',
+        'light-outline-variant': '#C2C6D5',
+        'light-inverse-surface': '#333029',
+        'light-inverse-on-surface': '#F6F0E5',
+        'light-inverse-primary': '#AFC6FF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Playfair Display"', 'sans-serif'],
+        'headline': ['"Playfair Display"', 'sans-serif'],
+        'title': ['"Raleway"', 'sans-serif'],
+        'body': ['"Raleway"', 'sans-serif'],
+        'label': ['"Raleway"', 'sans-serif'],
+        'clue': ['"Red Hat Mono"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '60px', letterSpacing: '-1.0px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.4px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.6px', fontWeight: '700' }],
+        'clue-num': ['13px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '700' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&amp;family=Raleway:wght@500;600;700&amp;family=Red+Hat+Mono:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="min-h-[1024px] flex flex-col bg-light-surface text-light-on-surface font-body antialiased selection:bg-mustard-yellow selection:text-ink-charcoal" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Architectural Header (Consistent Shell) -->
+  <header class="relative z-20 w-full bg-light-surface border-b-2 border-ink-charcoal">
+    <div class="flex justify-between items-stretch w-full px-gutter-lg max-w-[1440px] mx-auto">
+      <div class="flex items-center gap-gutter-xl py-gutter-md">
+        <a href="../world-hub/WorldHubDesktop.html" class="flex items-center gap-gutter-sm font-headline text-headline-md text-ink-charcoal tracking-tight">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="2" y="2" width="9" height="9" rx="2" fill="#0B57C2" stroke="#1E1B15" stroke-width="2"></rect>
+            <rect x="13" y="2" width="9" height="9" rx="2" fill="#F0B429" stroke="#1E1B15" stroke-width="2"></rect>
+            <rect x="2" y="13" width="9" height="9" rx="2" fill="#D95932" stroke="#1E1B15" stroke-width="2"></rect>
+            <rect x="13" y="13" width="9" height="9" rx="2" fill="#1E1B15" stroke="#1E1B15" stroke-width="2"></rect>
+          </svg>
+          <span data-design-text-token="headline-md">INK &amp; GRID</span>
+        </a>
+
+        <nav aria-label="Primary Navigation" class="hidden md:flex items-center gap-gutter-lg border-l-2 border-ink-charcoal pl-gutter-xl">
+          <a href="../world-hub/WorldHubDesktop.html" class="font-mono text-mono-sm uppercase text-light-on-surface-variant hover:text-ink-charcoal transition-colors duration-state-change">
+            <span data-design-text-token="mono-sm">EXHIBITION</span>
+          </a>
+          <a href="../daily-atelier/DailyAtelierDesktop.html" class="font-mono text-mono-sm uppercase text-light-primary border-b-2 border-light-primary pb-0.5">
+            <span data-design-text-token="mono-sm">DAILY ATELIER</span>
+          </a>
+          <a href="../solo-journey/SoloJourneyDesktop.html" class="font-mono text-mono-sm uppercase text-light-on-surface-variant hover:text-ink-charcoal transition-colors duration-state-change">
+            <span data-design-text-token="mono-sm">SOLO JOURNEY</span>
+          </a>
+          <a href="../architect-studio/ArchitectStudioDesktop.html" class="font-mono text-mono-sm uppercase text-light-on-surface-variant hover:text-ink-charcoal transition-colors duration-state-change">
+            <span data-design-text-token="mono-sm">STUDIO</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="flex items-stretch border-l-2 border-ink-charcoal">
+        <span class="hidden sm:flex items-center gap-gutter-xs px-gutter-md bg-light-mustard-container text-light-on-mustard-container font-mono text-mono-sm uppercase border-r-2 border-ink-charcoal tabular-nums">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">local_fire_department</span>
+          <span data-design-text-token="mono-sm">7 DAY STREAK</span>
+        </span>
+        <a href="../world-hub/WorldHubDesktop.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Return to World Courtyard" class="inline-flex items-center justify-center px-gutter-md bg-light-surface-container-lowest text-ink-charcoal hover:bg-light-surface-container border-r-2 border-ink-charcoal transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">grid_view</span>
+        </a>
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Open settings" class="inline-flex items-center justify-center px-gutter-md bg-light-surface-container-lowest text-ink-charcoal hover:bg-light-surface-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">tune</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Archive Display Cabinet -->
+  <main class="relative flex-1 w-full bg-light-surface-container-low px-gutter-xl py-gutter-lg">
+    <div class="max-w-[1360px] mx-auto flex flex-col gap-gutter-lg">
+
+      <!-- Top Bar: Back to Today + Month/Year Controls + Collection Progress -->
+      <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <a href="../daily-atelier/DailyAtelierDesktop.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-lg bg-light-surface-container-lowest text-ink-charcoal border-2 border-ink-charcoal shadow-[3px_3px_0px_0px_#1E1B15] hover:-translate-y-0.5 transition-transform duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+            <span data-design-text-token="label-lg" class="font-body text-label-lg">Daily Atelier</span>
+          </a>
+
+          <div>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-primary block">COLLECTIBLE DISPLAY CABINET</span>
+            <h1 data-design-text-token="headline-lg" class="font-display text-headline-lg text-ink-charcoal">
+              Daily Archive
+            </h1>
+          </div>
+        </div>
+
+        <!-- Month Navigation & Collection Counter -->
+        <div class="flex items-center gap-gutter-md">
+          <div class="flex items-center gap-gutter-xs bg-light-surface-container-lowest px-gutter-sm py-1.5 rounded-xl border-2 border-ink-charcoal shadow-[3px_3px_0px_0px_#1E1B15]">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-tertiary px-gutter-sm tabular-nums">4 / 6 UNLOCKED</span>
+          </div>
+
+          <div class="flex items-center gap-gutter-xs bg-light-surface-container-lowest p-1.5 rounded-xl border-2 border-ink-charcoal shadow-[3px_3px_0px_0px_#1E1B15]">
+            <button type="button" id="prev-month" aria-label="Previous month" class="inline-flex items-center justify-center w-9 h-9 rounded-lg hover:bg-light-surface-container text-ink-charcoal">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">chevron_left</span>
+            </button>
+            <span id="month-label" data-design-text-token="title-md" class="font-display text-title-md text-ink-charcoal px-gutter-md min-w-[148px] text-center">December 2026</span>
+            <button type="button" id="next-month" aria-label="Next month" class="inline-flex items-center justify-center w-9 h-9 rounded-lg hover:bg-light-surface-container text-ink-charcoal">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">chevron_right</span>
+            </button>
+            <button type="button" id="jump-today" class="px-gutter-md py-1.5 rounded-lg bg-light-primary text-light-on-primary font-mono text-mono-sm uppercase ml-gutter-xs">Today</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Split: 7-Column Display Cabinet (Left 8 cols) + Selected Day Detail (Right 4 cols) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+
+        <!-- Collectible Toy Display Cabinet (7-Column Calendar) -->
+        <section aria-label="Monthly Collectible Calendar" class="lg:col-span-8 bg-light-surface-container-lowest border-2 border-ink-charcoal rounded-xl p-gutter-lg shadow-[6px_6px_0px_0px_#1E1B15]">
+          <!-- Weekday Header -->
+          <div class="grid grid-cols-7 gap-gutter-sm mb-gutter-sm text-center">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-on-surface-variant">MON</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-on-surface-variant">TUE</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-on-surface-variant">WED</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-on-surface-variant">THU</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-on-surface-variant">FRI</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-on-surface-variant">SAT</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-on-surface-variant">SUN</span>
+          </div>
+
+          <!-- Calendar Grid (Populated via JS for clean interactivity) -->
+          <div id="calendar-grid" class="grid grid-cols-7 gap-gutter-sm"></div>
+
+          <!-- Legend -->
+          <div class="flex flex-wrap items-center gap-gutter-lg mt-gutter-md pt-gutter-md border-t-2 border-ink-charcoal/10">
+            <div class="flex items-center gap-gutter-xs">
+              <span class="w-3 h-3 rounded-full bg-sage-green border border-ink-charcoal inline-block"></span>
+              <span data-design-text-token="label-sm" class="font-body text-label-sm uppercase text-light-on-surface-variant">Collected</span>
+            </div>
+            <div class="flex items-center gap-gutter-xs">
+              <span class="w-3 h-3 rounded-full bg-mustard-yellow border border-ink-charcoal inline-block"></span>
+              <span data-design-text-token="label-sm" class="font-body text-label-sm uppercase text-light-on-surface-variant">In Progress</span>
+            </div>
+            <div class="flex items-center gap-gutter-xs">
+              <span class="w-3 h-3 rounded-full bg-cobalt-blue border border-ink-charcoal inline-block"></span>
+              <span data-design-text-token="label-sm" class="font-body text-label-sm uppercase text-light-on-surface-variant">Today / Unopened</span>
+            </div>
+            <div class="flex items-center gap-gutter-xs">
+              <span class="w-3 h-3 rounded-full bg-light-surface-dim border border-light-outline inline-block"></span>
+              <span data-design-text-token="label-sm" class="font-body text-label-sm uppercase text-light-on-surface-variant">Future Parcel</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Selected Date Detail Placard -->
+        <aside class="lg:col-span-4 bg-light-surface-container-lowest border-2 border-ink-charcoal rounded-xl p-gutter-lg shadow-[6px_6px_0px_0px_#1E1B15] flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between">
+            <span id="detail-date" data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-primary tabular-nums">DEC 06, 2026 · NO. 142</span>
+            <span id="detail-status" data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase px-gutter-sm py-0.5 rounded-full bg-light-mustard-container text-light-on-mustard-container border border-ink-charcoal">TODAY</span>
+          </div>
+
+          <!-- Miniature Display Box -->
+          <div id="detail-preview" class="w-full h-[210px] rounded-xl bg-light-surface-container-low border-2 border-ink-charcoal flex items-center justify-center p-gutter-md">
+            <!-- SVG injected dynamically -->
+          </div>
+
+          <div>
+            <h2 id="detail-title" data-design-text-token="headline-md" class="font-display text-headline-md text-ink-charcoal">
+              Mystery Parcel No. 142
+            </h2>
+            <p id="detail-meta" data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-on-surface-variant mt-gutter-xs tabular-nums">
+              15 × 15 · MEDIUM DIFFICULTY
+            </p>
+          </div>
+
+          <button id="detail-cta" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md rounded-lg bg-light-primary text-light-on-primary border-2 border-ink-charcoal shadow-[4px_4px_0px_0px_#1E1B15] hover:-translate-y-0.5 transition-transform duration-state-change">
+            <span id="detail-cta-icon" class="material-symbols-outlined text-title-md" aria-hidden="true">play_arrow</span>
+            <span id="detail-cta-label" data-design-text-token="label-lg" class="font-body text-label-lg">Play Today&#39;s Puzzle</span>
+          </button>
+        </aside>
+
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const toyIcons = {
+      cottage: `<svg viewBox="0 0 64 64" class="w-10 h-10"><rect x="14" y="28" width="36" height="24" rx="6" fill="#FFF9EE" stroke="#1E1B15" stroke-width="2.5"/><path d="M10,30 Q32,10 54,30 Z" fill="#0B57C2" stroke="#1E1B15" stroke-width="2.5"/><rect x="27" y="36" width="10" height="16" rx="5" fill="#D95932" stroke="#1E1B15" stroke-width="2"/></svg>`,
+      mushroom: `<svg viewBox="0 0 64 64" class="w-10 h-10"><rect x="20" y="32" width="24" height="20" rx="8" fill="#FFF9EE" stroke="#1E1B15" stroke-width="2.5"/><path d="M10,34 Q32,8 54,34 Z" fill="#D95932" stroke="#1E1B15" stroke-width="2.5"/><circle cx="26" cy="24" r="3" fill="#FFF9EE"/><circle cx="38" cy="22" r="3" fill="#FFF9EE"/></svg>`,
+      tower: `<svg viewBox="0 0 64 64" class="w-10 h-10"><rect x="20" y="18" width="24" height="34" rx="7" fill="#4E8C6F" stroke="#1E1B15" stroke-width="2.5"/><rect x="24" y="10" width="16" height="10" rx="4" fill="#F0B429" stroke="#1E1B15" stroke-width="2.5"/><circle cx="32" cy="32" r="5" fill="#FFF9EE" stroke="#1E1B15" stroke-width="2"/></svg>`,
+      awning: `<svg viewBox="0 0 64 64" class="w-10 h-10"><rect x="14" y="24" width="36" height="28" rx="6" fill="#FFF9EE" stroke="#1E1B15" stroke-width="2.5"/><rect x="12" y="18" width="40" height="10" rx="5" fill="#F0B429" stroke="#1E1B15" stroke-width="2.5"/><rect x="26" y="36" width="12" height="16" rx="6" fill="#0B57C2" stroke="#1E1B15" stroke-width="2"/></svg>`,
+      sealed: `<svg viewBox="0 0 64 64" class="w-10 h-10"><path d="M18,50 L18,28 C18,16 46,16 46,28 L46,50 Z" fill="#DFE2F2" stroke="#1E1B15" stroke-width="2.5"/><rect x="28" y="18" width="8" height="32" fill="#D95932" stroke="#1E1B15" stroke-width="2"/><circle cx="32" cy="34" r="6" fill="#0B57C2" stroke="#1E1B15" stroke-width="2"/></svg>`,
+      progress: `<svg viewBox="0 0 64 64" class="w-10 h-10"><rect x="16" y="26" width="32" height="24" rx="6" fill="#FFDEA4" stroke="#1E1B15" stroke-width="2.5"/><path d="M12,28 Q32,12 52,28 Z" fill="#FFF9EE" stroke="#1E1B15" stroke-width="2" stroke-dasharray="4 3"/></svg>`
+    };
+
+    const daysData = {
+      1: { status: 'completed', name: 'Cobalt Berry House', size: '10 × 10', diff: 'EASY', icon: 'cottage' },
+      2: { status: 'completed', name: 'Terracotta Toadstool', size: '10 × 10', diff: 'EASY', icon: 'mushroom' },
+      3: { status: 'completed', name: 'Sage Atrium Tower', size: '15 × 15', diff: 'MEDIUM', icon: 'tower' },
+      4: { status: 'progress', name: 'Parcel No. 140 · 60%', size: '15 × 15', diff: 'MEDIUM', icon: 'progress' },
+      5: { status: 'completed', name: 'Mustard Awning Shop', size: '15 × 15', diff: 'MEDIUM', icon: 'awning' },
+      6: { status: 'today', name: 'Mystery Parcel No. 142', size: '15 × 15', diff: 'MEDIUM', icon: 'sealed' }
+    };
+
+    let selectedDay = 6;
+    const grid = document.getElementById('calendar-grid');
+
+    function renderCalendar() {
+      grid.innerHTML = '';
+      // Dec 1, 2026 is Tuesday (1 empty slot for Monday)
+      const empty = document.createElement('div');
+      grid.appendChild(empty);
+
+      for (let d = 1; d <= 31; d++) {
+        const info = daysData[d];
+        const isFuture = d > 6;
+        const isSelected = d === selectedDay;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.disabled = isFuture;
+
+        let baseCls = 'relative min-h-[76px] rounded-xl border-2 p-1.5 flex flex-col items-center justify-between transition-transform duration-state-change ';
+        if (isFuture) {
+          baseCls += 'bg-light-surface-container-high border-light-outline-variant cursor-not-allowed';
+        } else if (isSelected) {
+          baseCls += 'bg-light-mustard-container border-ink-charcoal shadow-[3px_3px_0px_0px_#1E1B15] -translate-y-0.5';
+        } else if (info?.status === 'completed') {
+          baseCls += 'bg-light-surface-container-low border-ink-charcoal hover:-translate-y-0.5';
+        } else if (info?.status === 'progress') {
+          baseCls += 'bg-light-secondary-container/40 border-ink-charcoal hover:-translate-y-0.5';
+        } else {
+          baseCls += 'bg-light-surface-container-lowest border-ink-charcoal hover:-translate-y-0.5';
+        }
+        btn.className = baseCls;
+
+        const numSpan = `<span class="font-mono text-mono-sm ${isFuture ? 'text-light-on-surface-variant' : 'text-ink-charcoal'} self-start leading-none tabular-nums">${d}</span>`;
+        let centerHtml = '';
+        if (isFuture) {
+          centerHtml = `<span class="material-symbols-outlined text-title-md text-light-on-surface-variant opacity-60" aria-hidden="true">lock</span>`;
+        } else if (info) {
+          centerHtml = toyIcons[info.icon];
+        }
+
+        btn.innerHTML = numSpan + centerHtml + (d === 6 ? `<span class="w-2 h-2 rounded-full bg-cobalt-blue"></span>` : `<span class="h-2"></span>`);
+
+        if (!isFuture) {
+          btn.addEventListener('click', () => {
+            selectedDay = d;
+            renderCalendar();
+            renderDetail(d);
+          });
+        }
+        grid.appendChild(btn);
+      }
+    }
+
+    function renderDetail(d) {
+      const info = daysData[d] || { status: 'unopened', name: `Mystery Parcel No. ${136 + d}`, size: '15 × 15', diff: 'MEDIUM', icon: 'sealed' };
+      const num = 136 + d;
+      document.getElementById('detail-date').textContent = `DEC ${String(d).padStart(2, '0')}, 2026 · NO. ${num}`;
+      document.getElementById('detail-title').textContent = info.name;
+      document.getElementById('detail-meta').textContent = `${info.size} · ${info.diff} DIFFICULTY`;
+
+      const statusEl = document.getElementById('detail-status');
+      const ctaLabel = document.getElementById('detail-cta-label');
+      const ctaIcon = document.getElementById('detail-cta-icon');
+
+      if (info.status === 'completed') {
+        statusEl.textContent = 'COLLECTED ★';
+        statusEl.className = 'font-mono text-mono-sm uppercase px-gutter-sm py-0.5 rounded-full bg-light-tertiary-container text-light-on-tertiary-container border border-ink-charcoal';
+        ctaLabel.textContent = 'Replay Collectible';
+        ctaIcon.textContent = 'replay';
+      } else if (info.status === 'progress') {
+        statusEl.textContent = 'IN PROGRESS';
+        statusEl.className = 'font-mono text-mono-sm uppercase px-gutter-sm py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container border border-ink-charcoal';
+        ctaLabel.textContent = 'Resume Puzzle';
+        ctaIcon.textContent = 'resume';
+      } else {
+        statusEl.textContent = d === 6 ? 'TODAY' : 'UNOPENED';
+        statusEl.className = 'font-mono text-mono-sm uppercase px-gutter-sm py-0.5 rounded-full bg-light-mustard-container text-light-on-mustard-container border border-ink-charcoal';
+        ctaLabel.textContent = d === 6 ? "Play Today's Puzzle" : 'Play Archive Puzzle';
+        ctaIcon.textContent = 'play_arrow';
+      }
+
+      document.getElementById('detail-preview').innerHTML = toyIcons[info.icon].replace('w-10 h-10', 'w-32 h-32');
+    }
+
+    document.getElementById('jump-today').addEventListener('click', () => {
+      selectedDay = 6;
+      renderCalendar();
+      renderDetail(6);
+    });
+
+    document.getElementById('detail-cta').addEventListener('click', () => {
+      window.location.href = '../nonogram-gameplay-pavilion/NonogramGameplayPavilionDesktop.html';
+    });
+
+    renderCalendar();
+    renderDetail(6);
+  </script>
+
+
+</body></html>

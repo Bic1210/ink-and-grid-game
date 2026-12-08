@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Concept 03 — The Orbiting Citadel | INK &amp; GRID</title>
+  <style>
+    :root {
+      --sky-top: #F6F0E4;
+      --sky-bot: #D5E2DD;
+      --ink: #1F2229;
+      --cobalt: #1844B8;
+      --terracotta: #D85A32;
+      --sage: #6F9D95;
+      --mustard: #DFC662;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: linear-gradient(175deg, var(--sky-top) 0%, var(--sky-bot) 100%);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 16px 28px;
+    }
+    .capsule {
+      width: min(680px, 100%);
+      background: rgba(250, 247, 241, 0.94);
+      border: 1px solid rgba(31, 34, 41, 0.14);
+      border-radius: 999px;
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 10px 30px rgba(31, 34, 41, 0.08);
+    }
+    .cap-brand { font-family: Georgia, serif; font-weight: 700; font-size: 1rem; }
+    .cap-status { font-family: ui-monospace, monospace; font-size: 0.78rem; color: var(--cobalt); }
+    .world-svg { width: min(680px, 96vw); height: auto; display: block; }
+    .monument { cursor: pointer; transition: transform 180ms cubic-bezier(0.2, 0.9, 0.3, 1.25); }
+    .monument:hover { transform: translateY(-6px); }
+    .bottom-whisper { font-family: Georgia, serif; font-style: italic; color: #4C5258; font-size: 0.95rem; text-align: center; }
+  </style>
+</head>
+<body>
+  <header class="capsule">
+    <span class="cap-brand">INK &amp; GRID</span>
+    <span class="cap-status" id="cap-status">Select a monument to enter</span>
+    <span style="font-size:0.78rem;font-weight:700;">60s Judge Tour</span>
+  </header>
+
+  <main>
+    <svg class="world-svg" viewBox="0 0 640 420" role="img" aria-label="Interactive isometric architectural island">
+      <!-- Floating Island Base -->
+      <polygon points="320,330 530,225 320,120 110,225" fill="#FAF7F1" stroke="#1F2229" stroke-width="1.5" />
+      <polygon points="110,225 320,330 320,364 110,259" fill="#D5C8B8" stroke="#1F2229" stroke-width="1.5" />
+      <polygon points="320,330 530,225 530,259 320,364" fill="#B5A492" stroke="#1F2229" stroke-width="1.5" />
+
+      <!-- Monument 1: Central Cobalt Spire (Mystery Room) -->
+      <g class="monument" data-label="Mystery Room · 3-Chapter Story (5×5 → 3D → QR)">
+        <polygon points="320,90 365,112 320,134 275,112" fill="#1844B8" stroke="#1F2229" stroke-width="1.2" />
+        <polygon points="275,112 320,134 320,235 275,213" fill="#2A58D0" stroke="#1F2229" stroke-width="1.2" />
+        <polygon points="320,134 365,112 365,213 320,235" fill="#10308A" stroke="#1F2229" stroke-width="1.2" />
+        <text x="320" y="76" text-anchor="middle" font-size="11" font-family="ui-monospace,monospace" font-weight="700" fill="#1F2229">JOURNEY</text>
+      </g>
+
+      <!-- Monument 2: Left Sage Courtyard (Daily + Gallery) -->
+      <g class="monument" data-label="Daily Challenge & Architecture Gallery">
+        <polygon points="200,195 240,215 200,235 160,215" fill="#FAF7F1" stroke="#1F2229" stroke-width="1.2" />
+        <polygon points="160,215 200,235 200,275 160,255" fill="#6F9D95" stroke="#1F2229" stroke-width="1.2" />
+        <polygon points="200,235 240,215 240,255 200,275" fill="#4B736C" stroke="#1F2229" stroke-width="1.2" />
+        <text x="200" y="184" text-anchor="middle" font-size="11" font-family="ui-monospace,monospace" font-weight="700" fill="#1F2229">DAILY &amp; GALLERY</text>
+      </g>
+
+      <!-- Monument 3: Right Terracotta Workshop (Studio + Co-op) -->
+      <g class="monument" data-label="Architect's Studio & Co-op Lobby">
+        <polygon points="436,190 476,210 436,230 396,210" fill="#DFC662" stroke="#1F2229" stroke-width="1.2" />
+        <polygon points="396,210 436,230 436,272 396,252" fill="#D85A32" stroke="#1F2229" stroke-width="1.2" />
+        <polygon points="436,230 476,210 476,252 436,272" fill="#9E3C1D" stroke="#1F2229" stroke-width="1.2" />
+        <text x="436" y="178" text-anchor="middle" font-size="11" font-family="ui-monospace,monospace" font-weight="700" fill="#1F2229">STUDIO &amp; CO-OP</text>
+      </g>
+    </svg>
+  </main>
+
+  <p class="bottom-whisper">The game world itself is the interface — Every Grid Hides a World.</p>
+
+  <script>
+    const statusEl = document.getElementById('cap-status');
+    document.querySelectorAll('.monument').forEach((el) => {
+      el.addEventListener('mouseenter', () => { statusEl.textContent = el.dataset.label; });
+      el.addEventListener('click', () => { statusEl.textContent = 'Selected: ' + el.dataset.label; });
+    });
+  </script>
+</body>
+</html>

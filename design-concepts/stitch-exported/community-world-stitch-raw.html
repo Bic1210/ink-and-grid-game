@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>INK &amp; GRID — Community World Exhibition Village</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          "primary": "#1844B8",
+          "background-light": "#f6f6f8",
+          "background-dark": "#111521",
+        },
+        fontFamily: {
+          "display": ["Public Sans"]
+        },
+        borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
+      },
+    },
+  }
+  </script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&amp;family=Public+Sans:wght@400;600;700;900&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+    :root {
+      --paper: #EAE4D9;
+      --ink: #141414;
+      --cobalt: #1844B8;
+      --terracotta: #D85A32;
+      --ochre: #E6C245;
+      --sage: #689F8B;
+    }
+
+    body {
+      background-color: var(--paper);
+      color: var(--ink);
+      font-family: 'Public Sans', sans-serif;
+      overflow-x: hidden;
+    }
+
+    .font-space {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .ink-border {
+      border: 2px solid var(--ink);
+    }
+
+    .sharp-corner {
+      border-radius: 4px;
+    }
+
+    .ink-shadow {
+      box-shadow: 4px 4px 0px var(--ink);
+    }
+
+    .ink-shadow-sm {
+      box-shadow: 2px 2px 0px var(--ink);
+    }
+
+    /* Architectural Isometric Village Stage */
+    .village-grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(20, 20, 20, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(20, 20, 20, 0.08) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+
+    .pavilion-card {
+      transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .pavilion-card:hover {
+      transform: translate(-3px, -3px);
+      box-shadow: 6px 6px 0px var(--ink);
+    }
+
+    .pavilion-card:active {
+      transform: translate(1px, 1px);
+      box-shadow: 2px 2px 0px var(--ink);
+    }
+
+    .dock-btn {
+      transition: transform 150ms ease, background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+    }
+
+    .dock-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 4px 4px 0px var(--ink);
+    }
+
+    .dock-btn.active {
+      background-color: var(--ink);
+      color: var(--paper);
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .fountain-pulse {
+      animation: floatSlow 4s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between p-4 md:p-6 selection:bg-primary selection:text-white">
+<!-- TOP-LEFT FLOATING EDITORIAL MASTHEAD (No Top Navbar) -->
+<header class="w-full flex items-start justify-between pointer-events-none z-20">
+<div class="pointer-events-auto inline-flex flex-col gap-2 bg-[#EAE4D9] ink-border sharp-corner p-4 ink-shadow max-w-md">
+<div class="flex items-center justify-between gap-4">
+<h1 class="font-space font-bold text-2xl md:text-3xl tracking-tight leading-none text-[#141414]">
+          INK &amp; GRID
+        </h1>
+<span class="font-mono-tech text-[11px] font-bold px-2 py-1 bg-[#EAE4D9] ink-border sharp-corner tracking-wider text-[#141414] whitespace-nowrap">
+          128 PLAYER PAVILIONS
+        </span>
+</div>
+<p class="font-mono-tech text-[11px] md:text-xs tracking-widest text-[#141414]/80 uppercase">
+        COMMUNITY WORLD // LIVING EXHIBITION VILLAGE
+      </p>
+</div>
+<!-- Subtle Stage Coordinates / Live Indicator (Top-Right, non-navbar) -->
+<div class="hidden md:flex pointer-events-auto items-center gap-3 bg-[#EAE4D9] ink-border sharp-corner px-3 py-2 ink-shadow-sm">
+<span class="w-2.5 h-2.5 bg-[#689F8B] ink-border inline-block"></span>
+<span class="font-mono-tech text-xs font-medium tracking-wider text-[#141414]">
+        STAGE: SSEM-PLAZA-04
+      </span>
+</div>
+</header>
+<!-- CENTER 70% VIEWPORT: FRAMED 3D STAGE CONTAINER -->
+<main class="flex-1 flex items-center justify-center my-4 md:my-6">
+<section aria-label="Interactive 3D Architectural Exhibition Village" class="relative w-full max-w-6xl h-[634px] min-h-[420px] max-h-[700px] bg-[#EAE4D9] ink-border sharp-corner ink-shadow village-grid-bg overflow-hidden flex items-center justify-center p-4 md:p-8" id="spline-3d-stage">
+<!-- Corner Architectural Registration Marks -->
+<div class="absolute top-3 left-3 font-mono-tech text-[10px] text-[#141414]/60 tracking-widest select-none">
+        + 00.00 / N
+      </div>
+<div class="absolute top-3 right-3 font-mono-tech text-[10px] text-[#141414]/60 tracking-widest select-none">
+        DRAG TO ORBIT // CLICK PAVILION
+      </div>
+<div class="absolute bottom-3 left-3 font-mono-tech text-[10px] text-[#141414]/60 tracking-widest select-none">
+        SSEM FESTA EDITION
+      </div>
+<div class="absolute bottom-3 right-3 font-mono-tech text-[10px] text-[#141414]/60 tracking-widest select-none">
+        SCALE 1:100
+      </div>
+<!-- 4 Exhibition Pavilions Around Central Fountain Plaza -->
+<div class="relative w-full max-w-3xl h-full flex items-center justify-center">
+<!-- Connecting Plaza Cross-Walkways -->
+<div class="absolute w-full h-8 bg-[#EAE4D9] ink-border opacity-80 pointer-events-none"></div>
+<div class="absolute h-full w-8 bg-[#EAE4D9] ink-border opacity-80 pointer-events-none"></div>
+<!-- 2x2 Pavilion Grid + Central Fountain -->
+<div class="relative z-10 grid grid-cols-2 gap-6 md:gap-12 w-full max-w-2xl">
+<!-- PAVILION 01: COBALT (#1844B8) -->
+<button class="pavilion-card text-left bg-[#1844B8] text-white ink-border sharp-corner p-4 md:p-5 ink-shadow cursor-pointer group" onclick="selectPavilion('COBALT PAVILION', '01 DAILY EXHIBITS', '#1844B8', '32', 'Monolithic Logic &amp; Isometric Grid Puzzles')" type="button">
+<div class="flex items-start justify-between mb-3">
+<span class="font-mono-tech text-[11px] bg-[#EAE4D9] text-[#141414] ink-border sharp-corner px-1.5 py-0.5 font-bold">
+                PAV-01
+              </span>
+<span class="material-symbols-outlined text-white/90 text-xl" data-icon="grid_view">grid_view</span>
+</div>
+<h2 class="font-space font-bold text-lg md:text-xl tracking-tight leading-snug">
+              COBALT HALL
+            </h2>
+<p class="font-mono-tech text-[11px] text-white/85 mt-1">
+              32 EXHIBITS // DAILY
+            </p>
+</button>
+<!-- PAVILION 02: TERRACOTTA (#D85A32) -->
+<button class="pavilion-card text-left bg-[#D85A32] text-white ink-border sharp-corner p-4 md:p-5 ink-shadow cursor-pointer group" onclick="selectPavilion('TERRACOTTA PAVILION', '02 ARCHITECTURAL', '#D85A32', '28', 'Spatial Folding &amp; Structural Balance')" type="button">
+<div class="flex items-start justify-between mb-3">
+<span class="font-mono-tech text-[11px] bg-[#EAE4D9] text-[#141414] ink-border sharp-corner px-1.5 py-0.5 font-bold">
+                PAV-02
+              </span>
+<span class="material-symbols-outlined text-white/90 text-xl" data-icon="architecture">architecture</span>
+</div>
+<h2 class="font-space font-bold text-lg md:text-xl tracking-tight leading-snug">
+              TERRACOTTA WING
+            </h2>
+<p class="font-mono-tech text-[11px] text-white/85 mt-1">
+              28 EXHIBITS // ARCH
+            </p>
+</button>
+<!-- PAVILION 03: OCHRE (#E6C245) -->
+<button class="pavilion-card text-left bg-[#E6C245] text-[#141414] ink-border sharp-corner p-4 md:p-5 ink-shadow cursor-pointer group" onclick="selectPavilion('OCHRE PAVILION', '03 PIXEL &amp; MINI', '#E6C245', '41', 'Micro-Grid Nonograms &amp; Pixel Relics')" type="button">
+<div class="flex items-start justify-between mb-3">
+<span class="font-mono-tech text-[11px] bg-[#EAE4D9] text-[#141414] ink-border sharp-corner px-1.5 py-0.5 font-bold">
+                PAV-03
+              </span>
+<span class="material-symbols-outlined text-[#141414] text-xl" data-icon="apps">apps</span>
+</div>
+<h2 class="font-space font-bold text-lg md:text-xl tracking-tight leading-snug">
+              OCHRE STUDIO
+            </h2>
+<p class="font-mono-tech text-[11px] text-[#141414]/80 mt-1">
+              41 EXHIBITS // PIXEL
+            </p>
+</button>
+<!-- PAVILION 04: SAGE (#689F8B) -->
+<button class="pavilion-card text-left bg-[#689F8B] text-[#141414] ink-border sharp-corner p-4 md:p-5 ink-shadow cursor-pointer group" onclick="selectPavilion('SAGE PAVILION', '04 FEATURED', '#689F8B', '27', 'Curated Community Masterworks')" type="button">
+<div class="flex items-start justify-between mb-3">
+<span class="font-mono-tech text-[11px] bg-[#EAE4D9] text-[#141414] ink-border sharp-corner px-1.5 py-0.5 font-bold">
+                PAV-04
+              </span>
+<span class="material-symbols-outlined text-[#141414] text-xl" data-icon="star">star</span>
+</div>
+<h2 class="font-space font-bold text-lg md:text-xl tracking-tight leading-snug">
+              SAGE GARDEN
+            </h2>
+<p class="font-mono-tech text-[11px] text-[#141414]/80 mt-1">
+              27 EXHIBITS // FEATURED
+            </p>
+</button>
+</div>
+<!-- CENTRAL FOUNTAIN PLAZA -->
+<div class="fountain-pulse absolute z-20 w-20 h-20 md:w-24 md:h-24 bg-[#EAE4D9] ink-border sharp-corner ink-shadow flex flex-col items-center justify-center p-2 pointer-events-none">
+<div class="w-10 h-10 md:w-12 md:h-12 bg-[#1844B8]/15 ink-border sharp-corner flex items-center justify-center">
+<span class="material-symbols-outlined text-[#1844B8] text-2xl" data-icon="water_drop">water_drop</span>
+</div>
+<span class="font-mono-tech text-[9px] font-bold tracking-widest mt-1 text-[#141414]">
+            PLAZA
+          </span>
+</div>
+</div>
+<!-- Active Pavilion Inspector Toast (Bottom-Center inside Stage) -->
+<div class="hidden absolute bottom-8 left-1/2 -translate-x-1/2 z-30 bg-[#EAE4D9] ink-border sharp-corner px-4 py-2.5 ink-shadow flex items-center gap-4 min-w-[280px] max-w-md" id="pavilion-toast">
+<span class="w-4 h-4 ink-border sharp-corner shrink-0 bg-[#1844B8]" id="toast-swatch"></span>
+<div class="flex-1">
+<div class="font-space font-bold text-sm text-[#141414]" id="toast-title">COBALT PAVILION</div>
+<div class="font-mono-tech text-[11px] text-[#141414]/80" id="toast-desc">Monolithic Logic &amp; Isometric Grid Puzzles</div>
+</div>
+<button class="font-mono-tech text-xs font-bold px-2 py-1 ink-border sharp-corner hover:bg-[#141414] hover:text-[#EAE4D9]" onclick="document.getElementById('pavilion-toast').classList.add('hidden')" type="button">
+          ESC
+        </button>
+</div>
+</section>
+</main>
+<!-- BOTTOM PERIPHERAL CATEGORY DOCK -->
+<footer class="w-full max-w-6xl mx-auto z-20">
+<div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+<!-- 4 Sharp-Cornered Ink-Bordered Category Blocks -->
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 flex-1">
+<button class="dock-btn active font-mono-tech text-xs font-bold tracking-wider px-3.5 py-3 bg-[#EAE4D9] text-[#141414] ink-border sharp-corner ink-shadow-sm text-left cursor-pointer" data-cat="01 DAILY EXHIBITS" onclick="setActiveCategory(this)" type="button">
+          01 DAILY EXHIBITS
+        </button>
+<button class="dock-btn font-mono-tech text-xs font-bold tracking-wider px-3.5 py-3 bg-[#EAE4D9] text-[#141414] ink-border sharp-corner ink-shadow-sm text-left cursor-pointer" data-cat="02 ARCHITECTURAL" onclick="setActiveCategory(this)" type="button">
+          02 ARCHITECTURAL
+        </button>
+<button class="dock-btn font-mono-tech text-xs font-bold tracking-wider px-3.5 py-3 bg-[#EAE4D9] text-[#141414] ink-border sharp-corner ink-shadow-sm text-left cursor-pointer" data-cat="03 PIXEL &amp; MINI" onclick="setActiveCategory(this)" type="button">
+          03 PIXEL &amp; MINI
+        </button>
+<button class="dock-btn font-mono-tech text-xs font-bold tracking-wider px-3.5 py-3 bg-[#EAE4D9] text-[#141414] ink-border sharp-corner ink-shadow-sm text-left cursor-pointer" data-cat="04 FEATURED" onclick="setActiveCategory(this)" type="button">
+          04 FEATURED
+        </button>
+</div>
+<!-- Bold Terracotta Action Block on the Right -->
+<button class="dock-btn font-space font-bold text-xs md:text-sm tracking-wide px-5 py-3 bg-[#D85A32] text-white ink-border sharp-corner ink-shadow-sm cursor-pointer whitespace-nowrap text-center" onclick="openSubmitModal()" type="button">
+        + SUBMIT PUZZLE TO VILLAGE
+      </button>
+</div>
+</footer>
+<!-- SUBMIT PUZZLE MODAL -->
+<div aria-labelledby="modal-title" aria-modal="true" class="hidden fixed inset-0 z-50 bg-[#141414]/50 flex items-center justify-center p-4" id="submit-modal" role="dialog">
+<div class="bg-[#EAE4D9] ink-border sharp-corner ink-shadow w-full max-w-md p-6">
+<div class="flex items-center justify-between mb-4 pb-3 border-b-2 border-[#141414]">
+<h3 class="font-space font-bold text-lg text-[#141414]" id="modal-title">
+          SUBMIT PUZZLE TO VILLAGE
+        </h3>
+<button class="font-mono-tech text-xs font-bold px-2 py-1 ink-border sharp-corner hover:bg-[#141414] hover:text-[#EAE4D9]" onclick="closeSubmitModal()" type="button">
+          CLOSE
+        </button>
+</div>
+<form class="flex flex-col gap-4" onsubmit="handlePuzzleSubmit(event)">
+<div>
+<label class="block font-mono-tech text-xs font-bold mb-1.5 text-[#141414]">
+            PAVILION TITLE
+          </label>
+<input class="w-full bg-[#EAE4D9] ink-border sharp-corner px-3 py-2 font-mono-tech text-xs text-[#141414] focus:outline-none focus:ring-2 focus:ring-[#1844B8]" placeholder="e.g. BRUTALIST COURTYARD 09" required="" type="text"/>
+</div>
+<div>
+<label class="block font-mono-tech text-xs font-bold mb-1.5 text-[#141414]">
+            DISTRICT
+          </label>
+<select class="w-full bg-[#EAE4D9] ink-border sharp-corner px-3 py-2 font-mono-tech text-xs text-[#141414] focus:outline-none focus:ring-2 focus:ring-[#1844B8]">
+<option>01 DAILY EXHIBITS (COBALT)</option>
+<option>02 ARCHITECTURAL (TERRACOTTA)</option>
+<option>03 PIXEL &amp; MINI (OCHRE)</option>
+<option>04 FEATURED (SAGE)</option>
+</select>
+</div>
+<button class="w-full font-space font-bold text-sm py-3 bg-[#D85A32] text-white ink-border sharp-corner ink-shadow-sm hover:opacity-95 cursor-pointer" type="submit">
+          PUBLISH TO EXHIBITION
+        </button>
+</form>
+</div>
+</div>
+<script>
+    function setActiveCategory(btn) {
+      document.querySelectorAll('.dock-btn[data-cat]').forEach(el => el.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function selectPavilion(title, category, color, count, desc) {
+      const toast = document.getElementById('pavilion-toast');
+      document.getElementById('toast-title').textContent = title + ' (' + count + ')';
+      document.getElementById('toast-desc').textContent = desc;
+      document.getElementById('toast-swatch').style.backgroundColor = color;
+      toast.classList.remove('hidden');
+
+      document.querySelectorAll('.dock-btn[data-cat]').forEach(el => {
+        if (el.getAttribute('data-cat') === category) {
+          setActiveCategory(el);
+        }
+      });
+    }
+
+    function openSubmitModal() {
+      document.getElementById('submit-modal').classList.remove('hidden');
+    }
+
+    function closeSubmitModal() {
+      document.getElementById('submit-modal').classList.add('hidden');
+    }
+
+    function handlePuzzleSubmit(e) {
+      e.preventDefault();
+      closeSubmitModal();
+      selectPavilion('NEW SUBMISSION', '01 DAILY EXHIBITS', '#D85A32', '129', 'Queued for SSEM Plaza Exhibition');
+    }
+  </script>
+</body></html>

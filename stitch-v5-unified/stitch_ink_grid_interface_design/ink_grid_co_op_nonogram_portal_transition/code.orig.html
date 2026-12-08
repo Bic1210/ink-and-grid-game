@@ -1,0 +1,516 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>INK &amp; GRID — Co-op Nonogram (Portal Transition)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'cobalt-blue': '#0B57C2',
+        'terracotta-orange': '#D95932',
+        'sage-green': '#4E8C6F',
+        'mustard-yellow': '#F0B429',
+        'warm-ivory': '#F6F1E7',
+        'ink-charcoal': '#1E1B15',
+        'player-1': '#0B57C2',
+        'player-2': '#D95932',
+        'player-3': '#2A694F',
+        'player-4': '#BA8800',
+        'light-primary': '#004096',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0B57C2',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#A93712',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFDBD1',
+        'light-on-secondary-container': '#671800',
+        'light-tertiary': '#064F36',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#BEFFDC',
+        'light-on-tertiary-container': '#003825',
+        'light-mustard': '#7B5900',
+        'light-on-mustard': '#FFFFFF',
+        'light-mustard-container': '#FFDEA4',
+        'light-on-mustard-container': '#261900',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FFF9EE',
+        'light-on-background': '#1E1B15',
+        'light-surface': '#FFF9EE',
+        'light-surface-dim': '#DFD9CE',
+        'light-surface-bright': '#FFF9EE',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F9F3E8',
+        'light-surface-container': '#F3EDE2',
+        'light-surface-container-high': '#EEE7DC',
+        'light-surface-container-highest': '#E8E2D7',
+        'light-on-surface': '#1E1B15',
+        'light-surface-variant': '#DFE2F2',
+        'light-on-surface-variant': '#424653',
+        'light-outline': '#737784',
+        'light-outline-variant': '#C2C6D5',
+        'light-inverse-surface': '#333029',
+        'light-inverse-on-surface': '#F6F0E5',
+        'light-inverse-primary': '#AFC6FF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Playfair Display"', 'sans-serif'],
+        'headline': ['"Playfair Display"', 'sans-serif'],
+        'title': ['"Raleway"', 'sans-serif'],
+        'body': ['"Raleway"', 'sans-serif'],
+        'label': ['"Raleway"', 'sans-serif'],
+        'clue': ['"Red Hat Mono"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '60px', letterSpacing: '-1.0px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.4px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.6px', fontWeight: '700' }],
+        'clue-num': ['13px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '700' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&amp;family=Raleway:wght@500;600;700&amp;family=Red+Hat+Mono:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    .cell-btn {
+      transition: background-color 90ms ease-out, transform 90ms ease-out;
+    }
+    .cell-btn:active {
+      transform: scale(0.9);
+    }
+    @keyframes lensPulse {
+      0%, 100% { box-shadow: inset 0 0 0 2px #F0B429; }
+      50% { box-shadow: inset 0 0 0 4px #D95932; }
+    }
+    .lens-highlight {
+      animation: lensPulse 1.2s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased selection:bg-mustard-yellow selection:text-ink-charcoal">
+  <div class="min-h-[1024px] w-full flex flex-col justify-between px-gutter-xl py-gutter-md relative overflow-hidden bg-light-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Architectural Portal Transition Backdrop: Left & Right Terracotta Doors Swinging Inward -->
+    <div class="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
+      <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+        <!-- Base Warm Ivory Gallery Ceiling -->
+        <rect width="1440" height="900" fill="#F9F3E8"></rect>
+
+        <!-- REVEALED EXTERIOR COURTYARD SPACE BEHIND THE OPENING DOORS -->
+        <!-- Left Exterior Vista (revealed behind left jamb x=0..255) -->
+        <g>
+          <rect x="0" y="0" width="275" height="760" fill="#0B57C2"></rect>
+          <!-- Distant Sage Terraces & Sunlit Mustard Arch -->
+          <path d="M0,420 Q135,340 275,410 L275,760 L0,760 Z" fill="#C8E2D4"></path>
+          <path d="M0,515 Q120,460 275,510 L275,760 L0,760 Z" fill="#4E8C6F"></path>
+          <circle cx="88" cy="210" r="46" fill="#F0B429" stroke="#1E1B15" stroke-width="3"></circle>
+          <!-- Diagonal Sunbeam Spilling Inward onto Gallery Floor -->
+          <polygon points="150,740 275,690 420,900 120,900" fill="#FFDEA4" opacity="0.65"></polygon>
+        </g>
+
+        <!-- Right Exterior Vista (revealed behind right jamb x=1165..1440) -->
+        <g>
+          <rect x="1165" y="0" width="275" height="760" fill="#0B57C2"></rect>
+          <path d="M1165,410 Q1305,340 1440,420 L1440,760 L1165,760 Z" fill="#C8E2D4"></path>
+          <path d="M1165,510 Q1320,460 1440,515 L1440,760 L1165,760 Z" fill="#4E8C6F"></path>
+          <rect x="1285" y="155" width="76" height="110" rx="38" fill="#FFF9EE" stroke="#1E1B15" stroke-width="3"></rect>
+          <!-- Diagonal Sunbeam Spilling Inward onto Gallery Floor -->
+          <polygon points="1165,690 1290,740 1320,900 1020,900" fill="#FFDEA4" opacity="0.65"></polygon>
+        </g>
+
+        <!-- Center Vaulted Gallery Backdrop Behind Board -->
+        <path d="M250,380 A470,250 0 0,1 1190,380 L1190,740 L250,740 Z" fill="#C8E2D4" opacity="0.48"></path>
+        <path d="M340,430 A380,200 0 0,1 1100,430 L1100,740 L340,740 Z" fill="#4E8C6F" opacity="0.14"></path>
+
+        <!-- Tiled Architectural Courtyard Floor -->
+        <polygon points="0,900 220,740 1220,740 1440,900" fill="#FFDEA4" opacity="0.52"></polygon>
+        <line x1="220" y1="740" x2="1220" y2="740" stroke="#1E1B15" stroke-width="2" opacity="0.2"></line>
+        <line x1="110" y1="815" x2="1330" y2="815" stroke="#1E1B15" stroke-width="2" opacity="0.14"></line>
+        <line x1="450" y1="740" x2="360" y2="900" stroke="#1E1B15" stroke-width="2" opacity="0.14"></line>
+        <line x1="720" y1="740" x2="720" y2="900" stroke="#1E1B15" stroke-width="2" opacity="0.14"></line>
+        <line x1="990" y1="740" x2="1080" y2="900" stroke="#1E1B15" stroke-width="2" opacity="0.14"></line>
+
+        <!-- LEFT TERRACOTTA DOOR SWINGING INWARD (Hinged at x=150, swinging into room to x=305) -->
+        <g>
+          <!-- Outer Door Jamb Frame -->
+          <rect x="132" y="0" width="22" height="752" fill="#FFF9EE" stroke="#1E1B15" stroke-width="3"></rect>
+          <!-- Floor Shadow Cast by Inward-Swinging Left Door -->
+          <polygon points="154,752 305,672 340,715 170,795" fill="#1E1B15" opacity="0.16"></polygon>
+          <!-- Door Thickness Bevel (Visible Edge Facing Viewer) -->
+          <polygon points="292,135 308,142 308,676 292,684" fill="#A93712" stroke="#1E1B15" stroke-width="2.5" stroke-linejoin="round"></polygon>
+          <!-- Main Terracotta Orange Door Panel Swinging Inward -->
+          <polygon points="154,32 292,135 292,684 154,752" fill="#D95932" stroke="#1E1B15" stroke-width="3" stroke-linejoin="round"></polygon>
+          <!-- SSEM FESTA Architectural Relief Frame & Mustard Handle on Door Face -->
+          <polygon points="178,132 268,186 268,620 178,666" fill="none" stroke="#F0B429" stroke-width="8" stroke-linejoin="round"></polygon>
+          <polygon points="198,215 248,244 248,554 198,582" fill="none" stroke="#4E8C6F" stroke-width="7" stroke-linejoin="round"></polygon>
+          <circle cx="270" cy="415" r="10" fill="#FFF9EE" stroke="#1E1B15" stroke-width="2.5"></circle>
+        </g>
+
+        <!-- RIGHT TERRACOTTA DOOR SWINGING INWARD (Hinged at x=1286, swinging into room to x=1132) -->
+        <g>
+          <!-- Outer Door Jamb Frame -->
+          <rect x="1286" y="0" width="22" height="752" fill="#FFF9EE" stroke="#1E1B15" stroke-width="3"></rect>
+          <!-- Floor Shadow Cast by Inward-Swinging Right Door -->
+          <polygon points="1286,752 1135,672 1100,715 1270,795" fill="#1E1B15" opacity="0.16"></polygon>
+          <!-- Door Thickness Bevel (Visible Edge Facing Viewer) -->
+          <polygon points="1148,135 1132,142 1132,676 1148,684" fill="#A93712" stroke="#1E1B15" stroke-width="2.5" stroke-linejoin="round"></polygon>
+          <!-- Main Terracotta Orange Door Panel Swinging Inward -->
+          <polygon points="1286,32 1148,135 1148,684 1286,752" fill="#D95932" stroke="#1E1B15" stroke-width="3" stroke-linejoin="round"></polygon>
+          <!-- SSEM FESTA Architectural Relief Frame & Cobalt Handle on Door Face -->
+          <polygon points="1262,132 1172,186 1172,620 1262,666" fill="none" stroke="#0B57C2" stroke-width="8" stroke-linejoin="round"></polygon>
+          <polygon points="1242,215 1192,244 1192,554 1242,582" fill="none" stroke="#F0B429" stroke-width="7" stroke-linejoin="round"></polygon>
+          <circle cx="1170" cy="415" r="10" fill="#FFF9EE" stroke="#1E1B15" stroke-width="2.5"></circle>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Top Room & Multiplayer Presence Bar -->
+    <header class="relative z-10 flex items-center justify-between gap-gutter-md">
+      <!-- Left: Leave / Pause + Room Info -->
+      <div class="flex items-center gap-gutter-md">
+        <a href="../multiplayer-lobby/MultiplayerLobbyDesktop.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Pause or leave room" class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-light-surface-container-lowest text-ink-charcoal border-2 border-ink-charcoal shadow-[3px_3px_0px_0px_#1E1B15] hover:bg-light-mustard-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">pause</span>
+        </a>
+
+        <div class="flex items-center gap-gutter-md bg-light-surface-container-lowest px-gutter-lg py-gutter-xs rounded-full border-2 border-ink-charcoal shadow-[3px_3px_0px_0px_#1E1B15]">
+          <div>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary block">ROOM #482 · PORTAL OPENING</span>
+            <h1 data-design-text-token="title-md" class="font-headline text-title-md text-ink-charcoal">Sunlit Archway</h1>
+          </div>
+          <div class="h-7 w-0.5 bg-light-outline-variant"></div>
+          <span id="timer-display" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-ink-charcoal tabular-nums">07:18</span>
+        </div>
+      </div>
+
+      <!-- Center: Shared Progress (Transition State: 92% — Doors Opening) -->
+      <div class="flex items-center gap-gutter-md bg-light-surface-container-lowest px-gutter-lg py-gutter-sm rounded-full border-2 border-ink-charcoal shadow-[3px_3px_0px_0px_#1E1B15] min-w-[290px]">
+        <span data-design-text-token="label-sm" class="font-body text-label-sm text-light-tertiary uppercase">Portal</span>
+        <div class="flex-1 h-3.5 bg-light-surface-container-high rounded-full border border-ink-charcoal overflow-hidden">
+          <div id="progress-bar" class="h-full bg-sage-green rounded-full transition-all duration-state-change" style="width: 92%;"></div>
+        </div>
+        <span id="progress-pct" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-ink-charcoal tabular-nums">92%</span>
+      </div>
+
+      <!-- Right: 4 Distinguishable Player Identities -->
+      <div class="flex items-center gap-gutter-sm" aria-label="Active Players">
+        <div class="flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-full bg-light-surface-container-lowest border-2 border-player-1 shadow-[2px_2px_0px_0px_#0B57C2]">
+          <span class="w-3 h-3 rounded-full bg-player-1"></span>
+          <span data-design-text-token="label-sm" class="font-body text-label-sm text-ink-charcoal">Aria (You)</span>
+        </div>
+        <div class="flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-full bg-light-surface-container-lowest border-2 border-player-2 shadow-[2px_2px_0px_0px_#D95932]">
+          <span class="w-3 h-3 rounded-full bg-player-2"></span>
+          <span data-design-text-token="label-sm" class="font-body text-label-sm text-ink-charcoal">Kai</span>
+        </div>
+        <div class="flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-full bg-light-surface-container-lowest border-2 border-player-3 shadow-[2px_2px_0px_0px_#2A694F]">
+          <span class="w-3 h-3 rounded-full bg-player-3"></span>
+          <span data-design-text-token="label-sm" class="font-body text-label-sm text-ink-charcoal">Mina</span>
+        </div>
+        <div class="flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-full bg-light-surface-container-lowest border-2 border-player-4 shadow-[2px_2px_0px_0px_#BA8800]">
+          <span class="w-3 h-3 rounded-full bg-player-4"></span>
+          <span data-design-text-token="label-sm" class="font-body text-label-sm text-ink-charcoal">Leo</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Hero: Central 15 x 15 Cooperative Nonogram Board Remaining in Focus -->
+    <main class="relative z-10 flex-1 flex items-center justify-center py-gutter-sm">
+      <div class="bg-light-mustard-container p-gutter-md rounded-xl border-2 border-ink-charcoal shadow-[8px_8px_0px_0px_#1E1B15]">
+        <div class="bg-light-surface-container-lowest p-gutter-md rounded-lg border-2 border-ink-charcoal">
+          <div id="nonogram-board" class="grid rounded-md overflow-hidden" style="grid-template-columns: 108px repeat(15, 31px); grid-template-rows: 104px repeat(15, 31px);">
+            <div class="flex flex-col items-center justify-center border-r-2 border-b-2 border-ink-charcoal bg-light-surface-container-low rounded-tl-md p-gutter-xs">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-ink-charcoal">15 × 15</span>
+              <span data-design-text-token="label-sm" class="font-body text-label-sm text-light-tertiary">ARCHWAY</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Bottom Subordinate Rounded Tool Dock -->
+    <footer class="relative z-10 flex items-center justify-center gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm bg-light-surface-container-lowest p-gutter-xs rounded-full border-2 border-ink-charcoal shadow-[4px_4px_0px_0px_#1E1B15]" role="toolbar" aria-label="Puzzle Tools">
+        <button type="button" data-tool="fill" class="tool-btn inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-light-primary text-light-on-primary border-2 border-ink-charcoal font-body text-label-lg">
+          <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">square</span>
+          <span data-design-text-token="label-lg">Fill</span>
+        </button>
+
+        <button type="button" data-tool="cross" class="tool-btn inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-light-surface-container-lowest text-ink-charcoal border-2 border-transparent hover:bg-light-surface-container font-body text-label-lg">
+          <span class="material-symbols-outlined text-title-md text-terracotta-orange" aria-hidden="true">close</span>
+          <span data-design-text-token="label-lg">Cross</span>
+        </button>
+
+        <button type="button" data-tool="erase" class="tool-btn inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-light-surface-container-lowest text-ink-charcoal border-2 border-transparent hover:bg-light-surface-container font-body text-label-lg">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">ink_eraser</span>
+          <span data-design-text-token="label-lg">Erase</span>
+        </button>
+
+        <button type="button" data-tool="suggest" class="tool-btn inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-light-surface-container-lowest text-ink-charcoal border-2 border-transparent hover:bg-light-surface-container font-body text-label-lg">
+          <span class="material-symbols-outlined text-title-md text-player-1" aria-hidden="true">pin_drop</span>
+          <span data-design-text-token="label-lg">Suggest</span>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-gutter-sm">
+        <button id="undo-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-light-surface-container-lowest text-ink-charcoal border-2 border-ink-charcoal shadow-[3px_3px_0px_0px_#1E1B15] hover:bg-light-surface-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">undo</span>
+          <span data-design-text-token="label-lg" class="font-body text-label-lg">Undo</span>
+        </button>
+
+        <button id="lens-btn" data-component-id="button-with-icon-accent" data-component-type="button" data-component-variant="accent" type="button" class="shrink-0 inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-light-mustard-container text-light-on-mustard-container border-2 border-ink-charcoal shadow-[3px_3px_0px_0px_#1E1B15] hover:-translate-y-0.5 transition-transform duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">lightbulb</span>
+          <span data-design-text-token="label-lg" class="font-body text-label-lg">Logic Lens</span>
+          <span id="lens-count" data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="inline-flex items-center justify-center px-1.5 py-0.5 rounded-full bg-ink-charcoal text-warm-ivory font-mono text-mono-sm tabular-nums">3</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const SOLUTION = [
+        [0,0,0,0,0,1,1,1,1,1,0,0,0,0,0],
+        [0,0,0,1,1,1,1,1,1,1,1,1,0,0,0],
+        [0,0,1,1,1,0,0,1,0,0,1,1,1,0,0],
+        [0,1,1,1,0,0,0,1,0,0,0,1,1,1,0],
+        [0,1,1,0,0,0,1,1,1,0,0,0,1,1,0],
+        [1,1,1,0,0,1,1,0,1,1,0,0,1,1,1],
+        [1,1,0,0,1,1,0,0,0,1,1,0,0,1,1],
+        [1,1,0,0,1,0,0,1,0,0,1,0,0,1,1],
+        [1,1,0,0,1,0,0,1,0,0,1,0,0,1,1],
+        [1,1,0,0,1,0,0,0,0,0,1,0,0,1,1],
+        [1,1,0,0,1,0,0,0,0,0,1,0,0,1,1],
+        [1,1,0,0,1,0,0,0,0,0,1,0,0,1,1],
+        [1,1,1,1,1,0,0,0,0,0,1,1,1,1,1],
+        [1,1,1,1,1,0,0,0,0,0,1,1,1,1,1],
+        [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+      ];
+
+      function computeClues(line) {
+        const res = [];
+        let run = 0;
+        for (const v of line) {
+          if (v === 1) run++;
+          else if (run > 0) { res.push(run); run = 0; }
+        }
+        if (run > 0) res.push(run);
+        return res.length ? res : [0];
+      }
+
+      const rowClues = SOLUTION.map(computeClues);
+      const colClues = Array.from({ length: 15 }, (_, c) => computeClues(SOLUTION.map(r => r[c])));
+      const boardState = SOLUTION.map((row, r) =>
+        row.map((val, c) => {
+          if (r < 11 || r >= 13) return val === 1 ? 1 : 2;
+          if (c < 5 || c > 9) return val === 1 ? 1 : 2;
+          return 0;
+        })
+      );
+
+      const CURSORS = [
+        { r: 11, c: 7, name: 'Kai', border: 'border-player-2' },
+        { r: 12, c: 5, name: 'Mina', border: 'border-player-3' }
+      ];
+
+      const PLAYER_DOTS = {
+        '4,6': 'bg-player-2',
+        '4,7': 'bg-player-2',
+        '5,9': 'bg-player-3',
+        '13,2': 'bg-player-4',
+        '14,7': 'bg-player-1'
+      };
+
+      const boardEl = document.getElementById('nonogram-board');
+      let currentTool = 'fill';
+      let history = [];
+      let lensActiveRow = -1;
+
+      function renderBoard() {
+        while (boardEl.children.length > 1) {
+          boardEl.removeChild(boardEl.lastChild);
+        }
+
+        for (let c = 0; c < 15; c++) {
+          const isMajor = (c + 1) % 5 === 0 && c < 14;
+          const colDone = SOLUTION.every((r, ri) => (r[c] === 1 ? boardState[ri][c] === 1 : true));
+          const div = document.createElement('div');
+          div.className = `flex flex-col items-center justify-end pb-1.5 gap-0.5 bg-light-surface-container-low border-b-2 border-ink-charcoal ${isMajor ? 'border-r-2 border-r-sage-green' : 'border-r border-r-light-outline-variant'}`;
+          colClues[c].forEach((num) => {
+            const span = document.createElement('span');
+            span.className = `font-clue text-clue-num tabular-nums ${colDone ? 'text-light-on-surface-variant line-through' : 'text-ink-charcoal'}`;
+            span.textContent = num;
+            div.appendChild(span);
+          });
+          boardEl.appendChild(div);
+        }
+
+        for (let r = 0; r < 15; r++) {
+          const isMajorRow = (r + 1) % 5 === 0 && r < 14;
+          const rowDone = SOLUTION[r].every((v, ci) => (v === 1 ? boardState[r][ci] === 1 : true));
+
+          const clueDiv = document.createElement('div');
+          clueDiv.className = `flex items-center justify-end pr-2 gap-1.5 bg-light-surface-container-low border-r-2 border-ink-charcoal ${isMajorRow ? 'border-b-2 border-b-sage-green' : 'border-b border-b-light-outline-variant'} ${lensActiveRow === r ? 'bg-light-mustard-container' : ''}`;
+          rowClues[r].forEach((num) => {
+            const span = document.createElement('span');
+            span.className = `font-clue text-clue-num tabular-nums ${rowDone ? 'text-light-on-surface-variant line-through' : 'text-ink-charcoal'}`;
+            span.textContent = num;
+            clueDiv.appendChild(span);
+          });
+          boardEl.appendChild(clueDiv);
+
+          for (let c = 0; c < 15; c++) {
+            const isMajorCol = (c + 1) % 5 === 0 && c < 14;
+            const state = boardState[r][c];
+            const cursor = CURSORS.find((cur) => cur.r === r && cur.c === c);
+            const dotClass = PLAYER_DOTS[`${r},${c}`];
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.ariaLabel = `Row ${r + 1} Column ${c + 1}`;
+            btn.className = `cell-btn relative flex items-center justify-center w-[31px] h-[31px] rounded-sm ${isMajorCol ? 'border-r-2 border-r-sage-green' : 'border-r border-r-light-outline-variant'} ${isMajorRow ? 'border-b-2 border-b-sage-green' : 'border-b border-b-light-outline-variant'} ${state === 1 ? 'bg-ink-charcoal text-warm-ivory' : 'bg-warm-ivory hover:bg-light-surface-container'} ${lensActiveRow === r ? 'lens-highlight' : ''}`;
+
+            if (state === 2) {
+              btn.innerHTML = '<span class="material-symbols-outlined text-title-md text-terracotta-orange" aria-hidden="true">close</span>';
+            } else if (state === 3) {
+              btn.innerHTML = '<span class="w-3 h-3 rounded-full border-2 border-player-1 bg-light-surface-variant"></span>';
+            } else if (state === 1 && dotClass) {
+              const dot = document.createElement('span');
+              dot.className = `absolute bottom-0.5 right-0.5 w-1.5 h-1.5 rounded-full ${dotClass}`;
+              btn.appendChild(dot);
+            }
+
+            if (cursor) {
+              const ring = document.createElement('span');
+              ring.className = `pointer-events-none absolute inset-0 rounded-sm border-2 ${cursor.border} z-10`;
+              btn.appendChild(ring);
+
+              const tag = document.createElement('span');
+              tag.className = `pointer-events-none absolute -top-4 left-0 px-1.5 rounded-full bg-ink-charcoal text-warm-ivory border ${cursor.border} font-body text-label-sm z-20`;
+              tag.textContent = cursor.name;
+              btn.appendChild(tag);
+            }
+
+            btn.addEventListener('click', () => {
+              history.push({ r, c, prev: boardState[r][c] });
+              const target = currentTool === 'fill' ? 1 : currentTool === 'cross' ? 2 : currentTool === 'suggest' ? 3 : 0;
+              boardState[r][c] = boardState[r][c] === target ? 0 : target;
+              lensActiveRow = -1;
+              updateProgress();
+              renderBoard();
+            });
+
+            boardEl.appendChild(btn);
+          }
+        }
+      }
+
+      function updateProgress() {
+        let total = 0;
+        let solved = 0;
+        for (let r = 0; r < 15; r++) {
+          for (let c = 0; c < 15; c++) {
+            total++;
+            if ((SOLUTION[r][c] === 1 && boardState[r][c] === 1) || (SOLUTION[r][c] === 0 && boardState[r][c] === 2)) {
+              solved++;
+            }
+          }
+        }
+        const pct = Math.round((solved / total) * 100);
+        document.getElementById('progress-bar').style.width = `${pct}%`;
+        document.getElementById('progress-pct').textContent = `${pct}%`;
+        if (pct === 100) {
+          setTimeout(() => {
+            window.location.href = '../nonogram-completed/NonogramCompletedDesktop.html';
+          }, 450);
+        }
+      }
+
+      document.querySelectorAll('.tool-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentTool = btn.dataset.tool;
+          document.querySelectorAll('.tool-btn').forEach((b) => {
+            const active = b.dataset.tool === currentTool;
+            b.className = active
+              ? 'tool-btn inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-light-primary text-light-on-primary border-2 border-ink-charcoal font-body text-label-lg'
+              : 'tool-btn inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-light-surface-container-lowest text-ink-charcoal border-2 border-transparent hover:bg-light-surface-container font-body text-label-lg';
+          });
+        });
+      });
+
+      document.getElementById('undo-btn').addEventListener('click', () => {
+        const last = history.pop();
+        if (!last) return;
+        boardState[last.r][last.c] = last.prev;
+        updateProgress();
+        renderBoard();
+      });
+
+      document.getElementById('lens-btn').addEventListener('click', () => {
+        const countEl = document.getElementById('lens-count');
+        const current = parseInt(countEl.textContent, 10);
+        if (current > 0) {
+          countEl.textContent = current - 1;
+          lensActiveRow = 11;
+          renderBoard();
+        }
+      });
+
+      updateProgress();
+      renderBoard();
+    })();
+  </script>
+
+
+</body></html>

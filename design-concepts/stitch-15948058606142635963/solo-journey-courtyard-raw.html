@@ -1,0 +1,408 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>INK &amp; GRID — Solo Journey</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="17882ec4fc72552a===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'cobalt-blue': '#0B57C2',
+        'terracotta-orange': '#D95932',
+        'sage-green': '#4E8C6F',
+        'mustard-yellow': '#F0B429',
+        'warm-ivory': '#F6F1E7',
+        'ink-charcoal': '#1E1B15',
+        'player-1': '#0B57C2',
+        'player-2': '#D95932',
+        'player-3': '#2A694F',
+        'player-4': '#BA8800',
+        'light-primary': '#004096',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0B57C2',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#A93712',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFDBD1',
+        'light-on-secondary-container': '#671800',
+        'light-tertiary': '#064F36',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#BEFFDC',
+        'light-on-tertiary-container': '#003825',
+        'light-mustard': '#7B5900',
+        'light-on-mustard': '#FFFFFF',
+        'light-mustard-container': '#FFDEA4',
+        'light-on-mustard-container': '#261900',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FFF9EE',
+        'light-on-background': '#1E1B15',
+        'light-surface': '#FFF9EE',
+        'light-surface-dim': '#DFD9CE',
+        'light-surface-bright': '#FFF9EE',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F9F3E8',
+        'light-surface-container': '#F3EDE2',
+        'light-surface-container-high': '#EEE7DC',
+        'light-surface-container-highest': '#E8E2D7',
+        'light-on-surface': '#1E1B15',
+        'light-surface-variant': '#DFE2F2',
+        'light-on-surface-variant': '#424653',
+        'light-outline': '#737784',
+        'light-outline-variant': '#C2C6D5',
+        'light-inverse-surface': '#333029',
+        'light-inverse-on-surface': '#F6F0E5',
+        'light-inverse-primary': '#AFC6FF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Playfair Display"', 'sans-serif'],
+        'headline': ['"Playfair Display"', 'sans-serif'],
+        'title': ['"Raleway"', 'sans-serif'],
+        'body': ['"Raleway"', 'sans-serif'],
+        'label': ['"Raleway"', 'sans-serif'],
+        'clue': ['"Red Hat Mono"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '60px', letterSpacing: '-1.0px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.4px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.6px', fontWeight: '700' }],
+        'clue-num': ['13px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '700' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&amp;family=Raleway:wght@500;600;700&amp;family=Red+Hat+Mono:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    .house-node {
+      cursor: pointer;
+      transition: transform 180ms cubic-bezier(0.2, 0, 0, 1);
+      transform-box: fill-box;
+      transform-origin: center bottom;
+    }
+    .house-node:hover {
+      transform: translateY(-6px) scale(1.02);
+    }
+    .house-node.is-active .house-halo {
+      opacity: 1;
+    }
+    .house-halo {
+      opacity: 0;
+      transition: opacity 180ms ease-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-light-surface text-light-on-surface font-body antialiased selection:bg-mustard-yellow selection:text-ink-charcoal">
+
+  <!-- Architectural Header -->
+  <header class="relative z-20 w-full bg-light-surface border-b-2 border-ink-charcoal">
+    <div class="flex justify-between items-stretch w-full px-gutter-lg max-w-[1440px] mx-auto">
+      <div class="flex items-center gap-gutter-xl py-gutter-md">
+        <a href="#" class="flex items-center gap-gutter-sm font-headline text-headline-md text-ink-charcoal tracking-tight">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="2" y="2" width="9" height="9" rx="2" fill="#0B57C2" stroke="#1E1B15" stroke-width="2"></rect>
+            <rect x="13" y="2" width="9" height="9" rx="2" fill="#F0B429" stroke="#1E1B15" stroke-width="2"></rect>
+            <rect x="2" y="13" width="9" height="9" rx="2" fill="#D95932" stroke="#1E1B15" stroke-width="2"></rect>
+            <rect x="13" y="13" width="9" height="9" rx="2" fill="#1E1B15" stroke="#1E1B15" stroke-width="2"></rect>
+          </svg>
+          <span data-design-text-token="headline-md">INK &amp; GRID</span>
+        </a>
+
+        <nav aria-label="Primary Navigation" class="hidden md:flex items-center gap-gutter-lg border-l-2 border-ink-charcoal pl-gutter-xl">
+          <a href="#" class="font-mono text-mono-sm uppercase text-light-on-surface-variant hover:text-ink-charcoal transition-colors duration-state-change">
+            <span data-design-text-token="mono-sm">EXHIBITION</span>
+          </a>
+          <a href="#" class="font-mono text-mono-sm uppercase text-light-primary border-b-2 border-light-primary pb-0.5">
+            <span data-design-text-token="mono-sm">SOLO JOURNEY</span>
+          </a>
+          <a href="#" class="font-mono text-mono-sm uppercase text-light-on-surface-variant hover:text-ink-charcoal transition-colors duration-state-change">
+            <span data-design-text-token="mono-sm">STUDIO</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="flex items-stretch border-l-2 border-ink-charcoal">
+        <span class="hidden sm:flex items-center px-gutter-md bg-light-mustard-container text-light-on-mustard-container font-mono text-mono-sm uppercase border-r-2 border-ink-charcoal tabular-nums">
+          <span data-design-text-token="mono-sm">22 / 40 SOLVED</span>
+        </span>
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Return to World Courtyard" class="inline-flex items-center justify-center px-gutter-md bg-light-surface-container-lowest text-ink-charcoal hover:bg-light-surface-container border-r-2 border-ink-charcoal transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">grid_view</span>
+        </button>
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Open settings" class="inline-flex items-center justify-center px-gutter-md bg-light-surface-container-lowest text-ink-charcoal hover:bg-light-surface-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">tune</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Solo Journey Courtyard Stage -->
+  <main class="relative flex-1 w-full overflow-hidden flex flex-col justify-between bg-light-surface-container-low">
+
+    <!-- Soft Architectural Sky & Courtyard Floor (Inspired by image-9efa15.png) -->
+    <div class="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
+      <svg viewBox="0 0 1440 820" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+        <!-- Warm Ivory Sky + Soft Sage Horizon -->
+        <rect width="1440" height="820" fill="#FFF9EE"></rect>
+        <path d="M0,330 Q720,250 1440,330 L1440,820 L0,820 Z" fill="#C8E2D4" opacity="0.55"></path>
+        <!-- Soft Terracotta Side Framing Walls -->
+        <polygon points="0,0 135,60 135,760 0,820" fill="#D95932" opacity="0.82"></polygon>
+        <polygon points="1440,0 1305,60 1305,760 1440,820" fill="#D95932" opacity="0.82"></polygon>
+        <!-- Tiled Courtyard Plaza -->
+        <polygon points="135,540 1305,540 1440,820 0,820" fill="#FFDEA4" opacity="0.45"></polygon>
+        <line x1="135" y1="540" x2="1305" y2="540" stroke="#1E1B15" stroke-width="2" opacity="0.14"></line>
+        <line x1="65" y1="670" x2="1375" y2="670" stroke="#1E1B15" stroke-width="2" opacity="0.1"></line>
+      </svg>
+    </div>
+
+    <!-- Title Strip -->
+    <div class="relative z-10 px-gutter-xl pt-gutter-lg max-w-[1440px] mx-auto w-full flex items-end justify-between">
+      <div class="bg-light-surface-container-lowest px-gutter-lg py-gutter-sm rounded-xl border-2 border-ink-charcoal shadow-[4px_4px_0px_0px_#1E1B15]">
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-primary block mb-1">SOLO CAMPAIGN · 5 ARCHITECTURAL DISTRICTS</span>
+        <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="headline-lg" class="font-display text-headline-lg text-ink-charcoal">
+          The Toymaker&#39;s Courtyard
+        </h1>
+      </div>
+    </div>
+
+    <!-- Interactive Designer-Toy House Chapter Map -->
+    <div class="relative z-10 flex-1 flex items-center justify-center px-gutter-lg">
+      <svg viewBox="0 0 1240 460" class="w-full max-w-[1240px] h-[440px] overflow-visible" role="navigation" aria-label="Solo Journey Chapter Houses">
+
+        <!-- Winding Mustard Stepping-Stone Path -->
+        <path d="M165,315 C270,355 340,210 435,235 C540,260 560,340 675,305 C790,270 845,190 935,235 C1010,275 1045,305 1105,270" fill="none" stroke="#F0B429" stroke-width="22" stroke-linecap="round"></path>
+        <path d="M165,315 C270,355 340,210 435,235 C540,260 560,340 675,305 C790,270 845,190 935,235 C1010,275 1045,305 1105,270" fill="none" stroke="#1E1B15" stroke-width="2.5" stroke-dasharray="10 10" stroke-linecap="round"></path>
+
+        <!-- HOUSE 01: The Striped Gable (Chapter I · Cleared) -->
+        <g class="house-node" data-chapter="ch1" tabindex="0" role="button" aria-label="Chapter 1: The Striped Gable">
+          <ellipse class="house-halo" cx="165" cy="325" rx="88" ry="26" fill="#F0B429" opacity="0.45"></ellipse>
+          <ellipse cx="165" cy="322" rx="74" ry="18" fill="#1E1B15" opacity="0.14"></ellipse>
+          <!-- Plump Striped Body -->
+          <rect x="105" y="210" width="120" height="110" rx="18" fill="#FFF9EE" stroke="#1E1B15" stroke-width="3"></rect>
+          <rect x="122" y="213" width="18" height="104" rx="4" fill="#4E8C6F" opacity="0.75"></rect>
+          <rect x="156" y="213" width="18" height="104" rx="4" fill="#0B57C2" opacity="0.75"></rect>
+          <rect x="190" y="213" width="18" height="104" rx="4" fill="#D95932" opacity="0.75"></rect>
+          <!-- Cute Rounded Gable Roof -->
+          <path d="M92,222 Q165,130 238,222 Z" fill="#F0B429" stroke="#1E1B15" stroke-width="3" stroke-linejoin="round"></path>
+          <!-- Gable Circular Window Dot (image-9efa15.png signature) -->
+          <circle cx="165" cy="192" r="12" fill="#FFF9EE" stroke="#1E1B15" stroke-width="2.5"></circle>
+          <!-- Pill Badge -->
+          <g transform="translate(105, 344)">
+            <rect width="120" height="28" rx="14" fill="#FFF9EE" stroke="#1E1B15" stroke-width="2"></rect>
+            <text x="14" y="18" font-family="Red Hat Mono, monospace" font-size="11" font-weight="700" fill="#064F36">01 · 8/8 ★</text>
+          </g>
+        </g>
+
+        <!-- HOUSE 02: The Barrel Vault (Chapter II · Cleared) -->
+        <g class="house-node" data-chapter="ch2" tabindex="0" role="button" aria-label="Chapter 2: The Barrel Vault">
+          <ellipse class="house-halo" cx="430" cy="240" rx="92" ry="26" fill="#F0B429" opacity="0.45"></ellipse>
+          <ellipse cx="430" cy="238" rx="76" ry="18" fill="#1E1B15" opacity="0.14"></ellipse>
+          <!-- Chunky Terracotta Body -->
+          <rect x="364" y="140" width="132" height="96" rx="22" fill="#D95932" stroke="#1E1B15" stroke-width="3"></rect>
+          <!-- Curved Sage Barrel Roof -->
+          <path d="M358,152 A72,56 0 0,1 502,152 Z" fill="#4E8C6F" stroke="#1E1B15" stroke-width="3"></path>
+          <!-- Quirky Rounded Cutout Windows -->
+          <rect x="388" y="168" width="24" height="32" rx="12" fill="#FFF9EE" stroke="#1E1B15" stroke-width="2.5"></rect>
+          <rect x="448" y="168" width="24" height="32" rx="12" fill="#FFF9EE" stroke="#1E1B15" stroke-width="2.5"></rect>
+          <rect x="418" y="196" width="24" height="40" rx="10" fill="#0B57C2" stroke="#1E1B15" stroke-width="2.5"></rect>
+          <!-- Pill Badge -->
+          <g transform="translate(370, 256)">
+            <rect width="120" height="28" rx="14" fill="#FFF9EE" stroke="#1E1B15" stroke-width="2"></rect>
+            <text x="14" y="18" font-family="Red Hat Mono, monospace" font-size="11" font-weight="700" fill="#064F36">02 · 8/8 ★</text>
+          </g>
+        </g>
+
+        <!-- HOUSE 03: The Two-Tone Toy Block (Chapter III · Active Hero) -->
+        <g class="house-node is-active" data-chapter="ch3" tabindex="0" role="button" aria-label="Chapter 3: The Two-Tone Block">
+          <ellipse class="house-halo" cx="675" cy="312" rx="106" ry="30" fill="#F0B429" stroke="#1E1B15" stroke-width="2.5" stroke-dasharray="8 6"></ellipse>
+          <ellipse cx="675" cy="308" rx="86" ry="20" fill="#1E1B15" opacity="0.16"></ellipse>
+          <!-- Warm Ivory Lower Block -->
+          <rect x="600" y="205" width="150" height="100" rx="22" fill="#FFF9EE" stroke="#1E1B15" stroke-width="3"></rect>
+          <!-- Plump Terracotta Upper Hat -->
+          <rect x="594" y="148" width="162" height="68" rx="22" fill="#D95932" stroke="#1E1B15" stroke-width="3"></rect>
+          <!-- Little Toy Windows -->
+          <rect x="622" y="168" width="16" height="22" rx="6" fill="#FFDEA4" stroke="#1E1B15" stroke-width="2"></rect>
+          <rect x="652" y="168" width="16" height="22" rx="6" fill="#FFDEA4" stroke="#1E1B15" stroke-width="2"></rect>
+          <rect x="682" y="168" width="16" height="22" rx="6" fill="#FFDEA4" stroke="#1E1B15" stroke-width="2"></rect>
+          <rect x="712" y="168" width="16" height="22" rx="6" fill="#FFDEA4" stroke="#1E1B15" stroke-width="2"></rect>
+          <!-- Cobalt Portal Doorway -->
+          <rect x="649" y="238" width="52" height="67" rx="16" fill="#0B57C2" stroke="#1E1B15" stroke-width="3"></rect>
+          <circle cx="675" cy="262" r="8" fill="#F0B429" stroke="#1E1B15" stroke-width="2"></circle>
+          <!-- Active Pill Badge -->
+          <g transform="translate(610, 326)">
+            <rect width="130" height="30" rx="15" fill="#1E1B15"></rect>
+            <text x="16" y="19" font-family="Red Hat Mono, monospace" font-size="11" font-weight="700" fill="#F0B429">03 · 6/8 LIVE</text>
+          </g>
+        </g>
+
+        <!-- HOUSE 04: The Tiny Row Houses (Chapter IV · Unlocked) -->
+        <g class="house-node" data-chapter="ch4" tabindex="0" role="button" aria-label="Chapter 4: The Tiny Row">
+          <ellipse class="house-halo" cx="930" cy="236" rx="92" ry="26" fill="#F0B429" opacity="0.45"></ellipse>
+          <ellipse cx="930" cy="234" rx="76" ry="18" fill="#1E1B15" opacity="0.14"></ellipse>
+          <!-- Left Mini House -->
+          <rect x="865" y="162" width="44" height="68" rx="12" fill="#FFF9EE" stroke="#1E1B15" stroke-width="2.5"></rect>
+          <path d="M862,168 L887,138 L912,168 Z" fill="#F0B429" stroke="#1E1B15" stroke-width="2.5" stroke-linejoin="round"></path>
+          <!-- Center Mini House -->
+          <rect x="909" y="150" width="46" height="80" rx="12" fill="#4E8C6F" stroke="#1E1B15" stroke-width="2.5"></rect>
+          <path d="M906,156 L932,124 L958,156 Z" fill="#D95932" stroke="#1E1B15" stroke-width="2.5" stroke-linejoin="round"></path>
+          <!-- Right Mini House -->
+          <rect x="955" y="166" width="42" height="64" rx="12" fill="#0B57C2" stroke="#1E1B15" stroke-width="2.5"></rect>
+          <path d="M952,172 L976,144 L1000,172 Z" fill="#FFF9EE" stroke="#1E1B15" stroke-width="2.5" stroke-linejoin="round"></path>
+          <!-- Tiny Square Windows -->
+          <rect x="880" y="182" width="12" height="12" rx="3" fill="#1E1B15"></rect>
+          <rect x="926" y="174" width="12" height="12" rx="3" fill="#FFF9EE"></rect>
+          <rect x="970" y="186" width="12" height="12" rx="3" fill="#F0B429"></rect>
+          <!-- Pill Badge -->
+          <g transform="translate(870, 252)">
+            <rect width="120" height="28" rx="14" fill="#FFF9EE" stroke="#1E1B15" stroke-width="2"></rect>
+            <text x="16" y="18" font-family="Red Hat Mono, monospace" font-size="11" font-weight="700" fill="#1E1B15">04 · 0/8</text>
+          </g>
+        </g>
+
+        <!-- HOUSE 05: The Grand Atrium Tower (Chapter V · Locked) -->
+        <g class="house-node" data-chapter="ch5" tabindex="0" role="button" aria-label="Chapter 5: The Grand Atrium">
+          <ellipse class="house-halo" cx="1115" cy="276" rx="80" ry="22" fill="#F0B429" opacity="0.45"></ellipse>
+          <ellipse cx="1115" cy="274" rx="64" ry="16" fill="#1E1B15" opacity="0.14"></ellipse>
+          <rect x="1068" y="128" width="94" height="142" rx="22" fill="#0B57C2" stroke="#1E1B15" stroke-width="3"></rect>
+          <rect x="1084" y="102" width="62" height="36" rx="14" fill="#F0B429" stroke="#1E1B15" stroke-width="3"></rect>
+          <rect x="1090" y="154" width="20" height="24" rx="6" fill="#FFF9EE" stroke="#1E1B15" stroke-width="2"></rect>
+          <rect x="1120" y="154" width="20" height="24" rx="6" fill="#FFF9EE" stroke="#1E1B15" stroke-width="2"></rect>
+          <rect x="1090" y="192" width="20" height="24" rx="6" fill="#FFF9EE" stroke="#1E1B15" stroke-width="2"></rect>
+          <rect x="1120" y="192" width="20" height="24" rx="6" fill="#FFF9EE" stroke="#1E1B15" stroke-width="2"></rect>
+          <!-- Pill Badge -->
+          <g transform="translate(1055, 290)">
+            <rect width="120" height="28" rx="14" fill="#EEE7DC" stroke="#1E1B15" stroke-width="2"></rect>
+            <text x="16" y="18" font-family="Red Hat Mono, monospace" font-size="11" font-weight="700" fill="#424653">05 · LOCKED</text>
+          </g>
+        </g>
+
+      </svg>
+    </div>
+
+    <!-- Bottom Chapter Placard -->
+    <footer class="relative z-20 px-gutter-xl pb-gutter-lg max-w-[1440px] mx-auto w-full flex flex-wrap items-end justify-between gap-gutter-md">
+      <!-- Chapter Pills -->
+      <div class="flex items-center gap-gutter-xs bg-light-surface-container-lowest p-1.5 rounded-full border-2 border-ink-charcoal shadow-[3px_3px_0px_0px_#1E1B15]">
+        <button type="button" data-ch-pill="ch1" class="ch-pill px-gutter-md py-1.5 rounded-full font-mono text-mono-sm text-ink-charcoal hover:bg-light-surface-container">CH.1</button>
+        <button type="button" data-ch-pill="ch2" class="ch-pill px-gutter-md py-1.5 rounded-full font-mono text-mono-sm text-ink-charcoal hover:bg-light-surface-container">CH.2</button>
+        <button type="button" data-ch-pill="ch3" class="ch-pill px-gutter-md py-1.5 rounded-full font-mono text-mono-sm bg-light-primary text-light-on-primary">CH.3</button>
+        <button type="button" data-ch-pill="ch4" class="ch-pill px-gutter-md py-1.5 rounded-full font-mono text-mono-sm text-ink-charcoal hover:bg-light-surface-container">CH.4</button>
+        <button type="button" data-ch-pill="ch5" class="ch-pill px-gutter-md py-1.5 rounded-full font-mono text-mono-sm text-ink-charcoal hover:bg-light-surface-container">CH.5</button>
+      </div>
+
+      <!-- Selected Chapter Card -->
+      <article class="bg-light-surface-container-lowest border-2 border-ink-charcoal rounded-xl p-gutter-md shadow-[5px_5px_0px_0px_#1E1B15] flex items-center justify-between gap-gutter-lg min-w-[440px]">
+        <div>
+          <div class="flex items-center gap-gutter-sm mb-1">
+            <span id="ch-tag" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary uppercase">CHAPTER 03 · 6 / 8 SOLVED</span>
+            <span id="ch-size" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">15 × 15</span>
+          </div>
+          <h2 id="ch-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-ink-charcoal">The Two-Tone Block</h2>
+          <p id="ch-desc" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Warm terracotta roofs over cobalt portals.</p>
+        </div>
+
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="shrink-0 inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-light-primary text-light-on-primary border-2 border-ink-charcoal shadow-[3px_3px_0px_0px_#1E1B15] hover:-translate-y-0.5 transition-transform duration-state-change">
+          <span data-design-text-token="label-lg" class="font-body text-label-lg">Continue</span>
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+        </button>
+      </article>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const CHAPTERS = {
+        ch1: { tag: 'CHAPTER 01 · 8 / 8 CLEARED', size: '10 × 10', title: 'The Striped Gable', desc: 'Playful striped facades and circular gable windows.' },
+        ch2: { tag: 'CHAPTER 02 · 8 / 8 CLEARED', size: '10 × 10', title: 'The Barrel Vault', desc: 'Curved sage roofs over arched terracotta halls.' },
+        ch3: { tag: 'CHAPTER 03 · 6 / 8 SOLVED', size: '15 × 15', title: 'The Two-Tone Block', desc: 'Warm terracotta roofs over cobalt portals.' },
+        ch4: { tag: 'CHAPTER 04 · 0 / 8 NEW', size: '15 × 15', title: 'The Tiny Row', desc: 'Three compact pitched-roof courtyard cottages.' },
+        ch5: { tag: 'CHAPTER 05 · LOCKED', size: '20 × 20', title: 'The Grand Atrium', desc: 'Clear Chapter 04 to unlock the tall cobalt tower.' }
+      };
+
+      function selectChapter(key) {
+        const data = CHAPTERS[key];
+        if (!data) return;
+        document.getElementById('ch-tag').textContent = data.tag;
+        document.getElementById('ch-size').textContent = data.size;
+        document.getElementById('ch-title').textContent = data.title;
+        document.getElementById('ch-desc').textContent = data.desc;
+
+        document.querySelectorAll('.house-node').forEach((n) => {
+          n.classList.toggle('is-active', n.dataset.chapter === key);
+        });
+        document.querySelectorAll('.ch-pill').forEach((p) => {
+          const active = p.dataset.chPill === key;
+          p.className = active
+            ? 'ch-pill px-gutter-md py-1.5 rounded-full font-mono text-mono-sm bg-light-primary text-light-on-primary'
+            : 'ch-pill px-gutter-md py-1.5 rounded-full font-mono text-mono-sm text-ink-charcoal hover:bg-light-surface-container';
+        });
+      }
+
+      document.querySelectorAll('.house-node').forEach((n) => {
+        n.addEventListener('click', () => selectChapter(n.dataset.chapter));
+        n.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            selectChapter(n.dataset.chapter);
+          }
+        });
+      });
+
+      document.querySelectorAll('.ch-pill').forEach((p) => {
+        p.addEventListener('click', () => selectChapter(p.dataset.chPill));
+      });
+    })();
+  </script>
+
+
+</body></html>

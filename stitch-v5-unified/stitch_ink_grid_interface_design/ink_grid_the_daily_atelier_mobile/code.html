@@ -1,0 +1,347 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>INK &amp; GRID — The Daily Atelier (Mobile)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'cobalt-blue': '#0B57C2',
+        'terracotta-orange': '#D95932',
+        'sage-green': '#4E8C6F',
+        'mustard-yellow': '#F0B429',
+        'warm-ivory': '#F6F1E7',
+        'ink-charcoal': '#1E1B15',
+        'player-1': '#0B57C2',
+        'player-2': '#D95932',
+        'player-3': '#2A694F',
+        'player-4': '#BA8800',
+        'light-primary': '#004096',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0B57C2',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#A93712',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFDBD1',
+        'light-on-secondary-container': '#671800',
+        'light-tertiary': '#064F36',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#BEFFDC',
+        'light-on-tertiary-container': '#003825',
+        'light-mustard': '#7B5900',
+        'light-on-mustard': '#FFFFFF',
+        'light-mustard-container': '#FFDEA4',
+        'light-on-mustard-container': '#261900',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FFF9EE',
+        'light-on-background': '#1E1B15',
+        'light-surface': '#FFF9EE',
+        'light-surface-dim': '#DFD9CE',
+        'light-surface-bright': '#FFF9EE',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F9F3E8',
+        'light-surface-container': '#F3EDE2',
+        'light-surface-container-high': '#EEE7DC',
+        'light-surface-container-highest': '#E8E2D7',
+        'light-on-surface': '#1E1B15',
+        'light-surface-variant': '#DFE2F2',
+        'light-on-surface-variant': '#424653',
+        'light-outline': '#737784',
+        'light-outline-variant': '#C2C6D5',
+        'light-inverse-surface': '#333029',
+        'light-inverse-on-surface': '#F6F0E5',
+        'light-inverse-primary': '#AFC6FF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Playfair Display"', 'sans-serif'],
+        'headline': ['"Playfair Display"', 'sans-serif'],
+        'title': ['"Raleway"', 'sans-serif'],
+        'body': ['"Raleway"', 'sans-serif'],
+        'label': ['"Raleway"', 'sans-serif'],
+        'clue': ['"Red Hat Mono"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '60px', letterSpacing: '-1.0px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.4px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.6px', fontWeight: '700' }],
+        'clue-num': ['13px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '700' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&amp;family=Raleway:wght@500;600;700&amp;family=Red+Hat+Mono:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    .sculpture-float {
+      animation: gentleFloat 3.6s ease-in-out infinite;
+    }
+  </style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.170.0/build/three.module.js"
+  }
+}
+</script>
+</head>
+<body class="min-h-[884px] flex flex-col bg-light-surface text-light-on-surface font-body antialiased selection:bg-mustard-yellow selection:text-ink-charcoal" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+  <!-- Compact Mobile Header -->
+  <header class="relative z-20 w-full bg-light-surface border-b-2 border-ink-charcoal">
+    <div class="flex justify-between items-stretch w-full px-gutter-md">
+      <a href="#" class="flex items-center gap-gutter-sm py-gutter-sm font-headline text-title-md text-ink-charcoal">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="9" height="9" rx="2" fill="#0B57C2" stroke="#1E1B15" stroke-width="2"></rect>
+          <rect x="13" y="2" width="9" height="9" rx="2" fill="#F0B429" stroke="#1E1B15" stroke-width="2"></rect>
+          <rect x="2" y="13" width="9" height="9" rx="2" fill="#D95932" stroke="#1E1B15" stroke-width="2"></rect>
+          <rect x="13" y="13" width="9" height="9" rx="2" fill="#1E1B15" stroke="#1E1B15" stroke-width="2"></rect>
+        </svg>
+        <span data-design-text-token="title-md">INK &amp; GRID</span>
+      </a>
+
+      <div class="flex items-stretch border-l-2 border-ink-charcoal">
+        <span class="flex items-center gap-gutter-xs px-gutter-sm bg-light-mustard-container text-light-on-mustard-container font-mono text-mono-sm uppercase border-r-2 border-ink-charcoal tabular-nums">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">local_fire_department</span>
+          <span data-design-text-token="mono-sm">7D</span>
+        </span>
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Open Daily Archive" class="inline-flex items-center justify-center w-11 bg-light-surface-container-lowest text-ink-charcoal border-r-2 border-ink-charcoal">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">calendar_month</span>
+        </button>
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Return to World Hub" class="inline-flex items-center justify-center w-11 bg-light-surface-container-lowest text-ink-charcoal">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">grid_view</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Mobile Atelier -->
+  <main class="relative flex-1 w-full overflow-hidden flex flex-col justify-between bg-light-surface-container-low px-gutter-md py-gutter-md gap-gutter-md">
+
+    <!-- Date & Daily Number Pill -->
+    <div class="relative z-10 flex items-center justify-between gap-gutter-sm bg-light-surface-container-lowest px-gutter-md py-gutter-sm rounded-xl border-2 border-ink-charcoal shadow-[3px_3px_0px_0px_#1E1B15]">
+      <div>
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-primary block tabular-nums">DAILY NO. 142 · DEC 06</span>
+        <h1 data-design-text-token="headline-lg-mobile" class="font-display text-headline-lg-mobile text-ink-charcoal">
+          The Daily Atelier
+        </h1>
+      </div>
+      <span id="m-state-pill" data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase px-gutter-sm py-1 rounded-full bg-light-mustard-container text-light-on-mustard-container border border-ink-charcoal">
+        UNOPENED
+      </span>
+    </div>
+
+    <!-- State Switcher (Compact Pill) -->
+    <div role="group" aria-label="Puzzle state preview" class="relative z-10 grid grid-cols-3 gap-gutter-xs bg-light-surface-container-lowest p-1 rounded-full border-2 border-ink-charcoal shadow-[2px_2px_0px_0px_#1E1B15]">
+      <button type="button" data-m-state="unopened" class="m-state-btn py-1 rounded-full font-mono text-mono-sm uppercase bg-light-primary text-light-on-primary">Unopened</button>
+      <button type="button" data-m-state="progress" class="m-state-btn py-1 rounded-full font-mono text-mono-sm uppercase text-ink-charcoal">Active</button>
+      <button type="button" data-m-state="completed" class="m-state-btn py-1 rounded-full font-mono text-mono-sm uppercase text-ink-charcoal">Solved</button>
+    </div>
+
+    <!-- Central Mystery Sculpture Stage -->
+    <div class="relative z-10 flex-1 flex items-center justify-center">
+      <!-- UNOPENED -->
+      <div id="m-visual-unopened" class="w-full flex justify-center">
+        <svg viewBox="0 0 320 290" class="w-full max-w-[300px] h-auto overflow-visible" role="img" aria-label="Sealed mystery architectural collectible capsule">
+          <ellipse cx="160" cy="264" rx="112" ry="18" fill="#1E1B15" opacity="0.14"></ellipse>
+          <rect x="58" y="232" width="204" height="28" rx="14" fill="#F0B429" stroke="#1E1B15" stroke-width="3"></rect>
+          <rect x="74" y="214" width="172" height="24" rx="12" fill="#FFF9EE" stroke="#1E1B15" stroke-width="3"></rect>
+          <g class="sculpture-float">
+            <path d="M96,214 L96,118 C96,68 224,68 224,118 L224,214 Z" fill="#DFE2F2" stroke="#1E1B15" stroke-width="3"></path>
+            <path d="M120,212 L120,146 Q160,108 200,146 L200,212 Z" fill="#0B57C2" opacity="0.22"></path>
+            <rect x="148" y="78" width="24" height="136" fill="#D95932" stroke="#1E1B15" stroke-width="3"></rect>
+            <rect x="96" y="156" width="128" height="20" rx="6" fill="#D95932" stroke="#1E1B15" stroke-width="3"></rect>
+            <circle cx="160" cy="166" r="19" fill="#0B57C2" stroke="#1E1B15" stroke-width="3"></circle>
+            <text x="160" y="173" text-anchor="middle" font-family="Playfair Display, serif" font-size="20" font-weight="700" fill="#FFF9EE">?</text>
+            <circle cx="160" cy="70" r="13" fill="#F0B429" stroke="#1E1B15" stroke-width="3"></circle>
+          </g>
+        </svg>
+      </div>
+
+      <!-- IN PROGRESS -->
+      <div id="m-visual-progress" class="hidden w-full flex justify-center">
+        <svg viewBox="0 0 320 290" class="w-full max-w-[300px] h-auto overflow-visible" role="img" aria-label="In-progress architectural puzzle">
+          <ellipse cx="160" cy="264" rx="112" ry="18" fill="#1E1B15" opacity="0.14"></ellipse>
+          <rect x="58" y="232" width="204" height="28" rx="14" fill="#F0B429" stroke="#1E1B15" stroke-width="3"></rect>
+          <rect x="74" y="214" width="172" height="24" rx="12" fill="#FFF9EE" stroke="#1E1B15" stroke-width="3"></rect>
+          <rect x="112" y="140" width="96" height="74" rx="16" fill="#FFF9EE" stroke="#1E1B15" stroke-width="3"></rect>
+          <rect x="128" y="158" width="22" height="22" rx="6" fill="#0B57C2" stroke="#1E1B15" stroke-width="2"></rect>
+          <rect x="158" y="158" width="22" height="22" rx="6" fill="#DFE2F2" stroke="#1E1B15" stroke-width="2" stroke-dasharray="4 3"></rect>
+          <rect x="128" y="186" width="22" height="20" rx="5" fill="#D95932" stroke="#1E1B15" stroke-width="2"></rect>
+          <path d="M102,144 Q160,90 218,144 Z" fill="#FFDEA4" opacity="0.65" stroke="#1E1B15" stroke-width="2.5" stroke-dasharray="6 4"></path>
+          <g transform="translate(20, -24) rotate(8 160 100)">
+            <path d="M100,124 C100,74 220,74 220,124 Z" fill="#DFE2F2" opacity="0.72" stroke="#1E1B15" stroke-width="3"></path>
+            <circle cx="160" cy="78" r="11" fill="#F0B429" stroke="#1E1B15" stroke-width="3"></circle>
+          </g>
+        </svg>
+      </div>
+
+      <!-- COMPLETED -->
+      <div id="m-visual-completed" class="hidden w-full flex justify-center">
+        <div id="three-stage" style="width:100%;height:340px;min-height:260px;overflow:visible;"></div>
+      </div>
+    </div>
+
+    <!-- Bottom Thumb-Ergonomic Puzzle Card -->
+    <article class="relative z-20 bg-light-surface-container-lowest border-2 border-ink-charcoal rounded-xl p-gutter-md shadow-[4px_4px_0px_0px_#1E1B15] flex flex-col gap-gutter-sm">
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <div>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-secondary tabular-nums">15 × 15 · MEDIUM</span>
+          <h2 id="m-placard-title" data-design-text-token="headline-md" class="font-display text-headline-md text-ink-charcoal">
+            Mystery Parcel No. 142
+          </h2>
+        </div>
+        <div class="text-right">
+          <span data-design-text-token="label-sm" class="font-body text-label-sm uppercase text-light-on-surface-variant block">Next Drop</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary tabular-nums">14:45:31</span>
+        </div>
+      </div>
+
+      <button id="m-primary-cta" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-lg bg-light-primary text-light-on-primary border-2 border-ink-charcoal shadow-[3px_3px_0px_0px_#1E1B15]">
+        <span id="m-cta-icon" class="material-symbols-outlined text-title-md" aria-hidden="true">play_arrow</span>
+        <span id="m-cta-label" data-design-text-token="label-lg" class="font-body text-label-lg">Play Today&#39;s Puzzle</span>
+      </button>
+
+      <div class="grid grid-cols-2 gap-gutter-sm">
+        <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-lg bg-light-surface-container-low text-ink-charcoal border-2 border-ink-charcoal">
+          <span class="material-symbols-outlined text-body-md text-light-secondary" aria-hidden="true">group</span>
+          <span data-design-text-token="label-sm" class="font-body text-label-sm uppercase">Play Together</span>
+        </button>
+        <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-lg bg-light-surface-container-low text-ink-charcoal border-2 border-ink-charcoal">
+          <span class="material-symbols-outlined text-body-md text-light-tertiary" aria-hidden="true">inventory_2</span>
+          <span id="m-sec-label" data-design-text-token="label-sm" class="font-body text-label-sm uppercase">Archive · 34</span>
+        </button>
+      </div>
+    </article>
+
+  </main>
+
+  <script>
+    const mCfg = {
+      unopened: { pill: 'UNOPENED', title: 'Mystery Parcel No. 142', cta: "Play Today's Puzzle", icon: 'play_arrow', sec: 'Archive · 34' },
+      progress: { pill: '42% ACTIVE', title: 'Parcel No. 142 · Unsealed', cta: 'Continue Puzzle', icon: 'resume', sec: 'Archive · 34' },
+      completed: { pill: 'COLLECTED ★', title: 'The Berry Roof Cottage', cta: 'Share Discovery', icon: 'ios_share', sec: 'Replay Puzzle' }
+    };
+    const mBtns = document.querySelectorAll('.m-state-btn');
+    const mVis = {
+      unopened: document.getElementById('m-visual-unopened'),
+      progress: document.getElementById('m-visual-progress'),
+      completed: document.getElementById('m-visual-completed')
+    };
+    mBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const k = btn.dataset.mState;
+        mBtns.forEach(b => {
+          b.className = b === btn
+            ? 'm-state-btn py-1 rounded-full font-mono text-mono-sm uppercase bg-light-primary text-light-on-primary'
+            : 'm-state-btn py-1 rounded-full font-mono text-mono-sm uppercase text-ink-charcoal';
+        });
+        Object.entries(mVis).forEach(([key, el]) => el.classList.toggle('hidden', key !== k));
+        document.getElementById('m-state-pill').textContent = mCfg[k].pill;
+        document.getElementById('m-placard-title').textContent = mCfg[k].title;
+        document.getElementById('m-cta-label').textContent = mCfg[k].cta;
+        document.getElementById('m-cta-icon').textContent = mCfg[k].icon;
+        document.getElementById('m-sec-label').textContent = mCfg[k].sec;
+      });
+    });
+
+    document.getElementById('m-primary-cta').addEventListener('click', () => {
+      window.location.href = '../nonogram-gameplay-pavilion-mobile/NonogramGameplayPavilionMobile.html';
+    });
+    document.querySelector('[aria-label="Open Daily Archive"]').addEventListener('click', () => {
+      window.location.href = '../daily-archive-mobile/DailyArchiveMobile.html';
+    });
+  </script>
+
+
+<script type="module">
+  import { initInkGridNavigation } from '../../shared/ink-grid-router.js';
+  import { mountSsemStage } from '../../shared/ssem-3d-scenes.js';
+  let threeCtrl = null;
+  
+  const stageEl = document.getElementById('three-stage');
+  if (stageEl) {
+    threeCtrl = mountSsemStage(stageEl, 'dispenser', {
+      transparent: true,
+      onSelect(name) {
+        if ('daily_atelier' === 'world_hub') {
+          const idx = ['House_StripedGable', 'Pavilion_RoundedArch', 'House_ModularBlock', 'Village_Connected', 'Tower_Whimsical'].indexOf(name);
+          const btns = [...document.querySelectorAll('footer button, button')].filter(b => /Daily|Multiplayer|Solo|Community|Studio/i.test((b.textContent || '').trim()));
+          if (idx >= 0 && btns[idx]) btns[idx].click();
+        } else if ('daily_atelier' === 'solo_courtyard') {
+          const m = name.match(/Chapter_0(\d)/);
+          if (m) {
+            const btn = [...document.querySelectorAll('button')].find(b => new RegExp('CH\\.' + m[1], 'i').test(b.textContent || ''));
+            if (btn) btn.click();
+          }
+        } else if ('daily_atelier' === 'solo_toytown') {
+          const m = name.match(/Level_(\d)/);
+          if (m) {
+            const num = Number(m[1]);
+            threeCtrl.movePawnTo(num - 1);
+            const btn = [...document.querySelectorAll('button')].find(b => (b.textContent || '').trim() === String(num));
+            if (btn) btn.click();
+          }
+        }
+      }
+    });
+  }
+  initInkGridNavigation('daily_atelier', true, threeCtrl);
+</script>
+</body></html>

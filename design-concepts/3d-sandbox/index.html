@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>INK &amp; GRID — Spline GLB + Three.js Runtime Bridge</title>
+  <style>
+    :root {
+      --bg: #EAE4D9;
+      --paper: #FAF7F2;
+      --ink: #141414;
+      --cobalt: #1844B8;
+      --terracotta: #D85A32;
+      --ochre: #DFC662;
+      --sage: #6F9D95;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      height: 100vh;
+      overflow: hidden;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 20px;
+      border-bottom: 2px solid var(--ink);
+      background: var(--paper);
+      gap: 12px;
+    }
+    .brand { font-weight: 800; letter-spacing: -0.04em; font-size: 1.1rem; }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.78rem; }
+    .controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    button, label.btn {
+      border: 2px solid var(--ink);
+      background: var(--paper);
+      color: var(--ink);
+      padding: 6px 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+    button.primary, label.btn.primary { background: var(--cobalt); color: #fff; }
+    input[type="file"] { display: none; }
+    #stage { position: relative; width: 100%; height: 100%; }
+    canvas { display: block; width: 100%; height: 100%; }
+    #fallback {
+      display: none;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      padding: 24px;
+    }
+    #hud {
+      position: absolute;
+      left: 20px;
+      bottom: 20px;
+      background: var(--paper);
+      border: 2px solid var(--ink);
+      padding: 10px 14px;
+      border-radius: 4px;
+      max-width: 340px;
+    }
+    footer {
+      padding: 8px 20px;
+      border-top: 2px solid var(--ink);
+      background: var(--paper);
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <span class="brand">INK &amp; GRID</span>
+      <span class="mono"> // SPLINE GLB + THREE.JS BRIDGE</span>
+    </div>
+    <div class="controls">
+      <label class="btn primary" for="glbInput">LOAD SPLINE .GLB</label>
+      <input id="glbInput" type="file" accept=".glb,.gltf" />
+      <button id="resetCam">RESET ORTHO VIEW</button>
+    </div>
+  </header>
+
+  <main id="stage">
+    <img id="fallback" src="./fallback-assets.jpg" alt="INK &amp; GRID Spline 3D Architectural Collection" />
+    <div id="hud" class="mono">
+      <div id="status">Drop or load a Spline-exported .glb to inspect raycasting &amp; camera focus.</div>
+      <div id="selected" style="margin-top:4px; color: var(--cobalt); font-weight:700;">SELECTED: NONE</div>
+    </div>
+  </main>
+
+  <footer class="mono">
+    <span>SSEM FESTA PALETTE: #1844B8 / #D85A32 / #DFC662 / #6F9D95 / #EAE4D9</span>
+    <span>CONTRACT: House_StripedGable · Pavilion_RoundedArch · House_ModularBlock · Village_Connected · Tower_Whimsical</span>
+  </footer>
+
+  <script type="module">
+    const stage = document.getElementById('stage');
+    const fallback = document.getElementById('fallback');
+    const statusEl = document.getElementById('status');
+    const selectedEl = document.getElementById('selected');
+    const glbInput = document.getElementById('glbInput');
+    const resetCamBtn = document.getElementById('resetCam');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function showFallback(reason) {
+      fallback.style.display = 'block';
+      statusEl.textContent = reason + ' (Showing static Spline render fallback)';
+    }
+
+    // Check WebGL availability
+    const probe = document.createElement('canvas');
+    const hasWebGL = !!(probe.getContext('webgl2') || probe.getContext('webgl'));
+    if (!hasWebGL) {
+      showFallback('WebGL unavailable');
+    } else {
+      try {
+        const THREE = await import('https://unpkg.com/three@0.170.0/build/three.module.js');
+        const { GLTFLoader } = await import('https://unpkg.com/three@0.170.0/examples/jsm/loaders/GLTFLoader.js');
+        const { OrbitControls } = await import('https://unpkg.com/three@0.170.0/examples/jsm/controls/OrbitControls.js');
+
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color('#EAE4D9');
+
+        const aspect = stage.clientWidth / stage.clientHeight;
+        const frustum = 420;
+        const camera = new THREE.OrthographicCamera(
+          -frustum * aspect, frustum * aspect, frustum, -frustum, 1, 5000
+        );
+        camera.position.set(-360, 320, 720);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.setSize(stage.clientWidth, stage.clientHeight);
+        renderer.shadowMap.enabled = true;
+        stage.prepend(renderer.domElement);
+
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = !reducedMotion;
+
+        scene.add(new THREE.AmbientLight('#FFF8EE', 1.4));
+        const dir = new THREE.DirectionalLight('#FFF5E6', 1.5);
+        dir.position.set(450, 750, 550);
+        dir.castShadow = true;
+        scene.add(dir);
+
+        const raycaster = new THREE.Raycaster();
+        const pointer = new THREE.Vector2();
+        let interactiveRoots = [];
+        let hovered = null;
+
+        const CONTRACT_NAMES = [
+          'House_StripedGable',
+          'Pavilion_RoundedArch',
+          'House_ModularBlock',
+          'Village_Connected',
+          'Tower_Whimsical',
+          'Chapter_01', 'Chapter_02', 'Chapter_03', 'Chapter_04', 'Chapter_05',
+          'Dispenser_Body'
+        ];
+
+        function findContractRoot(obj) {
+          let cur = obj;
+          while (cur) {
+            if (CONTRACT_NAMES.includes(cur.name)) return cur;
+            cur = cur.parent;
+          }
+          return obj;
+        }
+
+        function loadGLBFromURL(url, label) {
+          const loader = new GLTFLoader();
+          loader.load(url, (gltf) => {
+            interactiveRoots.forEach(r => scene.remove(r));
+            interactiveRoots = [gltf.scene];
+            scene.add(gltf.scene);
+            fallback.style.display = 'none';
+            statusEl.textContent = `Loaded ${label}. Click or hover any building.`;
+          }, undefined, () => {
+            showFallback('No .glb loaded yet');
+          });
+        }
+
+        glbInput.addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          loadGLBFromURL(URL.createObjectURL(file), file.name);
+        });
+
+        renderer.domElement.addEventListener('pointermove', (e) => {
+          const rect = renderer.domElement.getBoundingClientRect();
+          pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+          pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+          raycaster.setFromCamera(pointer, camera);
+          const hits = raycaster.intersectObjects(interactiveRoots, true);
+          const next = hits.length ? findContractRoot(hits[0].object) : null;
+          if (hovered && hovered !== next) hovered.scale.setScalar(1);
+          hovered = next;
+          if (hovered && !reducedMotion) hovered.scale.setScalar(1.06);
+          renderer.domElement.style.cursor = hovered ? 'pointer' : 'default';
+        });
+
+        renderer.domElement.addEventListener('click', () => {
+          if (!hovered) return;
+          selectedEl.textContent = `SELECTED: ${hovered.name || hovered.uuid.slice(0, 8)}`;
+          if (!reducedMotion) {
+            hovered.position.y += 14;
+            setTimeout(() => { if (hovered) hovered.position.y -= 14; }, 160);
+          }
+        });
+
+        resetCamBtn.addEventListener('click', () => {
+          camera.position.set(-360, 320, 720);
+          controls.target.set(0, 80, 0);
+          controls.update();
+        });
+
+        window.addEventListener('resize', () => {
+          const a = stage.clientWidth / stage.clientHeight;
+          camera.left = -frustum * a;
+          camera.right = frustum * a;
+          camera.updateProjectionMatrix();
+          renderer.setSize(stage.clientWidth, stage.clientHeight);
+        });
+
+        // Show fallback render until user loads a .glb file
+        showFallback('Ready for Spline .glb');
+
+        function animate() {
+          requestAnimationFrame(animate);
+          controls.update();
+          renderer.render(scene, camera);
+        }
+        animate();
+      } catch {
+        showFallback('Three.js runtime could not initialize');
+      }
+    }
+  </script>
+</body>
+</html>

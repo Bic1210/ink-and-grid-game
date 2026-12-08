@@ -1,6 +1,6 @@
 {
   "$schema": "https://developers.reddit.com/schema/config-file.v1.json",
-  "name": "ink-and-grid-nonogram",
+  "name": "picky-bicky",
   "post": {
     "dir": "dist/client",
     "entrypoints": {
@@ -13,7 +13,7 @@
   },
   "server": {
     "dir": "dist/server",
-    "entry": "index.mjs"
+    "entry": "index.cjs"
   },
   "menu": {
     "items": [
@@ -28,5 +28,8 @@
   },
   "triggers": {
     "onAppInstall": "/internal/on-app-install"
+  },
+  "dev": {
+    "subreddit": "picky_bicky_dev"
   }
 }
