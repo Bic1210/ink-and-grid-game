@@ -8,6 +8,7 @@ A collectible Nonogram puzzle game built with **React, TypeScript, Three.js, and
 - **Logic Lens 2.0**: Web Worker $O(k \cdot n)$ forward/backward DP solver (`studio-export/src/engine/nonogramSolver.ts`) that derives forced fills, forced empties, overlaps, contradictions, and lookahead deductions strictly from clues and current board state.
 - **2–4 Player Co-op (`#/multiplayer`)**: Room creation/join by code, ready states, authoritative server board (`room-engine.mjs`), Redis persistence, and Realtime/polling sync.
 - **3D Collectible Reveal & Studio (`#/studio`)**: Solved grids extrude into auto-framed, rotatable 3D voxel sculptures (`Replay Reveal`, `Skip Reveal`, `2D Grid` toggle).
+- **Championship-Grade Solver Engine (`solver/`)**: deterministic pure-JS Nonogram engines — bounded block DP (`O(k·slack)`), DFA DP, probing + 2-SAT SCC, cavity belief propagation, CNF encodings, pure-JS CDCL, RRR restarts, and a portfolio controller (`solver/README.md`). The daily bank's `UNIQUE` certification and Logic Lens 2.0's spoiler-free deductions both run on this lineage (web adaptation: `studio-export/src/engine/nonogramSolver.ts`).
 
 ## Local Development & Verification
 ```powershell
