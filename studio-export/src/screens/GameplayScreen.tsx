@@ -375,8 +375,11 @@ export const GameplayScreen: React.FC<GameplayScreenProps> = ({
     return `${m}:${s}`;
   };
 
-  const cellPx = size === 10 ? 36 : size === 15 ? 31 : 25;
-  const clueColW = size === 10 ? 88 : size === 15 ? 108 : 112;
+  const maxCellPx = size === 10 ? 36 : size === 15 ? 31 : 25;
+  const maxClueColW = size === 10 ? 88 : size === 15 ? 108 : 112;
+  const clueColW = `min(${maxClueColW}px, 20vw)`;
+  // Reserve room for both frames and margins before sizing the whole grid.
+  const cellPx = `min(${maxCellPx}px, (100vw - 80px - ${clueColW}) / ${size})`;
   const clueRowH = size === 10 ? 88 : size === 15 ? 104 : 110;
 
   const dotColorClass = (pid?: PlayerId) => {
@@ -575,8 +578,8 @@ export const GameplayScreen: React.FC<GameplayScreenProps> = ({
             <div
               className="grid rounded-md overflow-hidden select-none"
               style={{
-                gridTemplateColumns: `${clueColW}px repeat(${size}, ${cellPx}px)`,
-                gridTemplateRows: `${clueRowH}px repeat(${size}, ${cellPx}px)`,
+                gridTemplateColumns: `${clueColW} repeat(${size}, ${cellPx})`,
+                gridTemplateRows: `${clueRowH}px repeat(${size}, ${cellPx})`,
               }}
               onContextMenu={(e) => e.preventDefault()}
             >
@@ -675,7 +678,7 @@ export const GameplayScreen: React.FC<GameplayScreenProps> = ({
                           onPointerDown={(e) => handleCellPointerDown(e, r, c)}
                           onPointerEnter={() => handleCellPointerEnter(r, c)}
                           onPointerLeave={() => setHoverCoord(null)}
-                          style={{ width: `${cellPx}px`, height: `${cellPx}px` }}
+                          style={{ width: cellPx, height: cellPx }}
                           className={`relative flex items-center justify-center rounded-sm transition-colors duration-state-change cursor-pointer ${
                             isMajorCol
                               ? 'border-r-2 border-r-sage-green'
