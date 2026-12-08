@@ -1,3 +1,5 @@
+import { BlockLineSolver } from '../../../solver/src/block-line-solver.mjs';
+
 /**
  * INK & GRID V10 — Deterministic Nonogram Line DP Solver, Uniqueness Verifier & Logic Lens 2.0
  * Zero dependency on ground-truth solutions; all deductions derive strictly from clues + current board.
@@ -29,160 +31,26 @@ export interface LogicHint {
 }
 
 /**
- * Forward/Backward O(k * n) Dynamic Programming line solver.
- * lineState entries: -1 = unknown, 0 = empty/crossed, 1 = filled.
+ * Uses the bounded-block line solver from the original solver engine.
+ * lineState: -1 unknown, 0 empty, 1 filled; the engine uses 0/2/1.
  */
 export function solveLineDP(lineState: Int8Array, clues: number[]): LineSolveResult {
   const n = lineState.length;
   const cleanClues = clues.filter((c) => c > 0);
-  const k = cleanClues.length;
-
-  // Prefix sums for O(1) range conflict checks:
-  // filledPref[i] = count of 1s in [0..i-1], emptyPref[i] = count of 0s in [0..i-1]
-  const filledPref = new Int16Array(n + 1);
-  const emptyPref = new Int16Array(n + 1);
-  for (let i = 0; i < n; i++) {
-    filledPref[i + 1] = filledPref[i] + (lineState[i] === 1 ? 1 : 0);
-    emptyPref[i + 1] = emptyPref[i] + (lineState[i] === 0 ? 1 : 0);
-  }
-
-  const canBeEmptyRange = (l: number, r: number) => l > r || filledPref[r + 1] - filledPref[l] === 0;
-  const canBeFilledRange = (l: number, r: number) => l <= r && emptyPref[r + 1] - emptyPref[l] === 0;
-
-  if (k === 0) {
-    if (!canBeEmptyRange(0, n - 1)) {
-      return { feasible: false, forcedFilled: [], forcedEmpty: [] };
-    }
-    const forcedEmpty: number[] = [];
-    for (let i = 0; i < n; i++) {
-      if (lineState[i] === -1) forcedEmpty.push(i);
-    }
-    return { feasible: true, forcedFilled: [], forcedEmpty };
-  }
-
-  // dp[j][i]: can first j blocks fit in prefix [0..i-1]?
-  // Row-major flattened (k+1) * (n+1)
-  const stride = n + 1;
-  const fwd = new Uint8Array((k + 1) * stride);
-  const bwd = new Uint8Array((k + 1) * stride);
-
-  // Forward DP
-  fwd[0] = 1;
-  for (let i = 1; i <= n; i++) {
-    fwd[i] = lineState[i - 1] !== 1 ? fwd[i - 1] : 0;
-  }
-
-  for (let j = 1; j <= k; j++) {
-    const len = cleanClues[j - 1];
-    const rowOff = j * stride;
-    const prevOff = (j - 1) * stride;
-    for (let i = len; i <= n; i++) {
-      // Option 1: cell i-1 is empty
-      if (lineState[i - 1] !== 1 && fwd[rowOff + i - 1]) {
-        fwd[rowOff + i] = 1;
-        continue;
-      }
-      // Option 2: block j ends at i-1 (occupies [i-len .. i-1])
-      const start = i - len;
-      if (canBeFilledRange(start, i - 1)) {
-        if (j === 1) {
-          if (canBeEmptyRange(0, start - 1)) fwd[rowOff + i] = 1;
-        } else if (start >= 1 && lineState[start - 1] !== 1 && fwd[prevOff + start - 1]) {
-          fwd[rowOff + i] = 1;
-        }
-      }
-    }
-  }
-
-  if (!fwd[k * stride + n]) {
+  const input = new Int8Array(n);
+  for (let i = 0; i < n; i++) input[i] = lineState[i] === -1 ? 0 : lineState[i] === 0 ? 2 : 1;
+  const output = new Int8Array(n);
+  const solver = new BlockLineSolver(n, cleanClues.length);
+  if (!solver.solve(input, n, cleanClues, output)) {
     return { feasible: false, forcedFilled: [], forcedEmpty: [] };
   }
-
-  // Backward DP: bwd[j][i] = can blocks [j..k-1] fit in suffix [i..n-1]?
-  bwd[k * stride + n] = 1;
-  for (let i = n - 1; i >= 0; i--) {
-    bwd[k * stride + i] = lineState[i] !== 1 ? bwd[k * stride + i + 1] : 0;
-  }
-
-  for (let j = k - 1; j >= 0; j--) {
-    const len = cleanClues[j];
-    const rowOff = j * stride;
-    const nextOff = (j + 1) * stride;
-    for (let i = n - len; i >= 0; i--) {
-      if (lineState[i] !== 1 && bwd[rowOff + i + 1]) {
-        bwd[rowOff + i] = 1;
-        continue;
-      }
-      const end = i + len;
-      if (canBeFilledRange(i, end - 1)) {
-        if (j === k - 1) {
-          if (canBeEmptyRange(end, n - 1)) bwd[rowOff + i] = 1;
-        } else if (end < n && lineState[end] !== 1 && bwd[nextOff + end + 1]) {
-          bwd[rowOff + i] = 1;
-        }
-      }
-    }
-  }
-
-  // Difference arrays to mark which positions can be empty (canEmpty[i]) or filled (canFill[i])
-  const emptyDiff = new Int16Array(n + 1);
-  const fillDiff = new Int16Array(n + 1);
-
-  // Any cell i can be empty if there is a split j in [0..k] such that
-  // fwd[j][i] && bwd[j][i+1] && lineState[i] !== 1
-  for (let i = 0; i < n; i++) {
-    if (lineState[i] === 1) continue;
-    for (let j = 0; j <= k; j++) {
-      if (fwd[j * stride + i] && bwd[j * stride + i + 1]) {
-        emptyDiff[i] += 1;
-        emptyDiff[i + 1] -= 1;
-        break;
-      }
-    }
-  }
-
-  // Block j (0-indexed) at [start .. start+len-1] is valid if:
-  // - start..start+len-1 can be filled
-  // - before: (j === 0 ? canBeEmpty(0, start-1) : start >= 1 && lineState[start-1] !== 1 && fwd[j*stride + start - 1])
-  // - after:  (j === k-1 ? canBeEmpty(end, n-1) : end < n && lineState[end] !== 1 && bwd[(j+1)*stride + end + 1])
-  for (let j = 0; j < k; j++) {
-    const len = cleanClues[j];
-    for (let start = 0; start <= n - len; start++) {
-      const end = start + len;
-      if (!canBeFilledRange(start, end - 1)) continue;
-      const okBefore =
-        j === 0
-          ? canBeEmptyRange(0, start - 1)
-          : start >= 1 && lineState[start - 1] !== 1 && fwd[j * stride + start - 1] === 1;
-      if (!okBefore) continue;
-      const okAfter =
-        j === k - 1
-          ? canBeEmptyRange(end, n - 1)
-          : end < n && lineState[end] !== 1 && bwd[(j + 1) * stride + end + 1] === 1;
-      if (!okAfter) continue;
-      fillDiff[start] += 1;
-      fillDiff[end] -= 1;
-    }
-  }
-
   const forcedFilled: number[] = [];
   const forcedEmpty: number[] = [];
-  let fillAcc = 0;
-  let emptyAcc = 0;
   for (let i = 0; i < n; i++) {
-    fillAcc += fillDiff[i];
-    emptyAcc += emptyDiff[i];
-    const canF = fillAcc > 0;
-    const canE = emptyAcc > 0;
-    if (!canF && !canE) {
-      return { feasible: false, forcedFilled: [], forcedEmpty: [] };
-    }
-    if (lineState[i] === -1) {
-      if (canF && !canE) forcedFilled.push(i);
-      else if (canE && !canF) forcedEmpty.push(i);
-    }
+    if (lineState[i] !== -1) continue;
+    if (output[i] === 1) forcedFilled.push(i);
+    else if (output[i] === 2) forcedEmpty.push(i);
   }
-
   return { feasible: true, forcedFilled, forcedEmpty };
 }
 
